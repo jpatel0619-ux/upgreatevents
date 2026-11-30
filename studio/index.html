@@ -104,6 +104,8 @@ header h1 span{color:var(--gold)}
 .okmsg{background:light-dark(#e6f6ec,#123222);border:1px solid var(--ok);border-radius:10px;padding:8px 12px;font-weight:600}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:light-dark(#fff,#0f1620);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:20;box-shadow:0 8px 24px rgb(0 0 0/.2);max-width:92vw;text-align:center}
 @media(max-width:520px){.plans{grid-template-columns:1fr}}
+.tool.addc{border-style:dashed;border-color:var(--gold)}
+.cprev{width:100%;height:150px;border:1px solid var(--line);border-radius:12px;background:var(--paper);margin:8px 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:600}
 .chip.on,.chip:hover{border-color:var(--gold);background:var(--goldsoft)}
@@ -248,7 +250,7 @@ function reach(it){ // footprint including chairs, as an axis-aligned box after 
 // optional curve for each wall (b[i] = how far wall i bows out from a straight line, in feet).
 function rectPts(w,l){return[[0,0],[w,0],[w,l],[0,l]]}
 function rectPart(w,l){return{pts:rectPts(w,l),b:[0,0,0,0]}}
-function ensureRoom(o){const r=o.room;if(!r.parts){r.parts=[{pts:r.pts||rectPts(r.w||30,r.l||40),b:[]}];delete r.pts;delete r.cut}
+function ensureRoom(o){regCustom(o);const r=o.room;if(!r.parts){r.parts=[{pts:r.pts||rectPts(r.w||30,r.l||40),b:[]}];delete r.pts;delete r.cut}
  r.parts.forEach(p=>{p.b=p.pts.map((_,i)=>+(p.b&&p.b[i])||0)});syncRoom(o,false)}
 function arcPts(a,b,s,n=40){ // points along wall a→b bowed out by s feet (circular arc), excluding b
  const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(!s||L<1e-6)return[a];const ux=dx/L,uy=dy/L,nx=-uy,ny=ux,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
@@ -472,8 +474,11 @@ function gen(kind){
 function icon(k){const c=CAT[k];if(c.kind==='round')return`<svg viewBox="-4 -4 8 8"><g>${[...Array(Math.min(c.seats||0,10))].map((_,i)=>{const a=i/Math.min(c.seats,10)*6.283;return`<circle cx="${Math.cos(a)*(c.d/2+.75)*.75}" cy="${Math.sin(a)*(c.d/2+.75)*.75}" r=".45" fill="var(--chair)"/>`}).join('')}<circle r="${c.d/2*.75}" fill="var(--tbl)" stroke="var(--wall)" stroke-width=".25"/></g></svg>`;
  const w=c.w,l=c.l,m=Math.max(w,l+1.5)*1.25;const sc=7/m;return`<svg viewBox="-4 -4 8 8"><rect x="${-w/2*sc}" y="${-l/2*sc}" width="${w*sc}" height="${l*sc}" rx=".3" fill="${c.kind==='rect'?'var(--tbl)':c.col}" ${c.pattern?'fill-opacity=".35"':''} stroke="${c.kind==='rect'?'var(--wall)':c.col}" stroke-width=".25"/>${c.kind==='rect'?[...Array(c.oneSide?1:2)].map((_,s)=>`<rect x="${-w/2*sc}" y="${(s?l/2+.3:-l/2-.3-1)*sc}" width="${w*sc}" height="${1*sc}" rx=".3" fill="var(--chair)" opacity=".7"/>`).join(''):''}</svg>`}
 const tool=k=>`<button class="tool" data-k="${k}" aria-label="Add ${esc(CAT[k].name)}">${icon(k)}${esc(CAT[k].name)}<small>${esc(CAT[k].sub)}</small></button>`;
-$('#tablesBox').innerHTML=TABLES.map(tool).join('');$('#featBox').innerHTML=FEATS.map(tool).join('');
-function place(k,x,y,findFree){snapshot();const c=CAT[k];const it={id:uid++,t:k,x:sn(x),y:sn(y),r:0,seats:c.seats||0};
+function paletteKeys(){const ks=[...TABLES];[...custLib(),...(S.custom||[])].forEach(c=>{if(!ks.includes(c.k))ks.push(c.k)});return ks}
+function buildPalette(){$('#tablesBox').innerHTML=paletteKeys().filter(k=>CAT[k]).map(tool).join('')+`<button class="tool addc" id="addCustom" aria-label="Create a custom table"><svg viewBox="-4 -4 8 8"><circle r="3.2" fill="none" stroke="var(--gold)" stroke-width=".35" stroke-dasharray=".8 .5"/><path d="M0-1.5v3M-1.5 0h3" stroke="var(--gold)" stroke-width=".45" stroke-linecap="round"/></svg>Custom table<small>Any size or shape</small></button>`;
+ $('#addCustom').onclick=()=>customUI();bindTools()}
+$('#featBox').innerHTML=FEATS.map(tool).join('');
+function place(k,x,y,findFree){snapshot();const c=CAT[k];if(c.custom){S.custom=S.custom||[];if(!S.custom.some(d=>d.k===k)){const d=custLib().find(d=>d.k===k);if(d)S.custom.push(d)}}const it={id:uid++,t:k,x:sn(x),y:sn(y),r:0,seats:c.seats||0};
  if(c.door)wallFor(it,x,y);
  else if(findFree){ // tap-to-add: the nearest open spot to the middle of the view
   const ok=(px,py)=>{const t={...it,x:px,y:py},R=reach(t);return inRoom(R,.5)&&S.items.every(o=>gap(t,o)>=(CAT[o.t].door?.3:1))};
@@ -481,7 +486,7 @@ function place(k,x,y,findFree){snapshot();const c=CAT[k];const it={id:uid++,t:k,
   if(best){it.x=best[0];it.y=best[1]}}
  S.items.push(it);sel=it.id;render()}
 let pdrag=null;
-document.querySelectorAll('.tool').forEach(b=>{
+function bindTools(){document.querySelectorAll('.tool[data-k]:not([data-bound])').forEach(b=>{b.dataset.bound=1;
  b.addEventListener('pointerdown',e=>{pdrag={k:b.dataset.k,x0:e.clientX,y0:e.clientY,moved:false,ghost:null,touch:e.pointerType==='touch'};if(!pdrag.touch)b.setPointerCapture(e.pointerId)});
  b.addEventListener('pointermove',e=>{if(!pdrag)return;if(pdrag.touch){if(Math.hypot(e.clientX-pdrag.x0,e.clientY-pdrag.y0)>10)pdrag.moved=true;return}
   if(!pdrag.moved&&Math.hypot(e.clientX-pdrag.x0,e.clientY-pdrag.y0)>8){pdrag.moved=true;const gh=document.createElement('div');gh.innerHTML=icon(pdrag.k);gh.style.cssText='position:fixed;pointer-events:none;width:70px;height:60px;z-index:8;opacity:.85';document.body.appendChild(gh);pdrag.ghost=gh}
@@ -491,8 +496,52 @@ document.querySelectorAll('.tool').forEach(b=>{
   if(!d.moved){const p=toFt(r.left+r.width/2,r.top+r.height/2);place(d.k,p.x,p.y,true)}
   else if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom){const p=toFt(e.clientX,e.clientY);place(d.k,p.x,p.y)}});
  b.addEventListener('pointercancel',()=>{if(pdrag?.ghost)pdrag.ghost.remove();pdrag=null});
-});
+})}
 
+
+// ---------- custom tables ----------
+function custLib(){try{return JSON.parse(localStorage.getItem('rls-custom')||'[]')}catch(e){return[]}}
+function setCustLib(a){try{localStorage.setItem('rls-custom',JSON.stringify(a))}catch(e){}}
+const inch=f=>`${Math.round(f*12)}"`,ftx=f=>`${+f.toFixed(2)} ft`;
+function custMax(c){return c.shape==='round'?Math.max(1,Math.round(Math.PI*c.d/1.6)):Math.max(1,(c.oneSide?1:2)*Math.ceil(c.w/1.5)+(!c.oneSide&&c.l>=2.5?2:0))}
+function custSuggest(c){return c.shape==='round'?Math.max(1,Math.round(Math.PI*c.d/1.9)):Math.max(1,(c.oneSide?1:2)*Math.max(1,Math.floor(c.w/2))+(!c.oneSide&&c.l>=3.5?2:0))}
+function custDef(c){const b={name:c.name,custom:true,seats:c.seats,max:Math.max(c.seats,custMax(c))};
+ const g=`${c.seats} guest${c.seats==1?'':'s'}`,sz=c.shape==='round'?inch(c.d)+' round':c.shape==='square'?inch(c.w)+' square':ftx(c.w)+' × '+inch(c.l);
+ return c.shape==='round'?{...b,kind:'round',d:c.d,sub:g,size:sz}:{...b,kind:'rect',w:c.w,l:c.l,oneSide:!!c.oneSide,sub:g,size:sz}}
+function regCustom(o){(o.custom||[]).forEach(c=>{CAT[c.k]=custDef(c)});custLib().forEach(c=>{if(!CAT[c.k])CAT[c.k]=custDef(c)})}
+let CD=null;
+function customUI(edit){if(!edit||!CD)CD=edit?{...edit}:{k:'',name:'',shape:'round',d:4,w:6,l:2.5,seats:6,oneSide:false,auto:true};const c=CD;
+ const lib=custLib(),rd=c.shape==='round',sq=c.shape==='square';
+ openM(`<h2>${c.k?'Edit custom table':'Create a custom table'}</h2><p class="note">Make any table your venue owns: a 48" round, a 30" × 10 ft farm table, a 4 ft square. It joins your tables list and saves with every event.</p>
+ <div class="row"><label for="cname">Name</label><input id="cname" type="text" value="${esc(c.name)}" placeholder="${rd?'48&quot; round':'Farm table'}"></div>
+ <div class="chips" role="radiogroup" aria-label="Shape" style="margin:8px 0">${[['round','Round'],['rect','Rectangle'],['square','Square']].map(([k,n])=>`<button class="chip ${c.shape===k?'on':''}" data-shape="${k}" role="radio" aria-checked="${c.shape===k}">${n}</button>`).join('')}</div>
+ ${rd?`<div class="row"><label for="cd">Diameter (inches)</label><input id="cd" type="number" inputmode="decimal" min="18" max="144" value="${Math.round(c.d*12)}"></div>`
+ :sq?`<div class="row"><label for="cw">Each side (inches)</label><input id="cw" type="number" inputmode="decimal" min="18" max="144" value="${Math.round(c.w*12)}"></div>`
+ :`<div class="row"><label for="cw">Length (feet)</label><input id="cw" type="number" inputmode="decimal" step="0.5" min="1.5" max="40" value="${c.w}"></div><div class="row"><label for="cl">Width (inches)</label><input id="cl" type="number" inputmode="decimal" min="12" max="120" value="${Math.round(c.l*12)}"></div>
+  <div class="row"><label for="cone">Chairs on one side only (head table, bar-facing)</label><input id="cone" type="checkbox" ${c.oneSide?'checked':''} style="width:22px;height:22px"></div>`}
+ <div class="row"><label for="cseats">Chairs <span class="note" id="cfit"></span></label><input id="cseats" type="number" inputmode="numeric" min="0" max="60" value="${c.seats}"></div>
+ <svg class="cprev" id="cprev" aria-label="Preview"></svg>
+ <div class="chips"><button class="chip on" id="csave">${c.k?'Save changes':'Add to my room'}</button><button class="chip" data-close>Cancel</button></div>
+ ${lib.length&&!c.k?`<h2 style="font-size:17px;margin-top:14px">Your custom tables</h2><div class="saved">${lib.map(d=>`<div><span>${esc(d.name)} <span class="note">${esc(custDef(d).size)} · ${esc(custDef(d).sub)}</span></span><button class="chip" data-cedit="${d.k}">Edit</button><button class="chip" data-cdel="${d.k}">Remove</button></div>`).join('')}</div><p class="note">Removing one takes it off your list; tables already in a layout stay.</p>`:''}`);
+ const read=()=>{c.name=$('#cname').value;const n=id=>{const el=$(id);return el?+el.value:NaN};
+  if(rd)c.d=Math.max(1.5,Math.min(12,(n('#cd')||48)/12));else if(sq){c.w=c.l=Math.max(1.5,Math.min(12,(n('#cw')||36)/12))}else{c.w=Math.max(1.5,Math.min(40,n('#cw')||6));c.l=Math.max(1,Math.min(10,(n('#cl')||30)/12));c.oneSide=$('#cone').checked}};
+ const prev=()=>{read();const sg=custSuggest(c),mx=custMax(c);if(c.auto){c.seats=sg;$('#cseats').value=sg}c.seats=Math.max(0,Math.min(60,parseInt($('#cseats').value)||0));
+  $('#cfit').textContent=`(fits about ${sg}, up to ${mx} tight)`;const it={id:-9,t:'__prev',x:0,y:0,r:0,seats:c.seats};CAT.__prev=custDef(c);
+  const R=reach(it),pad=1,w=R.x1-R.x0+2*pad,h=R.y1-R.y0+2*pad;const sv=$('#cprev');sv.setAttribute('viewBox',`${R.x0-pad} ${R.y0-pad} ${w} ${h}`);
+  sv.innerHTML=shapeSVG({...it,label:' '},'',false)+`<text x="0" y="${R.y1+pad*.7}" text-anchor="middle" font-size="${Math.max(w,h)/16}" fill="var(--mute)">${rd?inch(c.d)+' round':sq?inch(c.w)+' square':ftx(c.w)+' × '+inch(c.l)}</text>`};
+ MC.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>{read();c.shape=b.dataset.shape;if(c.shape==='square'){c.w=c.l=Math.max(c.l,3)}if(c.shape==='rect'&&c.w===c.l){c.w=6;c.l=2.5}c.auto=true;customUI(c)});
+ MC.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>{if(i.id==='cseats')c.auto=false;prev()}));
+ $('#cseats').addEventListener('input',()=>{c.auto=false});
+ prev();
+ $('#csave').onclick=()=>{prev();if(!c.name.trim())c.name=rd?`${inch(c.d)} round`:sq?`${inch(c.w)} square`:`${ftx(c.w)} table`;
+  const def={k:c.k||'c'+Date.now().toString(36),name:c.name.trim().slice(0,40),shape:c.shape,d:+c.d.toFixed(3),w:+c.w.toFixed(3),l:+c.l.toFixed(3),seats:c.seats,oneSide:!!c.oneSide};
+  const L=custLib().filter(d=>d.k!==def.k);L.push(def);setCustLib(L);CAT[def.k]=custDef(def);delete CAT.__prev;
+  snapshot();S.custom=(S.custom||[]).filter(d=>d.k!==def.k);S.custom.push(def);
+  if(c.k){S.items.filter(i=>i.t===def.k).forEach(i=>{i.seats=Math.min(i.seats,CAT[def.k].max)})}
+  const editing=!!c.k;CD=null;buildPalette();closeM();
+  if(editing){render();toast('Custom table updated.')}else{const r=svg.getBoundingClientRect(),p=toFt(r.left+r.width/2,r.top+r.height/2);hist.pop();place(def.k,p.x,p.y,true);toast(`${def.name} added. Find it in your tables list any time.`)}};
+ MC.querySelectorAll('[data-cedit]').forEach(b=>b.onclick=()=>{CD=null;customUI(custLib().find(d=>d.k===b.dataset.cedit))});
+ MC.querySelectorAll('[data-cdel]').forEach(b=>b.onclick=()=>{if(!confirmDel(b,''))return;setCustLib(custLib().filter(d=>d.k!==b.dataset.cdel));if(!S.items.some(i=>i.t===b.dataset.cdel))S.custom=(S.custom||[]).filter(d=>d.k!==b.dataset.cdel);buildPalette();CD=null;customUI()})}
 // ---------- canvas interaction ----------
 const ptrs=new Map();let act=null;
 svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -815,7 +864,7 @@ function confirmDel(b,n){if(b.dataset.sure)return true;b.dataset.sure=1;b.textCo
 $('#openSaved').onclick=()=>savedUI();
 S.name=S.name||$('#evname').value;
 let lastW=0,lastH=0;const ro=new ResizeObserver(en=>{const r=en[0].contentRect;if(Math.abs(r.width-lastW)>40||Math.abs(r.height-lastH)>120||!lastW){lastW=r.width;lastH=r.height;fit()}else draw()});ro.observe($('#stage'));
-ensureRoom(S);render();btns();sbInit();
+ensureRoom(S);buildPalette();render();btns();sbInit();
 }
 </script>
 </body>
