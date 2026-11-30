@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UpGreat Events · Tools for restaurant private events</title>
+<meta name="description" content="Room Layout Studio: plan any event room to scale in minutes, on your phone. Plus ready-to-use templates for restaurant private dining sales, BEOs, menus and agreements.">
+<meta property="og:title" content="Room Layout Studio by UpGreat Events">
+<meta property="og:description" content="Plan any event room to scale in minutes. Free 7-day Pro trial, no card needed.">
+<meta property="og:image" content="/img/app-desk.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/img/mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1f3a5f;--navy2:#162b47;--gold:#c9a227;--goldsoft:#f6ecc9;--cream:#f6f4ef;--ink:#17222f;--mute:#5d6a79;--line:#e2ddd2;--white:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--cream);line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.12;margin:0 0 .4em;letter-spacing:-.01em}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;font-weight:600;text-decoration:none;font-size:16px;border:1.5px solid transparent;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.gold{background:var(--gold);color:var(--ink);box-shadow:0 6px 18px rgb(201 162 39/.35)}
+.btn.line{border-color:currentColor}
+.btn.navy{background:var(--navy);color:#fff}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:rgb(246 244 239/.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:22px;height:66px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:Outfit;font-weight:700;font-size:20px;color:var(--navy)}
+.brand img{width:34px;height:28px;object-fit:contain;background:var(--navy);border-radius:8px;padding:4px}
+.brand span{color:var(--gold)}
+nav .links{margin-left:auto;display:flex;gap:22px;align-items:center;font-weight:500;font-size:15px}
+nav .links a{text-decoration:none;color:var(--mute)}
+nav .links a:hover{color:var(--ink)}
+nav .btn{min-height:40px;padding:0 16px;font-size:14px}
+/* hero */
+.hero{background:radial-gradient(1200px 500px at 80% -10%,#2b4f7e 0%,transparent 60%),var(--navy);color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.02fr 1fr;gap:48px;align-items:center;padding-top:72px;padding-bottom:84px}
+.kicker{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.hero h1{font-size:clamp(38px,5.4vw,62px);font-weight:700}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p.lead{font-size:19px;color:#d4dceb;max-width:520px;margin:0 0 28px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
+.hero .fine{font-size:14px;color:#aebbd0;margin-top:14px}
+.shot{position:relative}
+.shot .desk{width:100%;height:auto;border-radius:14px;box-shadow:0 30px 80px rgb(0 0 0/.45);border:1px solid rgb(255 255 255/.12);display:block}
+.shot .phone{position:absolute;width:30%;height:auto;right:-4%;bottom:-12%;border-radius:28px;border:6px solid #0d1726;box-shadow:0 24px 60px rgb(0 0 0/.5)}
+/* sections */
+section{padding:88px 0}
+.sec-head{max-width:680px;margin-bottom:42px}
+.sec-head h2{font-size:clamp(30px,3.6vw,42px)}
+.sec-head p{color:var(--mute);font-size:18px;margin:0}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feat{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:24px}
+.feat .ic{width:44px;height:44px;border-radius:12px;background:var(--goldsoft);display:grid;place-items:center;margin-bottom:14px}
+.feat h3{font-size:20px}
+.feat p{margin:0;color:var(--mute);font-size:15.5px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s;margin-top:40px}
+.step{padding:22px;border-left:3px solid var(--gold);background:linear-gradient(90deg,var(--goldsoft),transparent)}
+.step::before{counter-increment:s;content:"0" counter(s);font-family:Outfit;font-weight:700;color:var(--gold);font-size:14px;letter-spacing:.06em}
+.step h3{font-size:19px;margin-top:6px}
+.step p{margin:0;color:var(--mute);font-size:15px}
+/* pricing */
+.pricing{background:var(--white);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:860px}
+.plan{border:1px solid var(--line);border-radius:20px;padding:28px;background:var(--cream)}
+.plan.pro{border:2px solid var(--gold);background:linear-gradient(180deg,#fffaf0,var(--white));position:relative}
+.plan .tag{position:absolute;top:-13px;left:24px;background:var(--gold);color:var(--ink);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;letter-spacing:.04em}
+.plan h3{font-size:22px}
+.price{font-family:Outfit;font-size:44px;font-weight:700;color:var(--navy)}
+.price small{font-size:16px;color:var(--mute);font-weight:500}
+.plan ul{list-style:none;padding:0;margin:18px 0 24px}
+.plan li{padding:7px 0 7px 28px;position:relative;font-size:15.5px}
+.plan li::before{content:"";position:absolute;left:0;top:11px;width:16px;height:16px;border-radius:50%;background:var(--goldsoft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.8' fill='none' stroke='%231f3a5f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px}
+.compare{margin-top:26px;color:var(--mute);font-size:15px;max-width:760px}
+/* templates */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgb(23 34 47/.12)}
+.card img{width:100%;aspect-ratio:5/4;object-fit:cover;display:block;background:#eee}
+.card .body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{font-size:19px;margin:0}
+.card p{margin:0;color:var(--mute);font-size:14.5px;flex:1}
+.card .row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:600}
+.card .row b{font-family:Outfit;font-size:20px;color:var(--navy)}
+.card .row span{color:var(--gold);font-size:14px}
+.card.wide{grid-column:span 3;flex-direction:row}
+.card.wide img{width:44%;aspect-ratio:auto}
+.card.wide .body{padding:30px}
+.card.wide h3{font-size:26px}
+.badge{display:inline-block;background:var(--goldsoft);color:#7a5f0c;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;align-self:flex-start;letter-spacing:.03em}
+/* about + cta */
+.about{display:grid;grid-template-columns:1fr 1.3fr;gap:48px;align-items:center}
+.about blockquote{margin:0;font-family:Outfit;font-size:clamp(24px,2.6vw,32px);line-height:1.3;color:var(--navy)}
+.about p{color:var(--mute);font-size:17px}
+.final{background:var(--navy);color:#fff;text-align:center;border-radius:28px;padding:64px 24px;margin:0 22px}
+.final h2{font-size:clamp(30px,4vw,44px)}
+.final p{color:#c9d3e3;font-size:18px;margin:0 auto 26px;max-width:560px}
+footer{padding:48px 0;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+footer .sp{margin-left:auto;display:flex;gap:18px}
+@media(max-width:900px){
+ .hero .wrap{grid-template-columns:1fr;padding-top:48px;padding-bottom:96px}
+ .shot{margin-right:8%}
+ .feats,.steps,.grid{grid-template-columns:1fr}
+ .card.wide{grid-column:auto;flex-direction:column}.card.wide img{width:100%;aspect-ratio:5/4}.card.wide .body{padding:20px}
+ .plans,.about{grid-template-columns:1fr}
+ nav .links a.hide-s{display:none}
+ section{padding:64px 0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Main">
+ <div class="wrap">
+  <a class="brand" href="/"><img src="/img/mark.png" alt="">UpGreat <span>Events</span></a>
+  <div class="links">
+   <a class="hide-s" href="#studio">Room Layout Studio</a>
+   <a class="hide-s" href="#pricing">Pricing</a>
+   <a class="hide-s" href="#templates">Templates</a>
+   <a class="btn gold" href="/studio/">Try it free</a>
+  </div>
+ </div>
+</nav>
+
+<header class="hero">
+ <div class="wrap">
+  <div>
+   <span class="kicker">Room Layout Studio</span>
+   <h1>Plan the room.<br><em>Win the event.</em></h1>
+   <p class="lead">Draw any event space to scale, drop in tables and chairs, and send your client a polished floor plan in minutes. On your phone, during the walkthrough.</p>
+   <div class="ctas"><a class="btn gold" href="/studio/">Start your free 7-day trial</a><a class="btn line" href="#studio">See how it works</a></div>
+   <p class="fine">No card, no sign-up form. Opens in your browser.</p>
+  </div>
+  <div class="shot">
+   <img class="desk" src="/img/app-desk.jpg" alt="Room Layout Studio showing a 40-guest holiday dinner with five round tables, a dance floor, bar and DJ" width="1600" height="956">
+   <img class="phone" src="/img/app-phone.jpg" alt="The same floor plan on a phone">
+  </div>
+ </div>
+</header>
+
+<section id="studio">
+ <div class="wrap">
+  <div class="sec-head"><span class="kicker">Built for restaurants and venues</span><h2>Everything a floor plan needs. Nothing you'll never use.</h2><p>Event software built for convention centers is slow and pricey for a private dining room. This is the fast, simple tool for the rest of us.</p></div>
+  <div class="feats">
+   <div class="feat"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1f3a5f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-6 9 6v11H3z"/><path d="M9 20v-6h6v6"/></svg></div><h3>Any room shape</h3><p>Rectangles, L-shapes, curved walls, joined rooms, patios and tents. Draw it, pick a shape, or just type each wall's length.</p></div>
+   <div class="feat"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1f3a5f" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><circle cx="12" cy="3" r="1.5"/><circle cx="12" cy="21" r="1.5"/><circle cx="3" cy="12" r="1.5"/><circle cx="21" cy="12" r="1.5"/></svg></div><h3>Real tables, real sizes</h3><p>60" and 72" rounds, banquets, highboys, bars, dance floors, DJs. Add or remove chairs on any table.</p></div>
+   <div class="feat"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1f3a5f" stroke-width="2" stroke-linecap="round"><path d="M4 19V5M4 19h16"/><path d="M8 15l3-4 3 2 5-6"/></svg></div><h3>Live seat count</h3><p>See seats vs. guests as you go, plus warnings when chairs crowd a wall, a door or each other.</p></div>
+   <div class="feat"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1f3a5f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><h3>One-tap layouts</h3><p>Rounds of 8 or 10, long tables, banquet rows or cocktail style, filled in for your guest count.</p></div>
+   <div class="feat"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1f3a5f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></div><h3>Made for your phone</h3><p>Measure and plan during the site visit. Drag, pinch and zoom work the way you'd expect.</p></div>
+   <div class="feat"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1f3a5f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v8H6z"/></svg></div><h3>Client-ready exports</h3><p>A clean, to-scale sheet with the event name, date and seat count. Pro adds your venue name and logo.</p></div>
+  </div>
+  <div class="steps">
+   <div class="step"><h3>Set up the room</h3><p>Pick a shape, draw it, or type the walls in feet or steps.</p></div>
+   <div class="step"><h3>Fill it in</h3><p>Tap a quick layout for your guest count, then drag tables to fine-tune.</p></div>
+   <div class="step"><h3>Send it</h3><p>Export a PDF or image for your client, kitchen and setup crew.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="pricing" id="pricing">
+ <div class="wrap">
+  <div class="sec-head"><span class="kicker">Simple pricing</span><h2>Try everything free for 7 days.</h2><p>Then keep the free plan, or go Pro. No contracts, cancel any time.</p></div>
+  <div class="plans">
+   <div class="plan"><h3>Free</h3><div class="price">$0</div><ul><li>Every room shape, table and tool</li><li>Live seat counts and warnings</li><li>1 saved event</li><li>Exports with a small watermark</li></ul><a class="btn line" href="/studio/" style="color:var(--navy)">Start free</a></div>
+   <div class="plan pro"><span class="tag">7-DAY FREE TRIAL</span><h3>Pro</h3><div class="price">$12<small> / month</small></div><div style="color:var(--mute);font-size:15px">or $99 a year (save 31%)</div><ul><li>Everything in Free</li><li>Unlimited saved events</li><li>Clean exports, no watermark</li><li>Your venue name and logo on every plan</li><li>Saved to your account</li></ul><a class="btn navy" href="/studio/">Start your free trial</a></div>
+  </div>
+  <p class="compare">For comparison, well-known event diagramming platforms run from about $35 to $200 a month.</p>
+ </div>
+</section>
+
+<section id="templates">
+ <div class="wrap">
+  <div class="sec-head"><span class="kicker">Templates &amp; kits</span><h2>Sell and run private events like a pro.</h2><p>Ready-to-use files for restaurant event teams. Edit in Excel, Word or Google, and instant download on Etsy.</p></div>
+  <div class="grid">
+   <a class="card wide" href="https://www.etsy.com/shop/UpGreatEvents" target="_blank" rel="noopener"><img src="/img/system.jpg" alt="Private Room Playbook sales system cover"><div class="body"><span class="badge">THE FULL SYSTEM</span><h3>Private Room Playbook: Private Events Sales System</h3><p>An inquiry tracker, proposals, deposits and payments, follow-up scripts, BEO and rentals, all in one spreadsheet built for restaurant event managers.</p><div class="row"><b>$39</b><span>View on Etsy →</span></div></div></a>
+   <a class="card" href="https://www.etsy.com/shop/UpGreatEvents" target="_blank" rel="noopener"><img src="/img/bundle.jpg" alt="Restaurant private events bundle"><div class="body"><span class="badge">BEST VALUE</span><h3>Private Events Bundle</h3><p>Sales system, BEO, private dining menu and event agreement together.</p><div class="row"><b>$49</b><span>View on Etsy →</span></div></div></a>
+   <a class="card" href="https://www.etsy.com/shop/UpGreatEvents" target="_blank" rel="noopener"><img src="/img/beo.jpg" alt="BEO template"><div class="body"><h3>BEO Template</h3><p>A banquet event order your kitchen and floor team can actually read, with rentals and a timeline.</p><div class="row"><b>$9</b><span>View on Etsy →</span></div></div></a>
+   <a class="card" href="https://www.etsy.com/shop/UpGreatEvents" target="_blank" rel="noopener"><img src="/img/menu.jpg" alt="Private dining menu template"><div class="body"><h3>Private Dining Menu</h3><p>An elegant packages menu with spaces, pricing and bar options, and your logo.</p><div class="row"><b>$19</b><span>View on Etsy →</span></div></div></a>
+  </div>
+  <p style="margin-top:22px"><a href="https://www.etsy.com/shop/UpGreatEvents" target="_blank" rel="noopener" style="font-weight:600;color:var(--navy)">See everything in the UpGreat Events shop, including the event agreement →</a></p>
+ </div>
+</section>
+
+<section style="padding-top:0">
+ <div class="wrap about">
+  <blockquote>Built by someone who has worked the event desk.</blockquote>
+  <div><p>UpGreat Events was started by a restaurant event manager who sells, plans and runs private events. Every tool here comes from real walkthroughs, real BEOs and real client questions.</p><p>Questions or ideas for a feature? Message us through the Etsy shop.</p></div>
+ </div>
+</section>
+
+<div class="final">
+ <h2>Your next walkthrough, sorted.</h2>
+ <p>Open Room Layout Studio on your phone and have a to-scale plan before the client leaves.</p>
+ <a class="btn gold" href="/studio/">Start your free 7-day trial</a>
+</div>
+
+<footer>
+ <div class="wrap">
+  <span>© <span id="yr">2026</span> UpGreat Events</span>
+  <div class="sp"><a href="/studio/">Room Layout Studio</a><a href="https://www.etsy.com/shop/UpGreatEvents" target="_blank" rel="noopener">Etsy shop</a></div>
+ </div>
+</footer>
+<script>document.getElementById('yr').textContent=new Date().getFullYear()</script>
+</body>
+</html>
