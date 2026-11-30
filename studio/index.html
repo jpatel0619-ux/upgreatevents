@@ -104,6 +104,7 @@ header h1 span{color:var(--gold)}
 .okmsg{background:light-dark(#e6f6ec,#123222);border:1px solid var(--ok);border-radius:10px;padding:8px 12px;font-weight:600}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:light-dark(#fff,#0f1620);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:20;box-shadow:0 8px 24px rgb(0 0 0/.2);max-width:92vw;text-align:center}
 @media(max-width:520px){.plans{grid-template-columns:1fr}}
+.dim{display:flex;gap:6px;align-items:center}.dim input{width:72px!important}.dim span{font-size:13px;color:var(--mute)}
 .tool.addc{border-style:dashed;border-color:var(--gold)}
 .cprev{width:100%;height:150px;border:1px solid var(--line);border-radius:12px;background:var(--paper);margin:8px 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -217,6 +218,24 @@ const CAT = {
 };
 const TABLES=['r60','r72','b6','b8','sq','sw','hb'], FEATS=['bar','buf','dance','stg','dj','cake','gift','lounge','pod','door','colm'];
 const ROOMS={'Wine Room':[24,32],'Patio':[36,44],'Main Dining':[50,70],'Ballroom':[70,100]};
+
+// ---------- units: feet, inches, or feet + inches (one setting for the whole app) ----------
+let CU=(()=>{try{return localStorage.getItem('rls-unit')||'ft'}catch(e){return'ft'}})();
+const UNITS=[['ft','Feet'],['in','Inches'],['ftin','Feet + inches']];
+function fiParts(f){let a=Math.floor(f+1e-6),b=Math.round((f-a)*12);if(b>=12){a++;b=0}return[a,b]}
+function fmtLen(f,arc){f=Math.abs(f);if(CU==='in')return`${Math.round(f*12)}"`;if(CU==='ftin'){const[a,b]=fiParts(f);return b?`${a}' ${b}"`:`${a}'`}return`${+f.toFixed(1)} ft`}
+function fmtPair(w,l){if(CU==='ft')return`${+(+w).toFixed(2)} × ${+(+l).toFixed(2)} ft`;return`${fmtLen(w)} × ${fmtLen(l)}`}
+function unitChips(){return`<div class="chips" role="radiogroup" aria-label="Measure in" style="margin:4px 0 6px"><span class="note" style="align-self:center;margin-right:4px">Measure in</span>${UNITS.map(([k,n])=>`<button class="chip ${CU===k?'on':''}" data-unit="${k}" role="radio" aria-checked="${CU===k}">${n}</button>`).join('')}</div>`}
+function setUnit(u){CU=u;try{localStorage.setItem('rls-unit',u)}catch(e){}if(typeof buildPalette==='function')buildPalette();draw();side()}
+function dimField(id,label,ft,minFt,maxFt){const lab=`<label for="${id}">${label}</label>`;
+ if(CU==='ft')return`<div class="row">${lab}<span class="dim"><input id="${id}" data-dim="${id}" type="number" inputmode="decimal" step="0.25" min="${minFt}" max="${maxFt}" value="${+ft.toFixed(2)}"><span>ft</span></span></div>`;
+ if(CU==='in')return`<div class="row">${lab}<span class="dim"><input id="${id}" data-dim="${id}" type="number" inputmode="decimal" min="${Math.round(minFt*12)}" max="${Math.round(maxFt*12)}" value="${+(ft*12).toFixed(1)}"><span>in</span></span></div>`;
+ const[f,i]=fiParts(ft);
+ return`<div class="row">${lab}<span class="dim"><input id="${id}" data-dim="${id}" type="number" inputmode="numeric" min="0" max="${Math.ceil(maxFt)}" value="${f}" aria-label="${label} feet"><span>ft</span><input id="${id}i" data-dim="${id}" type="number" inputmode="decimal" min="0" max="11.9" step="0.5" value="${i}" aria-label="${label} inches"><span>in</span></span></div>`}
+function readDim(id,root=document){const a=root.querySelector('#'+id);if(!a)return NaN;const v=parseFloat(a.value);if(CU==='ft')return v;if(CU==='in')return v/12;const ie=root.querySelector('#'+id+'i'),i=ie?parseFloat(ie.value)||0:0;return(isNaN(v)?0:v)+i/12}
+// one-box length entry (wall lengths): accepts 12.5, 150 (inches mode) or 12'6"
+function lenVal(f){if(CU==='in')return Math.round(f*12);if(CU==='ftin'){const[a,b]=fiParts(f);return b?`${a}'${b}"`:`${a}'`}return+f.toFixed(1)}
+function parseLenU(v){v=String(v||'').trim();if(!v)return NaN;if(/['’′"″]|ft|in/i.test(v))return parseLen(v);const n=parseFloat(v);if(isNaN(n))return NaN;return CU==='in'?n/12:n}
 const CHAIR=1.5, AISLE=2; // chair depth and minimum walkway between chair backs (ft)
 const $=s=>document.querySelector(s), svg=$('#plan'), NS='http://www.w3.org/2000/svg';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -315,7 +334,7 @@ function check(){ // returns map id -> 'red'|'amber' and messages
  if(over)msgs.push(['red',`${over} overlap${over>1?'s':''}: tables or features are touching.`]);
  if(door)msgs.push(['red',`${door} item${door>1?'s':''} blocking a door swing.`]);
  if(out)msgs.push(['red',`${out} item${out>1?'s':''} outside the room walls.`]);
- if(tight)msgs.push(['amber',`${tight} tight spot${tight>1?'s':''}: less than ${AISLE} ft between chair backs. Servers need room to pass.`]);
+ if(tight)msgs.push(['amber',`${tight} tight spot${tight>1?'s':''}: less than ${fmtLen(AISLE)} between chair backs. Servers need room to pass.`]);
  return{flag,msgs}}
 function totals(){let seats=0,tables=0;const by={};for(const it of S.items){const c=CAT[it.t];by[it.t]=(by[it.t]||0)+1;if(c.kind!=='feature'){tables++;seats+=+it.seats||0}}return{seats,tables,by}}
 
@@ -371,7 +390,7 @@ function draw(){
   const tx=mx+nx*(1.3+fs*.4),ty=my+ny*(1.3+fs*.4);if(!editing&&inside(tx,ty))return;
   const ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,up=ang>90||ang<-90?ang+180:ang;
   const arcL=s?flat({pts:[a,b],b:[s,0]}).concat([b]).slice(0,41).reduce((t,q,k,A)=>k?t+Math.hypot(q[0]-A[k-1][0],q[1]-A[k-1][1]):0,0):L;
-  const txt=`${s?'⌒ ':''}${+arcL.toFixed(1)} ft`,on=selP===pi&&selE===i;
+  const txt=`${s?'⌒ ':''}${fmtLen(arcL)}`,on=selP===pi&&selE===i;
   dimTxt+=editing?`<g data-edge="${pi}:${i}" style="cursor:pointer" transform="translate(${tx} ${ty}) rotate(${up})"><rect x="${-fs*2.7}" y="${-fs*.8}" width="${fs*5.4}" height="${fs*1.6}" rx="${fs*.5}" fill="${on?'var(--gold)':'var(--panel)'}" stroke="var(--gold)" stroke-width=".08"/><text text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-family="Inter,Arial" font-weight="600" fill="var(--ink)">${txt}</text></g>`
    :`<text transform="translate(${tx} ${ty}) rotate(${up})" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-family="Inter,Arial" fill="var(--mute)">${txt}</text>`})});
  let vh='';if(editing&&handles){const r=Math.max(.5,12/V.s);
@@ -382,11 +401,11 @@ function draw(){
    P.forEach((a,i)=>{vh+=`<circle data-v="${pi}:${i}" cx="${a[0]}" cy="${a[1]}" r="${r}" fill="${selP===pi&&selV===i?'var(--gold)':'var(--wall)'}" stroke="var(--paper)" stroke-width=".18" style="cursor:move"/>`});
    const F=GEO.polys[pi]||[],cx=F.reduce((t,q)=>t+q[0],0)/F.length,cy=F.reduce((t,q)=>t+q[1],0)/F.length;
    vh+=`<g data-part="${pi}" style="cursor:move" transform="translate(${cx} ${cy})"><circle r="${r*1.25}" fill="${selP===pi&&selV<0&&selE<0?'var(--gold)':'var(--panel)'}" stroke="var(--wall)" stroke-width=".14"/><path d="M0 ${-r*.8}V${r*.8}M${-r*.8} 0H${r*.8}" stroke="var(--wall)" stroke-width=".16" pointer-events="none"/></g>`})}
- const scaleBar=`<g transform="translate(${w-10.5} ${l+3})"><rect width="10" height=".35" fill="var(--ink)"/><rect width="5" height=".35" fill="var(--paper)" stroke="var(--ink)" stroke-width=".05"/><text x="10" y="1.5" text-anchor="end" font-size=".85" fill="var(--mute)" font-family="Inter">10 ft</text></g>`;
+ const scaleBar=`<g transform="translate(${w-10.5} ${l+3})"><rect width="10" height=".35" fill="var(--ink)"/><rect width="5" height=".35" fill="var(--paper)" stroke="var(--ink)" stroke-width=".05"/><text x="10" y="1.5" text-anchor="end" font-size=".85" fill="var(--mute)" font-family="Inter">${fmtLen(10)}</text></g>`;
  const paths=GEO.polys.map(partPath);
  // overlays for the draw / measure tools
  let tool='';const fz=Math.max(.8,Math.min(1.2,14/V.s)),dot=Math.max(.35,7/V.s);
- const segLab=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5)return'';return`<text x="${(a[0]+b[0])/2}" y="${(a[1]+b[1])/2-fz*.7}" text-anchor="middle" font-size="${fz}" font-family="Inter,Arial" font-weight="700" fill="var(--ink)" style="paint-order:stroke;stroke:var(--paper);stroke-width:${fz*.35}px">${+L.toFixed(1)} ft</text>`};
+ const segLab=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5)return'';return`<text x="${(a[0]+b[0])/2}" y="${(a[1]+b[1])/2-fz*.7}" text-anchor="middle" font-size="${fz}" font-family="Inter,Arial" font-weight="700" fill="var(--ink)" style="paint-order:stroke;stroke:var(--paper);stroke-width:${fz*.35}px">${fmtLen(L)}</text>`};
  if(mode==='draw'){const Q=DR.pts,h=hover&&Q.length?snapDraw(hover):null;
   if(Q.length)tool+=`<polyline points="${Q.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--gold)" stroke-width="${Math.max(.18,3/V.s)}" stroke-linejoin="round"/>`;
   Q.forEach((a,i)=>{if(i)tool+=segLab(Q[i-1],a)});
@@ -411,9 +430,9 @@ function side(){
  const diff=T.seats-S.guests,pct=Math.min(100,S.guests?T.seats/S.guests*100:0);
  let h='';
  if(it){const c=CAT[it.t],d=dims(it);
-  h+=`<div class="sel"><h3>${esc(c.name)}</h3><div class="note">${c.door?'Drag it along any wall':c.kind==='feature'?`${d.w} × ${d.l} ft`:`${it.seats} seat${it.seats==1?'':'s'} · max ${c.max}`}</div>`;
+  h+=`<div class="sel"><h3>${esc(c.name)}</h3><div class="note">${c.door?'Drag it along any wall':c.kind==='feature'?fmtPair(d.w,d.l):`${it.seats} seat${it.seats==1?'':'s'} · max ${c.max}`}</div>`;
   if(c.kind!=='feature'&&c.max>0)h+=`<div class="row"><label for="fseats">Chairs</label><button class="btn icon" data-step="-1" aria-label="Remove a chair">−</button><input id="fseats" type="number" min="0" max="${c.max}" value="${it.seats}" style="width:64px;text-align:center"><button class="btn icon" data-step="1" aria-label="Add a chair">+</button></div>`;
-  if(c.resize)h+=`<div class="row"><label for="fw">Width (ft)</label><input id="fw" type="number" min="1" step=".5" value="${d.w}"></div>`+(c.door?'':`<div class="row"><label for="fl">Depth (ft)</label><input id="fl" type="number" min="1" step=".5" value="${d.l}"></div>`);
+  if(c.resize)h+=dimField('fw','Width',d.w,1,200)+(c.door?'':dimField('fl','Depth',d.l,.5,200));
   if(!c.fixed&&!c.door&&c.kind!=='round')h+=`<div class="row"><label for="frot">Rotate ${it.r}°</label><input id="frot" type="range" min="0" max="345" step="15" value="${it.r}"></div>`;
   if(!c.door)h+=`<div class="row"><label for="flab">Label</label><input id="flab" type="text" maxlength="18" placeholder="${esc(labelOf({...it,label:''})||'None')}" value="${esc(it.label||'')}"></div>`;
   h+=`<div class="chips" style="margin-top:8px"><button class="chip" id="dup">Duplicate</button>${c.kind==='round'||c.door||c.fixed?'':'<button class="chip" id="rot90">Rotate 90°</button>'}<button class="chip" id="del" style="color:var(--red)">Delete</button></div></div>`}
@@ -422,7 +441,7 @@ function side(){
  h+=`<ul class="warns">${msgs.length?msgs.map(([k,m])=>`<li><i class="dot" style="background:var(--${k})"></i>${esc(m)}</li>`).join(''):`<li><i class="dot" style="background:var(--ok)"></i>No clashes. Every chair has room.</li>`}</ul>`;
  h+=`<h2>Event</h2><div class="row"><label for="fguests">Guest count</label><input id="fguests" type="number" min="0" value="${S.guests}"></div><div class="row"><label for="fclient">Client</label><input id="fclient" type="text" value="${esc(S.client||'')}"></div><div class="row"><label for="fdate">Date</label><input id="fdate" type="date" value="${esc(S.date||'')}" style="width:150px"></div>`;
  h+=`<h2>Quick layouts for ${S.guests} guests</h2><div class="chips">${[['rounds','Rounds of 8'],['rounds10','Rounds of 10'],['family','Long tables'],['banquet','Banquet rows'],['cocktail','Cocktail']].map(([k,n])=>`<button class="chip" data-gen="${k}">${n}</button>`).join('')}</div><p class="note">Replaces the tables and keeps your bar, dance floor and other features.</p>`;
- h+=`<h2>Room</h2><div class="chips"><button class="chip on" id="sideEdit">Edit walls</button><button class="chip" id="sideRoom">Shapes & sizes</button><button class="chip" id="sideMeas">Measurements</button><button class="chip" id="sideDraw">Draw room</button></div>
+ h+=`<h2>Room</h2><div class="chips"><button class="chip on" id="sideEdit">Edit walls</button><button class="chip" id="sideRoom">Shapes & sizes</button><button class="chip" id="sideMeas">Measurements</button><button class="chip" id="sideDraw">Draw room</button></div>${unitChips()}
  <p class="note">${ar.toLocaleString()} sq ft · ${S.room.parts.length>1?S.room.parts.length+' joined shapes · ':''}fits about ${Math.floor(ar/12)} seated or ${Math.floor(ar/8)} standing (common planning rule: 12 and 8 sq ft per guest).</p>
  <div class="row"><label for="fsnap">Snap to half-foot grid</label><input id="fsnap" type="checkbox" ${S.snap?'checked':''} style="width:22px;height:22px"></div><div class="row"><label for="fnum">Number the tables</label><input id="fnum" type="checkbox" ${S.numbers?'checked':''} style="width:22px;height:22px"></div>`;
  const legend=Object.entries(T.by).map(([k,n])=>`<div><span>${esc(CAT[k].name)}</span><b>${n}</b></div>`).join('');
@@ -431,7 +450,7 @@ function side(){
 }
 $('#side').addEventListener('input',e=>{const t=e.target,it=S.items.find(i=>i.id===sel);const v=t.type==='checkbox'?t.checked:t.value;
  if(!t.dataset.live){snapshot();t.dataset.live=1}
- if(it){const c=CAT[it.t];if(t.id==='fseats')it.seats=Math.max(0,Math.min(c.max,parseInt(v)||0));if(t.id==='fw'){it.w=Math.max(1,+v||1);if(c.door)wallFor(it,it.x,it.y)}if(t.id==='fl')it.l=Math.max(.5,+v||1);if(t.id==='frot'){it.r=+v;t.previousElementSibling.textContent=`Rotate ${it.r}°`}if(t.id==='flab')it.label=v}
+ if(it){const c=CAT[it.t];if(t.id==='fseats')it.seats=Math.max(0,Math.min(c.max,parseInt(v)||0));if(t.dataset.dim==='fw'){it.w=Math.max(1,readDim('fw')||1);if(c.door)wallFor(it,it.x,it.y)}if(t.dataset.dim==='fl')it.l=Math.max(.5,readDim('fl')||1);if(t.id==='frot'){it.r=+v;t.previousElementSibling.textContent=`Rotate ${it.r}°`}if(t.id==='flab')it.label=v}
  if(t.id==='fguests')S.guests=Math.max(0,parseInt(v)||0);if(t.id==='fclient')S.client=v;if(t.id==='fdate')S.date=v;if(t.id==='rw')S.room.w=Math.max(8,Math.min(300,+v||8));if(t.id==='rl')S.room.l=Math.max(8,Math.min(300,+v||8));if(t.id==='rw'||t.id==='rl')S.items.filter(i=>CAT[i.t].door).forEach(i=>wallFor(i,i.x,i.y));if(t.id==='fsnap')S.snap=v;if(t.id==='bgop'&&BG){BG.op=+v;saveBG();placeBG();return}if(t.id==='fnum')S.numbers=v;
  draw();persist();if(t.type==='checkbox'||t.type==='range')side();});
 $('#side').addEventListener('change',e=>{delete e.target.dataset.live;side();if(['rw','rl'].includes(e.target.id))fit()});
@@ -440,7 +459,7 @@ $('#side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  if(b.id==='del'&&it){snapshot();S.items=S.items.filter(i=>i!==it);sel=null}
  if(b.id==='dup'&&it){snapshot();const n={...it,id:uid++,x:it.x+3,y:it.y+3};if(CAT[n.t].door)wallFor(n,n.x,n.y);S.items.push(n);sel=n.id}
  if(b.id==='rot90'&&it){snapshot();it.r=(it.r+90)%360}
- if(b.id==='sideDraw'){startDraw();return}if(b.id==='sideMeas'){measureUI();return}
+ if(b.dataset.unit){setUnit(b.dataset.unit);return}if(b.id==='sideDraw'){startDraw();return}if(b.id==='sideMeas'){measureUI();return}
  if(b.id==='bgMove'){showStage();editing=false;mode='movebg';render();return}if(b.id==='bgCal'){showStage();editing=false;mode='calib';CAL=[];render();return}if(b.id==='bgTrace'){startDraw();return}
  if(b.id==='bgDel'){BG=null;saveBG();render();fit();return}
  if(b.id==='sideRoom'){roomUI();return}if(b.id==='sideEdit'){startEdit();return}
@@ -473,11 +492,11 @@ function gen(kind){
 // ---------- palette ----------
 function icon(k){const c=CAT[k];if(c.kind==='round')return`<svg viewBox="-4 -4 8 8"><g>${[...Array(Math.min(c.seats||0,10))].map((_,i)=>{const a=i/Math.min(c.seats,10)*6.283;return`<circle cx="${Math.cos(a)*(c.d/2+.75)*.75}" cy="${Math.sin(a)*(c.d/2+.75)*.75}" r=".45" fill="var(--chair)"/>`}).join('')}<circle r="${c.d/2*.75}" fill="var(--tbl)" stroke="var(--wall)" stroke-width=".25"/></g></svg>`;
  const w=c.w,l=c.l,m=Math.max(w,l+1.5)*1.25;const sc=7/m;return`<svg viewBox="-4 -4 8 8"><rect x="${-w/2*sc}" y="${-l/2*sc}" width="${w*sc}" height="${l*sc}" rx=".3" fill="${c.kind==='rect'?'var(--tbl)':c.col}" ${c.pattern?'fill-opacity=".35"':''} stroke="${c.kind==='rect'?'var(--wall)':c.col}" stroke-width=".25"/>${c.kind==='rect'?[...Array(c.oneSide?1:2)].map((_,s)=>`<rect x="${-w/2*sc}" y="${(s?l/2+.3:-l/2-.3-1)*sc}" width="${w*sc}" height="${1*sc}" rx=".3" fill="var(--chair)" opacity=".7"/>`).join(''):''}</svg>`}
-const tool=k=>`<button class="tool" data-k="${k}" aria-label="Add ${esc(CAT[k].name)}">${icon(k)}${esc(CAT[k].name)}<small>${esc(CAT[k].sub)}</small></button>`;
+function subOf(k){const c=CAT[k];if(c.kind==='feature'&&!c.door&&!c.custom){if(c.round)return k==='colm'?fmtLen(c.w):c.sub;return fmtPair(c.w,c.l)}return c.sub}
+const tool=k=>`<button class="tool" data-k="${k}" aria-label="Add ${esc(CAT[k].name)}">${icon(k)}${esc(CAT[k].name)}<small>${esc(subOf(k))}</small></button>`;
 function paletteKeys(){const ks=[...TABLES];[...custLib(),...(S.custom||[])].forEach(c=>{if(!ks.includes(c.k))ks.push(c.k)});return ks}
 function buildPalette(){$('#tablesBox').innerHTML=paletteKeys().filter(k=>CAT[k]).map(tool).join('')+`<button class="tool addc" id="addCustom" aria-label="Create a custom table"><svg viewBox="-4 -4 8 8"><circle r="3.2" fill="none" stroke="var(--gold)" stroke-width=".35" stroke-dasharray=".8 .5"/><path d="M0-1.5v3M-1.5 0h3" stroke="var(--gold)" stroke-width=".45" stroke-linecap="round"/></svg>Custom table<small>Any size or shape</small></button>`;
- $('#addCustom').onclick=()=>customUI();bindTools()}
-$('#featBox').innerHTML=FEATS.map(tool).join('');
+ $('#featBox').innerHTML=FEATS.map(tool).join('');$('#addCustom').onclick=()=>customUI();bindTools()}
 function place(k,x,y,findFree){snapshot();const c=CAT[k];if(c.custom){S.custom=S.custom||[];if(!S.custom.some(d=>d.k===k)){const d=custLib().find(d=>d.k===k);if(d)S.custom.push(d)}}const it={id:uid++,t:k,x:sn(x),y:sn(y),r:0,seats:c.seats||0};
  if(c.door)wallFor(it,x,y);
  else if(findFree){ // tap-to-add: the nearest open spot to the middle of the view
@@ -502,7 +521,7 @@ function bindTools(){document.querySelectorAll('.tool[data-k]:not([data-bound])'
 // ---------- custom tables ----------
 function custLib(){try{return JSON.parse(localStorage.getItem('rls-custom')||'[]')}catch(e){return[]}}
 function setCustLib(a){try{localStorage.setItem('rls-custom',JSON.stringify(a))}catch(e){}}
-const inch=f=>`${Math.round(f*12)}"`,ftx=f=>`${+f.toFixed(2)} ft`;
+const inch=f=>`${Math.round(f*12)}"`,ftx=f=>`${+f.toFixed(2)} ft`,ftin=f=>{let a=Math.floor(f+1e-6),b=Math.round((f-a)*12);if(b==12){a++;b=0}return b?`${a}' ${b}"`:`${a} ft`};
 function custMax(c){return c.shape==='round'?Math.max(1,Math.round(Math.PI*c.d/1.6)):Math.max(1,(c.oneSide?1:2)*Math.ceil(c.w/1.5)+(!c.oneSide&&c.l>=2.5?2:0))}
 function custSuggest(c){return c.shape==='round'?Math.max(1,Math.round(Math.PI*c.d/1.9)):Math.max(1,(c.oneSide?1:2)*Math.max(1,Math.floor(c.w/2))+(!c.oneSide&&c.l>=3.5?2:0))}
 function custDef(c){const b={name:c.name,custom:true,seats:c.seats,max:Math.max(c.seats,custMax(c))};
@@ -515,20 +534,22 @@ function customUI(edit){if(!edit||!CD)CD=edit?{...edit}:{k:'',name:'',shape:'rou
  openM(`<h2>${c.k?'Edit custom table':'Create a custom table'}</h2><p class="note">Make any table your venue owns: a 48" round, a 30" × 10 ft farm table, a 4 ft square. It joins your tables list and saves with every event.</p>
  <div class="row"><label for="cname">Name</label><input id="cname" type="text" value="${esc(c.name)}" placeholder="${rd?'48&quot; round':'Farm table'}"></div>
  <div class="chips" role="radiogroup" aria-label="Shape" style="margin:8px 0">${[['round','Round'],['rect','Rectangle'],['square','Square']].map(([k,n])=>`<button class="chip ${c.shape===k?'on':''}" data-shape="${k}" role="radio" aria-checked="${c.shape===k}">${n}</button>`).join('')}</div>
- ${rd?`<div class="row"><label for="cd">Diameter (inches)</label><input id="cd" type="number" inputmode="decimal" min="18" max="144" value="${Math.round(c.d*12)}"></div>`
- :sq?`<div class="row"><label for="cw">Each side (inches)</label><input id="cw" type="number" inputmode="decimal" min="18" max="144" value="${Math.round(c.w*12)}"></div>`
- :`<div class="row"><label for="cw">Length (feet)</label><input id="cw" type="number" inputmode="decimal" step="0.5" min="1.5" max="40" value="${c.w}"></div><div class="row"><label for="cl">Width (inches)</label><input id="cl" type="number" inputmode="decimal" min="12" max="120" value="${Math.round(c.l*12)}"></div>
+ ${unitChips()}
+ ${rd?dimField('cd','Diameter',c.d,1.5,12)
+ :sq?dimField('cw','Each side',c.w,1.5,12)
+ :dimField('cw','Length',c.w,1.5,40)+dimField('cl','Width',c.l,1,10)+`
   <div class="row"><label for="cone">Chairs on one side only (head table, bar-facing)</label><input id="cone" type="checkbox" ${c.oneSide?'checked':''} style="width:22px;height:22px"></div>`}
  <div class="row"><label for="cseats">Chairs <span class="note" id="cfit"></span></label><input id="cseats" type="number" inputmode="numeric" min="0" max="60" value="${c.seats}"></div>
  <svg class="cprev" id="cprev" aria-label="Preview"></svg>
  <div class="chips"><button class="chip on" id="csave">${c.k?'Save changes':'Add to my room'}</button><button class="chip" data-close>Cancel</button></div>
  ${lib.length&&!c.k?`<h2 style="font-size:17px;margin-top:14px">Your custom tables</h2><div class="saved">${lib.map(d=>`<div><span>${esc(d.name)} <span class="note">${esc(custDef(d).size)} · ${esc(custDef(d).sub)}</span></span><button class="chip" data-cedit="${d.k}">Edit</button><button class="chip" data-cdel="${d.k}">Remove</button></div>`).join('')}</div><p class="note">Removing one takes it off your list; tables already in a layout stay.</p>`:''}`);
  const read=()=>{c.name=$('#cname').value;const n=id=>{const el=$(id);return el?+el.value:NaN};
-  if(rd)c.d=Math.max(1.5,Math.min(12,(n('#cd')||48)/12));else if(sq){c.w=c.l=Math.max(1.5,Math.min(12,(n('#cw')||36)/12))}else{c.w=Math.max(1.5,Math.min(40,n('#cw')||6));c.l=Math.max(1,Math.min(10,(n('#cl')||30)/12));c.oneSide=$('#cone').checked}};
+  if(rd)c.d=Math.max(1.5,Math.min(12,readDim('cd')||4));else if(sq){c.w=c.l=Math.max(1.5,Math.min(12,readDim('cw')||3))}else{c.w=Math.max(1.5,Math.min(40,readDim('cw')||6));c.l=Math.max(1,Math.min(10,readDim('cl')||2.5));c.oneSide=$('#cone').checked}};
  const prev=()=>{read();const sg=custSuggest(c),mx=custMax(c);if(c.auto){c.seats=sg;$('#cseats').value=sg}c.seats=Math.max(0,Math.min(60,parseInt($('#cseats').value)||0));
   $('#cfit').textContent=`(fits about ${sg}, up to ${mx} tight)`;const it={id:-9,t:'__prev',x:0,y:0,r:0,seats:c.seats};CAT.__prev=custDef(c);
   const R=reach(it),pad=1,w=R.x1-R.x0+2*pad,h=R.y1-R.y0+2*pad;const sv=$('#cprev');sv.setAttribute('viewBox',`${R.x0-pad} ${R.y0-pad} ${w} ${h}`);
   sv.innerHTML=shapeSVG({...it,label:' '},'',false)+`<text x="0" y="${R.y1+pad*.7}" text-anchor="middle" font-size="${Math.max(w,h)/16}" fill="var(--mute)">${rd?inch(c.d)+' round':sq?inch(c.w)+' square':ftx(c.w)+' × '+inch(c.l)}</text>`};
+ MC.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{read();setUnit(b.dataset.unit);customUI(c)});
  MC.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>{read();c.shape=b.dataset.shape;if(c.shape==='square'){c.w=c.l=Math.max(c.l,3)}if(c.shape==='rect'&&c.w===c.l){c.w=6;c.l=2.5}c.auto=true;customUI(c)});
  MC.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>{if(i.id==='cseats')c.auto=false;prev()}));
  $('#cseats').addEventListener('input',()=>{c.auto=false});
@@ -642,7 +663,7 @@ function ctxBar(){
   const lab=t=>`<span class="n" style="min-width:auto;padding:0 8px;font-size:14px">${t}</span>`;
   if(selV>=0){h=lab(`Corner ${selV+1}`)+`<button data-a="vdel" class="x" ${P.length<=(pp.b.some(Boolean)?2:3)?'disabled':''}>Delete corner</button>`;[ax,ay]=P[selV]}
   else if(selE>=0){const a=P[selE],b=P[(selE+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),cv=pp.b[selE];
-   h=(cv?lab('Curved wall'):`<label class="n" style="min-width:auto;padding:0 6px;font-size:14px" for="elen">Wall</label><input id="elen" type="number" min="1" step=".5" value="${+L.toFixed(1)}" style="width:76px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px;font-size:16px"><button data-a="eset">Set</button>`)
+   h=(cv?lab('Curved wall'):`<label class="n" style="min-width:auto;padding:0 6px;font-size:14px" for="elen">Wall</label><input id="elen" type="${CU==='ftin'?'text':'number'}" inputmode="decimal" min="1" step="${CU==='in'?1:.5}" value="${lenVal(L)}" aria-label="Wall length in ${CU==='in'?'inches':CU==='ft'?'feet':'feet and inches'}" style="width:76px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px;font-size:16px"><button data-a="eset">Set</button>`)
     +`<button data-a="curve">${cv?'Straighten':'Curve'}</button>${cv?'':'<button data-a="esplit">Add corner</button>'}`;ax=(a[0]+b[0])/2;ay=(a[1]+b[1])/2}
   else{const F=GEO.polys[selP];ax=F.reduce((t,q)=>t+q[0],0)/F.length;ay=F.reduce((t,q)=>t+q[1],0)/F.length;h=lab(`Shape ${selP+1}`)+`<button data-a="pdup">Copy shape</button><button data-a="pdel" class="x" ${parts.length<2?'disabled':''}>Delete shape</button>`}
   CTX.innerHTML=h;CTX.hidden=false;const st=$('#stage').getBoundingClientRect(),bw=CTX.offsetWidth,bh=CTX.offsetHeight;let x=V.x+ax*V.s-bw/2,y=V.y+ay*V.s-bh-26;if(y<8)y=V.y+ay*V.s+26;CTX.style.left=Math.max(8,Math.min(st.width-bw-8,x))+'px';CTX.style.top=Math.max(8,Math.min(st.height-bh-120,y))+'px';return}
@@ -662,9 +683,9 @@ CTX.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
   if(b.dataset.a==='curve'){if(pp.b[selE])pp.b[selE]=0;else{const a=P[selE],c=P[(selE+1)%P.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]),nx=-(c[1]-a[1])/L,ny=(c[0]-a[0])/L,mx=(a[0]+c[0])/2,my=(a[1]+c[1])/2;pp.b[selE]=(inside(mx+nx*.4,my+ny*.4)?-1:1)*Math.max(1,Math.round(L*.2*2)/2)}}
   if(b.dataset.a==='pdup'){const n=JSON.parse(JSON.stringify(pp));n.pts.forEach(q=>{q[0]+=4;q[1]+=4});parts.push(n);selP=parts.length-1}
   if(b.dataset.a==='pdel'&&parts.length>1){parts.splice(selP,1);selP=-1}
-  if(b.dataset.a==='eset'){const L=Math.max(1,+$('#elen').value||1),a=P[selE],c=P[(selE+1)%P.length],cur=Math.hypot(c[0]-a[0],c[1]-a[1])||1,ux=(c[0]-a[0])/cur,uy=(c[1]-a[1])/cur,dl=L-cur;
+  if(b.dataset.a==='eset'){const L=Math.max(1,parseLenU($('#elen').value)||1),a=P[selE],c=P[(selE+1)%P.length],cur=Math.hypot(c[0]-a[0],c[1]-a[1])||1,ux=(c[0]-a[0])/cur,uy=(c[1]-a[1])/cur,dl=L-cur;
    // stretch the shape along this wall: every corner at or beyond the wall's far end moves with it
-   P.forEach((q,k)=>{if((q[0]-a[0])*ux+(q[1]-a[1])*uy>=cur-.05)P[k]=[Math.round((q[0]+ux*dl)*10)/10,Math.round((q[1]+uy*dl)*10)/10]})}
+   P.forEach((q,k)=>{if((q[0]-a[0])*ux+(q[1]-a[1])*uy>=cur-.05)P[k]=[Math.round((q[0]+ux*dl)*120)/120,Math.round((q[1]+uy*dl)*120)/120]})}
   afterRoomEdit();return}
  const it=S.items.find(i=>i.id===sel);if(!it)return;const c=CAT[it.t];snapshot();
  if(b.dataset.a==='plus')it.seats=Math.min(c.max,it.seats+1);if(b.dataset.a==='minus')it.seats=Math.max(0,it.seats-1);
@@ -680,21 +701,21 @@ function roomUI(){const r=S.room;const ic=k=>{const pp=shapePart(k,60,40);return
  <div class="chips" style="margin-bottom:10px"><button class="chip on" id="goMeas">Type wall measurements</button><button class="chip on" id="goDraw">Draw it yourself</button></div>
  <div class="chips" role="radiogroup" aria-label="Replace or add"><button class="chip ${addMode?'':'on'}" data-mode="0">Replace the room</button><button class="chip ${addMode?'on':''}" data-mode="1">Add & join to the room</button></div>
  <div class="shapes">${Object.entries(SHAPES).map(([k,n])=>`<button class="shape" data-shape="${k}">${ic(k)}${n}</button>`).join('')}</div>
- <div class="row"><label for="mw">${addMode?'New shape width (ft)':'Overall width (ft)'}</label><input id="mw" type="number" min="4" max="400" value="${addMode?(r._aw||16):r.w}"></div>
- <div class="row"><label for="ml">${addMode?'New shape length (ft)':'Overall length (ft)'}</label><input id="ml" type="number" min="4" max="400" value="${addMode?(r._al||16):r.l}"></div>
- <p class="note">${addMode?'The new shape is placed against the right side; drag its centre handle to position it. Overlap shapes to join them.':'Changing the overall size stretches the whole room.'} ${Math.round(area()).toLocaleString()} sq ft now.</p>
+ ${unitChips()}${dimField('mw',addMode?'New shape width':'Overall width',addMode?(r._aw||16):r.w,4,400)}${dimField('ml',addMode?'New shape length':'Overall length',addMode?(r._al||16):r.l,4,400)}
+ <p class="note">${addMode?'The new shape is placed against the right side; drag its centre handle to position it. Overlap shapes to join them.':'Changing the overall size stretches the whole room.'} <span id="rsq">${Math.round(area()).toLocaleString()}</span> sq ft now.</p>
  <h2 style="font-size:17px;margin-top:12px">Common rectangular rooms</h2><div class="chips">${Object.entries(ROOMS).map(([n,[w,l]])=>`<button class="chip" data-preset="${n}">${n} <span class="note">${w}×${l}</span></button>`).join('')}</div>
  <div class="chips" style="margin-top:14px"><button class="chip on" id="goEdit">Edit walls on the plan</button><button class="chip" data-close>Done</button></div>`);
  const done=()=>{S.room.name='';afterRoomEdit();fit();roomUI()};
  MC.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{addMode=b.dataset.mode==='1';roomUI()});
  MC.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>{snapshot();const k=b.dataset.shape;
-  if(addMode){const aw=+$('#mw').value||16,al=+$('#ml').value||16,np=shapePart(k,aw,al),B=GEO.box,fp=flat(np),fx0=Math.min(...fp.map(p=>p[0])),fy0=Math.min(...fp.map(p=>p[1])),fy1=Math.max(...fp.map(p=>p[1]));
+  if(addMode){const aw=readDim('mw')||16,al=readDim('ml')||16,np=shapePart(k,aw,al),B=GEO.box,fp=flat(np),fx0=Math.min(...fp.map(p=>p[0])),fy0=Math.min(...fp.map(p=>p[1])),fy1=Math.max(...fp.map(p=>p[1]));
    const fx1=Math.max(...fp.map(p=>p[0])),dx=B.x1-(fx1-fx0)*.3-fx0,dy=(B.y0+B.y1)/2-(fy0+fy1)/2;np.pts.forEach(q=>{q[0]=Math.round((q[0]+dx)*2)/2;q[1]=Math.round((q[1]+dy)*2)/2});S.room.parts.push(np)}
   else S.room.parts=[shapePart(k,S.room.w,S.room.l)];S.room.name='';afterRoomEdit();closeM();startEdit();if(addMode){selP=S.room.parts.length-1;draw()}});
  MC.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{snapshot();const[w,l]=ROOMS[b.dataset.preset];S.room.parts=[rectPart(w,l)];afterRoomEdit();S.room.name=b.dataset.preset;closeM();startEdit()});
- MC.querySelectorAll('input').forEach(i=>i.onchange=()=>{if(addMode){S.room._aw=+$('#mw').value;S.room._al=+$('#ml').value;return}
-  snapshot();const v=Math.max(8,Math.min(400,+i.value||8)),kx=i.id==='mw'?v/S.room.w:1,ky=i.id==='ml'?v/S.room.l:1,k=Math.sqrt(kx*ky);
-  S.room.parts.forEach(pp=>{pp.pts=pp.pts.map(([x,y])=>[Math.round(x*kx*2)/2,Math.round(y*ky*2)/2]);pp.b=pp.b.map(s=>Math.round(s*k*2)/2)});done()});
+ MC.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{setUnit(b.dataset.unit);roomUI()});
+ MC.querySelectorAll('input[data-dim]').forEach(i=>i.onchange=()=>{if(addMode){S.room._aw=readDim('mw');S.room._al=readDim('ml');return}
+  snapshot();const dd=i.dataset.dim,v=Math.max(8,Math.min(400,readDim(dd)||8)),kx=dd==='mw'?v/S.room.w:1,ky=dd==='ml'?v/S.room.l:1,k=Math.sqrt(kx*ky);
+  S.room.parts.forEach(pp=>{pp.pts=pp.pts.map(([x,y])=>[Math.round(x*kx*12)/12,Math.round(y*ky*12)/12]);pp.b=pp.b.map(s=>Math.round(s*k*12)/12)});S.room.name='';afterRoomEdit();fit();const q=$('#rsq');if(q)q.textContent=Math.round(area()).toLocaleString()});
  $('#goEdit').onclick=()=>{closeM();startEdit()};$('#goDraw').onclick=startDraw;$('#goMeas').onclick=measureUI}
 
 // ---------- build from measurements ----------
@@ -703,22 +724,22 @@ let MW={unit:'ft',stride:2.5,walls:[{v:'40',t:'R',a:90},{v:'30',t:'R',a:90},{v:'
 function parseLen(v){v=String(v||'').trim().replace(/[″"]/g,'').replace(/[’′]/g,"'");if(!v)return 0;
  const m=v.match(/^(\d+(?:\.\d+)?)\s*(?:'|ft|feet)?\s*(?:(\d+(?:\.\d+)?)\s*(?:in)?)?$/i);if(!m)return NaN;return +m[1]+(m[2]?+m[2]/12:0)}
 function mwGeom(){const k=MW.unit==='steps'?MW.stride:1;let x=0,y=0,h=0;const pts=[[0,0]];let bad=false;
- MW.walls.forEach((w,i)=>{const L=parseLen(w.v);if(!(L>0)){bad=true;return}const d=L*k;x+=d*Math.cos(h*Math.PI/180);y+=d*Math.sin(h*Math.PI/180);pts.push([x,y]);
+ MW.walls.forEach((w,i)=>{const L=MW.unit==='steps'?parseFloat(w.v):parseLenU(w.v);if(!(L>0)){bad=true;return}const d=L*k;x+=d*Math.cos(h*Math.PI/180);y+=d*Math.sin(h*Math.PI/180);pts.push([x,y]);
   if(i<MW.walls.length-1){const tt=TURNS[w.t];h+=w.t==='c'?(+w.a||0):tt[1]}});
  const gap=Math.hypot(x,y);if(gap<0.6&&pts.length>1)pts.pop();
  let a2=0;for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];a2+=p[0]*q[1]-q[0]*p[1]}
  return{pts,gap:gap<0.6?0:gap,area:Math.abs(a2/2),bad}}
 function measureUI(){const g=mwGeom(),k=MW.unit==='steps';
  openM(`<h2>Build from measurements</h2><p class="note">No floor plan needed. Stand in one corner and go around the room (or patio, tent, lawn) wall by wall. Type each length and which way you turn at the end. The last wall closes itself.</p>
- <div class="chips" role="radiogroup" aria-label="Measured in"><button class="chip ${k?'':'on'}" data-unit="ft">Feet (tape or laser)</button><button class="chip ${k?'on':''}" data-unit="steps">My steps (outdoors)</button></div>
+ <div class="chips" role="radiogroup" aria-label="Measured in"><button class="chip ${k?'':'on'}" data-mu="ft">Tape or laser measure</button><button class="chip ${k?'on':''}" data-mu="steps">My steps (outdoors)</button></div>${k?'':unitChips()}
  ${k?`<div class="row"><label for="mstride">Feet per step (an average step is about 2.5)</label><input id="mstride" type="number" step="0.1" min="1" max="4" value="${MW.stride}" inputmode="decimal"></div>`:''}
  <svg class="mprev" id="mprev" aria-label="Preview of the room"></svg><div class="mstat" id="mstat"></div>
- <div id="mwalls">${MW.walls.map((w,i)=>`<div class="wl"><b>${i+1}</b><input data-i="${i}" data-f="v" value="${esc(w.v)}" inputmode="decimal" placeholder="${k?'steps':'ft, e.g. 12.5'}" aria-label="Wall ${i+1} length">
+ <div id="mwalls">${MW.walls.map((w,i)=>`<div class="wl"><b>${i+1}</b><input data-i="${i}" data-f="v" value="${esc(w.v)}" inputmode="decimal" placeholder="${k?'steps':CU==='in'?'inches, e.g. 150':CU==='ftin'?'e.g. 12\'6&quot;':'ft, e.g. 12.5'}" aria-label="Wall ${i+1} length">
   ${i<MW.walls.length-1?`<select data-i="${i}" data-f="t" aria-label="Turn after wall ${i+1}">${Object.entries(TURNS).map(([t,[n]])=>`<option value="${t}" ${w.t===t?'selected':''}>${n}</option>`).join('')}</select>`:`<span class="note">then back to start</span>`}
   <button class="x" data-del="${i}" aria-label="Remove wall ${i+1}" ${MW.walls.length<3?'disabled':''}>×</button></div>
   ${w.t==='c'&&i<MW.walls.length-1?`<div class="row"><label for="ma${i}">Turn after wall ${i+1}: degrees (+ right, − left)</label><input id="ma${i}" data-i="${i}" data-f="a" type="number" value="${w.a}" inputmode="numeric"></div>`:''}`).join('')}</div>
  <div class="chips" style="margin:8px 0"><button class="chip" id="mAdd">+ Add a wall</button><button class="chip" id="mReset">Start over</button></div>
- <p class="note">Tip: a curved wall? Enter it straight, then tap Curve on the plan. Doors and windows come later; just measure wall to wall. 12.5 or 12'6" both mean 12 ft 6 in.</p>
+ <p class="note">Tip: a curved wall? Enter it straight, then tap Curve on the plan. Doors and windows come later; just measure wall to wall. Any unit works if you type it, like 12'6" for 12 ft 6 in.</p>
  <div class="chips" style="margin-top:10px"><button class="chip on" id="mBuild">Build this room</button><button class="chip" data-close>Cancel</button></div>`);
  const prev=()=>{const g=mwGeom(),sv=$('#mprev'),st=$('#mstat');if(!sv)return;
   if(g.pts.length<2){sv.innerHTML='';st.textContent='Type the first wall length to start.';return}
@@ -728,9 +749,10 @@ function measureUI(){const g=mwGeom(),k=MW.unit==='steps';
   if(g.gap){const a=g.pts[g.pts.length-1];o+=`<line x1="${a[0]}" y1="${a[1]}" x2="0" y2="0" stroke="var(--gold)" stroke-width="${sw*1.6}" stroke-dasharray="${sw*3} ${sw*2}"/>`}
   const fs=Math.max(w,h)/16;g.pts.slice(0,MW.walls.length).forEach((p,i)=>{const q=g.pts[(i+1)%g.pts.length]||[0,0];o+=`<text x="${(p[0]+q[0])/2}" y="${(p[1]+q[1])/2}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" fill="var(--ink)" stroke="var(--bg)" stroke-width="${fs/4}" paint-order="stroke" font-weight="700">${i+1}</text>`});
   o+=`<circle cx="0" cy="0" r="${sw*3}" fill="var(--gold)"/>`;sv.innerHTML=o;
-  st.innerHTML=g.bad?'<span style="color:var(--red)">One length isn\'t a number yet.</span>':`${Math.round(g.area).toLocaleString()} sq ft · ${g.gap?`last wall back to the start (dashed) is <b>${g.gap.toFixed(1)} ft</b>`:'closes perfectly'}`};
+  st.innerHTML=g.bad?'<span style="color:var(--red)">One length isn\'t a number yet.</span>':`${Math.round(g.area).toLocaleString()} sq ft · ${g.gap?`last wall back to the start (dashed) is <b>${fmtLen(g.gap)}</b>`:'closes perfectly'}`};
  prev();
- MC.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{MW.unit=b.dataset.unit;measureUI()});
+ MC.querySelectorAll('[data-mu]').forEach(b=>b.onclick=()=>{MW.unit=b.dataset.mu;measureUI()});
+ MC.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{const fs=MW.walls.map(w=>parseLenU(w.v));setUnit(b.dataset.unit);MW.walls.forEach((w,i)=>{if(fs[i]>0)w.v=String(lenVal(fs[i]))});measureUI()});
  const sr=$('#mstride');if(sr)sr.oninput=()=>{MW.stride=Math.max(1,Math.min(4,+sr.value||2.5));prev()};
  MC.querySelectorAll('[data-f]').forEach(el=>{const ev=el.tagName==='SELECT'?'onchange':'oninput';el[ev]=()=>{const w=MW.walls[+el.dataset.i];w[el.dataset.f]=el.value;
   if(el.dataset.f==='t'){if(el.value==='c'&&!w.a)w.a=90;measureUI()}else prev()}});
