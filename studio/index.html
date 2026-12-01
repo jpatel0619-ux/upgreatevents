@@ -803,44 +803,56 @@ function toast(t,ms=3800){const d=document.createElement('div');d.className='toa
 function trialOn(){return ACC.plan==='free'&&ACC.trial&&new Date(ACC.trial)>Date.now()}
 function daysLeft(){return ACC.trial?Math.max(0,Math.ceil((new Date(ACC.trial)-Date.now())/864e5)):0}
 function acctBadge(){const b=$('#acct');let t,c='';
- if(ACC.state==='loading')t='…';else if(ACC.state==='offline')t='Free plan';else if(ACC.plan!=='free'){t='Pro ✓'}
+ if(ACC.state==='loading')t='…';else if(ACC.state==='offline')t='Free plan';else if(ACC.state==='guest'){t='Start free trial';c='up'}
+ else if(ACC.plan!=='free'){t='Pro ✓'}
  else if(trialOn()){const d=daysLeft();t=`Pro trial · ${d} day${d==1?'':'s'} left`;if(d<=2)c='warn'}else{t='Upgrade to Pro';c='up'}
  b.textContent=t;b.className='btn acct '+c}
 async function sbInit(){acctBadge();
  try{const m=await import('https://esm.sh/@supabase/supabase-js@2.49.4');sb=m.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){ACC.state='offline';acctBadge();return}
- try{let{data:{session}}=await sb.auth.getSession();
-  if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error}
-  await refreshAccess();
-  if(ACC.state==='ready'&&trialOn()&&!localStorage.getItem('rls-welcomed')){try{localStorage.setItem('rls-welcomed','1')}catch(e){}toast('Your 7-day free Pro trial has started. No card needed.',5200)}
+ try{const{data:{session}}=await sb.auth.getSession();
+  if(session&&!session.user.is_anonymous)await refreshAccess();else{ACC.state='guest';ACC.pro=false;acctBadge()}
  }catch(e){console.warn('account',e);ACC.state='offline';ACC.pro=false;acctBadge()}
- sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'||ev==='USER_UPDATED')setTimeout(refreshAccess,0)})}
-async function refreshAccess(){if(!sb)return;const{data:{user}}=await sb.auth.getUser();if(!user)return;
- ACC.uid=user.id;ACC.anon=!!user.is_anonymous;ACC.email=user.email||user.new_email||null;
+ sb.auth.onAuthStateChange((ev,ses)=>{if((ev==='SIGNED_IN'||ev==='USER_UPDATED')&&ses&&!ses.user.is_anonymous)setTimeout(afterSignIn,0)})}
+let signedOnce=false;
+async function afterSignIn(){const wasGuest=ACC.state!=='ready';await refreshAccess();if(!wasGuest||ACC.state!=='ready'||signedOnce)return;signedOnce=true;
+ // bring the event they were working on into their new account
+ delete S.cloudId;if(!ACC.count){const{data}=await sb.from('layouts').insert({name:S.name||'My first event',data:S}).select('id').single();if(data){S.cloudId=data.id;persist();ACC.count=1}}
+ if(M.classList.contains('on'))planUI(trialOn()?'Your 7-day Pro trial has started. Everything is unlocked.':"You're signed in.");else toast(trialOn()?'Your 7-day Pro trial has started.':"You're signed in.",4500)}
+async function refreshAccess(){if(!sb)return;const{data:{user}}=await sb.auth.getUser();if(!user||user.is_anonymous){ACC.state='guest';acctBadge();return}
+ ACC.uid=user.id;ACC.anon=false;ACC.email=user.email||null;
  const{data,error}=await sb.rpc('my_access');if(error||!data){ACC.state='offline';acctBadge();return}
  const wasPaid=ACC.plan!=='free';Object.assign(ACC,{state:'ready',pro:!!data.pro,plan:data.plan,trial:data.trial_ends_at,count:data.layouts});acctBadge();
  if(!wasPaid&&ACC.plan!=='free'&&waitingPay){waitingPay=false;clearInterval(payPoll);planUI("You're on Pro. Thank you!")}}
 function payURL(k){const u=new URL(PAY[k]);u.searchParams.set('client_reference_id',ACC.uid);if(ACC.email)u.searchParams.set('prefilled_email',ACC.email);return u.toString()}
 function startPayWatch(){waitingPay=true;clearInterval(payPoll);let n=0;payPoll=setInterval(()=>{if(++n>60||!waitingPay)return clearInterval(payPoll);refreshAccess()},5000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&ACC.state!=='loading')refreshAccess()});
-function planUI(msg='',ok=/Thank you|saved|Saved/.test(msg)){const off=ACC.state!=='ready',paid=ACC.plan!=='free',d=daysLeft();
- const status=ACC.state==='loading'?'Checking your plan…':off?"You're offline or your account couldn't load, so the free plan is on. Reload when you're connected to start your trial or upgrade.":paid?`You're on <b>Pro</b>${ACC.plan==='lifetime'?' for life':''}. Everything is unlocked.`:trialOn()?`You're on a <b>free 7-day Pro trial</b>: ${d} day${d==1?'':'s'} left. After that you keep the free plan; upgrade any time to keep Pro.`:"Your free trial has ended, so you're on the <b>free plan</b>. Upgrade to unlock everything again.";
+function planUI(msg='',ok=/Thank you|saved|Saved|started|signed in/.test(msg)){const off=ACC.state==='offline'||ACC.state==='loading',guest=ACC.state==='guest',paid=ACC.plan!=='free'&&!guest,d=daysLeft();
+ const status=ACC.state==='loading'?'Checking your plan…':off?"You're offline or your account couldn't load, so the free plan is on. Reload when you're connected.":guest?"You're on the <b>free plan</b>. Try every Pro feature free for 7 days: just confirm your email. No card needed.":paid?`You're on <b>Pro</b>${ACC.plan==='lifetime'?' for life':''}. Everything is unlocked.`:trialOn()?`You're on a <b>free 7-day Pro trial</b>: ${d} day${d==1?'':'s'} left. After that you keep the free plan; upgrade any time to keep Pro.`:"Your free trial has ended, so you're on the <b>free plan</b>. Upgrade to unlock everything again.";
  openM(`<h2>${paid?'Your plan':'Room Layout Studio Pro'}</h2>${msg?`<p class="okmsg" ${ok?'':'style="background:var(--goldsoft);border-color:var(--gold)"'}>${esc(msg)}</p>`:''}<p class="note">${status}</p>
- <div class="plans"><div class="plan"><h3>Free</h3><ul><li>Every table, room shape and tool</li><li>1 saved event</li><li>Exports carry a small watermark</li></ul></div>
- <div class="plan best"><h3>Pro · $12/mo</h3><ul><li>Unlimited saved events</li><li>Clean exports, no watermark</li><li>Your venue name &amp; logo on every plan</li><li>Saved to your account, not just this browser</li></ul></div></div>
- ${!paid&&!off?`<div class="chips buy"><a class="chip on" data-pay href="${payURL('monthly')}" target="_blank" rel="noopener">$12 / month</a><a class="chip on" data-pay href="${payURL('yearly')}" target="_blank" rel="noopener">$99 / year · save 31%</a></div><p class="note">Secure checkout by Stripe. Cancel any time. After paying, come back to this tab: Pro switches on by itself.</p>`:''}
+ ${guest?`<div id="otp"><div class="row"><input id="aemail" type="email" autocomplete="email" inputmode="email" placeholder="you@restaurant.com" style="flex:1;width:auto" aria-label="Your email"><button class="btn pri" id="asend">Start free trial</button></div>
+  <div id="acodeRow" hidden><p class="note">We emailed a 6-digit code to <b id="asentTo"></b>. Type it here, or just tap the link in that email.</p><div class="row"><input id="acode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" style="flex:1;width:auto;letter-spacing:.2em;font-size:20px" aria-label="Code from the email"><button class="btn pri" id="averify">Confirm</button></div><p class="note"><button class="chip" id="aresend">Send a new code</button></p></div>
+  <p class="note">Already have an account? Enter the same email to sign in.</p></div>`:''}
+ <div class="plans"><div class="plan"><h3>Free</h3><ul><li>Every table, room shape and tool</li><li>1 saved event (in this browser)</li><li>Exports carry a small watermark</li></ul></div>
+ <div class="plan best"><h3>Pro · $12/mo</h3><ul><li>Unlimited saved events</li><li>Clean exports, no watermark</li><li>Your venue name &amp; logo on every plan</li><li>Saved to your account, on any device</li></ul></div></div>
+ ${!paid&&!off&&!guest?`<div class="chips buy"><a class="chip on" data-pay href="${payURL('monthly')}" target="_blank" rel="noopener">$12 / month</a><a class="chip on" data-pay href="${payURL('yearly')}" target="_blank" rel="noopener">$99 / year · save 31%</a></div><p class="note">Secure checkout by Stripe. Cancel any time. After paying, come back to this tab: Pro switches on by itself.</p>`:''}
  ${paid&&ACC.plan==='pro'?`<div class="chips"><a class="chip" href="${PAY.portal}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">Manage or cancel subscription</a></div>`:''}
- ${off?'':ACC.anon?`<h2 style="font-size:17px;margin-top:14px">Keep your account</h2><p class="note">Add your email so you can sign in on another phone or computer and never lose your events.</p><div class="row"><input id="aemail" type="email" autocomplete="email" placeholder="you@restaurant.com" style="flex:1;width:auto"><button class="btn pri" id="asave">Save</button></div><p class="note"><button class="chip" id="asignin">I already have an account</button></p>`:`<p class="note">Signed in as <b>${esc(ACC.email||'')}</b> · <button class="chip" id="aout">Sign out</button></p>`}
+ ${ACC.state==='ready'?`<p class="note">Signed in as <b>${esc(ACC.email||'')}</b> · <button class="chip" id="aout">Sign out</button></p>`:''}
  <h2 style="font-size:17px;margin-top:14px">Your venue on exports${ACC.pro?'':' <span class="note">(Pro)</span>'}</h2>
  <div class="row"><label for="vname">Venue name</label><input id="vname" type="text" value="${esc(BRAND.name||'')}" ${ACC.pro?'':'disabled'}></div>
  <div class="row"><label for="vlogo">Logo ${BRAND.logo?`<img src="${BRAND.logo}" alt="" style="height:28px;vertical-align:middle;margin-left:6px">`:''}</label><input id="vlogo" type="file" accept="image/*" ${ACC.pro?'':'disabled'} style="width:170px"></div>
- <p class="note" id="amsg"></p><div class="chips" style="margin-top:8px"><button class="chip" data-close>Close</button></div>`);
+ <p class="note" id="amsg" role="status"></p><div class="chips" style="margin-top:8px"><button class="chip" data-close>Close</button></div>`);
  MC.querySelectorAll('[data-pay]').forEach(a=>a.addEventListener('click',startPayWatch));
  const am=t=>{$('#amsg').textContent=t},redir=location.href.split(/[?#]/)[0];
- const ae=$('#asave');if(ae)ae.onclick=async()=>{const e=$('#aemail').value.trim();if(!/^\S+@\S+\.\S+$/.test(e))return am('Type a valid email.');
-  const{error}=await sb.auth.updateUser({email:e},{emailRedirectTo:redir});am(error?'Could not save that email: '+error.message:'Check your inbox and tap the link to confirm. Your trial and events stay on this account.')};
- const si=$('#asignin');if(si)si.onclick=async()=>{const e=$('#aemail').value.trim();if(!/^\S+@\S+\.\S+$/.test(e))return am('Type your email above first, then tap this again.');
-  const{error}=await sb.auth.signInWithOtp({email:e,options:{shouldCreateUser:false,emailRedirectTo:redir}});am(error?'Could not send a sign-in link: '+error.message:'Check your inbox for a sign-in link. Events you made on this device without an account stay here only.')};
- const ao=$('#aout');if(ao)ao.onclick=async()=>{await sb.auth.signOut();ACC.state='loading';acctBadge();closeM();sbInit()};
+ const send=async()=>{const e=$('#aemail').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(e)){am('Type a valid email.');$('#aemail').focus();return}
+  $('#asend').disabled=true;am('Sending your code…');const{error}=await sb.auth.signInWithOtp({email:e,options:{shouldCreateUser:true,emailRedirectTo:redir}});$('#asend').disabled=false;
+  if(error){am(/rate|limit|seconds/i.test(error.message)?'Please wait a minute before asking for another code.':/not authorized/i.test(error.message)?"We can't send email to that address yet. Please try again soon.":'Could not send the code: '+error.message);return}
+  am('');$('#asentTo').textContent=e;$('#acodeRow').hidden=false;$('#acode').focus()};
+ const se=$('#asend');if(se){se.onclick=send;$('#aemail').addEventListener('keydown',e=>{if(e.key==='Enter')send()});$('#aresend').onclick=send;
+  const ver=async()=>{const e=$('#asentTo').textContent,t=$('#acode').value.replace(/\D/g,'');if(t.length<6)return am('Type the 6-digit code from the email.');
+   $('#averify').disabled=true;am('Checking…');const{error}=await sb.auth.verifyOtp({email:e,token:t,type:'email'});$('#averify').disabled=false;
+   if(error)am(/expired|invalid/i.test(error.message)?'That code is wrong or expired. Check it, or send a new one.':'Could not confirm: '+error.message)};
+  $('#averify').onclick=ver;$('#acode').addEventListener('keydown',e=>{if(e.key==='Enter')ver()})}
+ const ao=$('#aout');if(ao)ao.onclick=async()=>{await sb.auth.signOut();Object.assign(ACC,{state:'guest',pro:false,plan:'free',trial:null,email:null,uid:null,count:0});signedOnce=false;delete S.cloudId;persist();acctBadge();closeM();toast('Signed out. Your events stay in your account.')};
  const vn=$('#vname');vn.oninput=()=>{BRAND.name=vn.value.trim();saveBrand()};
  $('#vlogo').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);BRAND.logo=c.toDataURL('image/png');BRAND.logoImg={w:c.width,h:c.height};saveBrand();URL.revokeObjectURL(u);planUI('Logo saved. It appears on your exports.')};im.src=u}}
 $('#acct').onclick=()=>planUI();
@@ -855,7 +867,7 @@ function savedUI(msg=''){if(ACC.state==='ready')return cloudUI(msg);const L=layo
  <div class="saved">${L.length?L.map((x,i)=>`<div><span>${esc(x.name)}</span><button class="chip" data-open="${i}">Open</button><button class="chip" data-delete="${i}">Delete</button></div>`).join(''):'<p class="note">No saved layouts yet.</p>'}</div>
  <div class="chips"><button class="chip" id="newl">Start blank room</button><button class="chip" id="samp">Load sample event</button><button class="chip" id="copyc">Copy layout code</button><button class="chip" data-close>Close</button></div>
  <h2 style="font-size:17px;margin-top:14px">Paste layout code</h2><textarea id="paste" placeholder="Paste a layout code here"></textarea><div class="chips"><button class="chip" id="imp">Load pasted layout</button></div><p class="note">${esc(msg)}</p>`);
- $('#lsave').onclick=()=>{const n=$('#lname').value.trim()||'Untitled layout';S.name=n;$('#evname').value=n;const L=layouts().filter(x=>x.name!==n);if(!ACC.pro&&L.length>=1)return planUI('The free plan saves 1 event. Upgrade to Pro to save as many as you like.');L.unshift({name:n,data:S});savedUI(setLayouts(L)?`Saved "${n}".`:'Saving is not available in this browser.')};
+ $('#lsave').onclick=()=>{const n=$('#lname').value.trim()||'Untitled layout';S.name=n;$('#evname').value=n;const L=layouts().filter(x=>x.name!==n);if(!ACC.pro&&L.length>=1)return planUI(ACC.state==='guest'?'The free plan saves 1 event. Start your free 7-day Pro trial to save as many as you like.':'The free plan saves 1 event. Upgrade to Pro to save as many as you like.');L.unshift({name:n,data:S});savedUI(setLayouts(L)?`Saved "${n}".`:'Saving is not available in this browser.')};
  MC.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{snapshot();S=JSON.parse(JSON.stringify(layouts()[+b.dataset.open].data));ensureRoom(S);uid=Math.max(1,...S.items.map(i=>i.id+1));$('#evname').value=S.name||'';sel=null;closeM();render();fit()});
  MC.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{const L=layouts();L.splice(+b.dataset.delete,1);setLayouts(L);savedUI('Deleted.')});
  $('#newl').onclick=()=>{snapshot();S={room:{parts:[rectPart(30,40)],w:30,l:40,name:''},guests:40,client:'',date:'',snap:true,numbers:true,items:[],name:'New layout'};ensureRoom(S);$('#evname').value=S.name;sel=null;closeM();render();fit()};
