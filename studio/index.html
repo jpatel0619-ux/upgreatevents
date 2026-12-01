@@ -811,6 +811,7 @@ async function sbInit(){acctBadge();
  try{const m=await import('https://esm.sh/@supabase/supabase-js@2.49.4');sb=m.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){ACC.state='offline';acctBadge();return}
  try{const{data:{session}}=await sb.auth.getSession();
   if(session&&!session.user.is_anonymous)await refreshAccess();else{ACC.state='guest';ACC.pro=false;acctBadge()}
+  if(/[?&]upgraded=1/.test(location.search)){try{history.replaceState(null,'',location.pathname)}catch(e){}if(ACC.plan!=='free')planUI("You're on Pro. Thank you!");else{toast('Payment received. Switching on Pro…',4000);waitingPay=true;startPayWatch()}}
  }catch(e){console.warn('account',e);ACC.state='offline';ACC.pro=false;acctBadge()}
  sb.auth.onAuthStateChange((ev,ses)=>{if((ev==='SIGNED_IN'||ev==='USER_UPDATED')&&ses&&!ses.user.is_anonymous)setTimeout(afterSignIn,0)})}
 let signedOnce=false;
