@@ -105,6 +105,10 @@ header h1 span{color:var(--gold)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:light-dark(#fff,#0f1620);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:20;box-shadow:0 8px 24px rgb(0 0 0/.2);max-width:92vw;text-align:center}
 @media(max-width:520px){.plans{grid-template-columns:1fr}}
 .dim{display:flex;gap:6px;align-items:center}.dim input{width:72px!important}.dim span{font-size:13px;color:var(--mute)}
+.pro-only{}
+body.free .pro-only::after{content:"PRO";font:800 9px/1 Inter,Arial,sans-serif;letter-spacing:.04em;background:var(--gold);color:#17222f;border-radius:5px;padding:3px 5px;margin-left:6px;vertical-align:middle}
+body.free .tool.pro-only,body.free .shape.pro-only{position:relative}
+body.free .tool.pro-only::after,body.free .shape.pro-only::after{position:absolute;top:5px;right:5px;margin:0}
 .tool.addc{border-style:dashed;border-color:var(--gold)}
 .cprev{width:100%;height:150px;border:1px solid var(--line);border-radius:12px;background:var(--paper);margin:8px 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -440,8 +444,8 @@ function side(){
  <div class="stat"><b>${T.tables}</b><span>tables</span></div><div class="stat"><b>${S.guests?Math.round(ar/S.guests):0}</b><span>sq ft per guest</span></div></div>`;
  h+=`<ul class="warns">${msgs.length?msgs.map(([k,m])=>`<li><i class="dot" style="background:var(--${k})"></i>${esc(m)}</li>`).join(''):`<li><i class="dot" style="background:var(--ok)"></i>No clashes. Every chair has room.</li>`}</ul>`;
  h+=`<h2>Event</h2><div class="row"><label for="fguests">Guest count</label><input id="fguests" type="number" min="0" value="${S.guests}"></div><div class="row"><label for="fclient">Client</label><input id="fclient" type="text" value="${esc(S.client||'')}"></div><div class="row"><label for="fdate">Date</label><input id="fdate" type="date" value="${esc(S.date||'')}" style="width:150px"></div>`;
- h+=`<h2>Quick layouts for ${S.guests} guests</h2><div class="chips">${[['rounds','Rounds of 8'],['rounds10','Rounds of 10'],['family','Long tables'],['banquet','Banquet rows'],['cocktail','Cocktail']].map(([k,n])=>`<button class="chip" data-gen="${k}">${n}</button>`).join('')}</div><p class="note">Replaces the tables and keeps your bar, dance floor and other features.</p>`;
- h+=`<h2>Room</h2><div class="chips"><button class="chip on" id="sideEdit">Edit walls</button><button class="chip" id="sideRoom">Shapes & sizes</button><button class="chip" id="sideMeas">Measurements</button><button class="chip" id="sideDraw">Draw room</button></div>${unitChips()}
+ h+=`<h2>Quick layouts for ${S.guests} guests</h2><div class="chips">${[['rounds','Rounds of 8'],['rounds10','Rounds of 10'],['family','Long tables'],['banquet','Banquet rows'],['cocktail','Cocktail']].map(([k,n])=>`<button class="chip pro-only" data-gen="${k}">${n}</button>`).join('')}</div><p class="note">Replaces the tables and keeps your bar, dance floor and other features.</p>`;
+ h+=`<h2>Room</h2><div class="chips"><button class="chip on pro-only" id="sideEdit">Edit walls</button><button class="chip" id="sideRoom">Shapes & sizes</button><button class="chip pro-only" id="sideMeas">Measurements</button><button class="chip pro-only" id="sideDraw">Draw room</button></div>${unitChips()}
  <p class="note">${ar.toLocaleString()} sq ft · ${S.room.parts.length>1?S.room.parts.length+' joined shapes · ':''}fits about ${Math.floor(ar/12)} seated or ${Math.floor(ar/8)} standing (common planning rule: 12 and 8 sq ft per guest).</p>
  <div class="row"><label for="fsnap">Snap to half-foot grid</label><input id="fsnap" type="checkbox" ${S.snap?'checked':''} style="width:22px;height:22px"></div><div class="row"><label for="fnum">Number the tables</label><input id="fnum" type="checkbox" ${S.numbers?'checked':''} style="width:22px;height:22px"></div>`;
  const legend=Object.entries(T.by).map(([k,n])=>`<div><span>${esc(CAT[k].name)}</span><b>${n}</b></div>`).join('');
@@ -459,11 +463,11 @@ $('#side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  if(b.id==='del'&&it){snapshot();S.items=S.items.filter(i=>i!==it);sel=null}
  if(b.id==='dup'&&it){snapshot();const n={...it,id:uid++,x:it.x+3,y:it.y+3};if(CAT[n.t].door)wallFor(n,n.x,n.y);S.items.push(n);sel=n.id}
  if(b.id==='rot90'&&it){snapshot();it.r=(it.r+90)%360}
- if(b.dataset.unit){setUnit(b.dataset.unit);return}if(b.id==='sideDraw'){startDraw();return}if(b.id==='sideMeas'){measureUI();return}
+ if(b.dataset.unit){setUnit(b.dataset.unit);return}if(b.id==='sideDraw'){startDraw();return}if(b.id==='sideMeas'){if(!needPro('meas'))measureUI();return}
  if(b.id==='bgMove'){showStage();editing=false;mode='movebg';render();return}if(b.id==='bgCal'){showStage();editing=false;mode='calib';CAL=[];render();return}if(b.id==='bgTrace'){startDraw();return}
  if(b.id==='bgDel'){BG=null;saveBG();render();fit();return}
- if(b.id==='sideRoom'){roomUI();return}if(b.id==='sideEdit'){startEdit();return}
- if(b.dataset.gen){snapshot();gen(b.dataset.gen)}
+ if(b.id==='sideRoom'){roomUI();return}if(b.id==='sideEdit'){startEdit(true);return}
+ if(b.dataset.gen){if(needPro('quick'))return;snapshot();gen(b.dataset.gen)}
  if(b.dataset.room){snapshot();const[w,l]=ROOMS[b.dataset.room];S.room={parts:[rectPart(w,l)],w,l,name:b.dataset.room};computeGeo();S.items.filter(i=>CAT[i.t].door).forEach(i=>wallFor(i,i.x,i.y));render();fit();return}
  render()});
 
@@ -493,11 +497,11 @@ function gen(kind){
 function icon(k){const c=CAT[k];if(c.kind==='round')return`<svg viewBox="-4 -4 8 8"><g>${[...Array(Math.min(c.seats||0,10))].map((_,i)=>{const a=i/Math.min(c.seats,10)*6.283;return`<circle cx="${Math.cos(a)*(c.d/2+.75)*.75}" cy="${Math.sin(a)*(c.d/2+.75)*.75}" r=".45" fill="var(--chair)"/>`}).join('')}<circle r="${c.d/2*.75}" fill="var(--tbl)" stroke="var(--wall)" stroke-width=".25"/></g></svg>`;
  const w=c.w,l=c.l,m=Math.max(w,l+1.5)*1.25;const sc=7/m;return`<svg viewBox="-4 -4 8 8"><rect x="${-w/2*sc}" y="${-l/2*sc}" width="${w*sc}" height="${l*sc}" rx=".3" fill="${c.kind==='rect'?'var(--tbl)':c.col}" ${c.pattern?'fill-opacity=".35"':''} stroke="${c.kind==='rect'?'var(--wall)':c.col}" stroke-width=".25"/>${c.kind==='rect'?[...Array(c.oneSide?1:2)].map((_,s)=>`<rect x="${-w/2*sc}" y="${(s?l/2+.3:-l/2-.3-1)*sc}" width="${w*sc}" height="${1*sc}" rx=".3" fill="var(--chair)" opacity=".7"/>`).join(''):''}</svg>`}
 function subOf(k){const c=CAT[k];if(c.kind==='feature'&&!c.door&&!c.custom){if(c.round)return k==='colm'?fmtLen(c.w):c.sub;return fmtPair(c.w,c.l)}return c.sub}
-const tool=k=>`<button class="tool" data-k="${k}" aria-label="Add ${esc(CAT[k].name)}">${icon(k)}${esc(CAT[k].name)}<small>${esc(subOf(k))}</small></button>`;
+const tool=k=>`<button class="tool${CAT[k].custom?' pro-only':''}" data-k="${k}" aria-label="Add ${esc(CAT[k].name)}">${icon(k)}${esc(CAT[k].name)}<small>${esc(subOf(k))}</small></button>`;
 function paletteKeys(){const ks=[...TABLES];[...custLib(),...(S.custom||[])].forEach(c=>{if(!ks.includes(c.k))ks.push(c.k)});return ks}
-function buildPalette(){$('#tablesBox').innerHTML=paletteKeys().filter(k=>CAT[k]).map(tool).join('')+`<button class="tool addc" id="addCustom" aria-label="Create a custom table"><svg viewBox="-4 -4 8 8"><circle r="3.2" fill="none" stroke="var(--gold)" stroke-width=".35" stroke-dasharray=".8 .5"/><path d="M0-1.5v3M-1.5 0h3" stroke="var(--gold)" stroke-width=".45" stroke-linecap="round"/></svg>Custom table<small>Any size or shape</small></button>`;
- $('#featBox').innerHTML=FEATS.map(tool).join('');$('#addCustom').onclick=()=>customUI();bindTools()}
-function place(k,x,y,findFree){snapshot();const c=CAT[k];if(c.custom){S.custom=S.custom||[];if(!S.custom.some(d=>d.k===k)){const d=custLib().find(d=>d.k===k);if(d)S.custom.push(d)}}const it={id:uid++,t:k,x:sn(x),y:sn(y),r:0,seats:c.seats||0};
+function buildPalette(){$('#tablesBox').innerHTML=paletteKeys().filter(k=>CAT[k]).map(tool).join('')+`<button class="tool addc pro-only" id="addCustom" aria-label="Create a custom table"><svg viewBox="-4 -4 8 8"><circle r="3.2" fill="none" stroke="var(--gold)" stroke-width=".35" stroke-dasharray=".8 .5"/><path d="M0-1.5v3M-1.5 0h3" stroke="var(--gold)" stroke-width=".45" stroke-linecap="round"/></svg>Custom table<small>Any size or shape</small></button>`;
+ $('#featBox').innerHTML=FEATS.map(tool).join('');$('#addCustom').onclick=()=>{if(!needPro('custom'))customUI()};bindTools()}
+function place(k,x,y,findFree){const c0=CAT[k];if(c0&&c0.custom&&needPro('custom'))return;snapshot();const c=CAT[k];if(c.custom){S.custom=S.custom||[];if(!S.custom.some(d=>d.k===k)){const d=custLib().find(d=>d.k===k);if(d)S.custom.push(d)}}const it={id:uid++,t:k,x:sn(x),y:sn(y),r:0,seats:c.seats||0};
  if(c.door)wallFor(it,x,y);
  else if(findFree){ // tap-to-add: the nearest open spot to the middle of the view
   const ok=(px,py)=>{const t={...it,x:px,y:py},R=reach(t);return inRoom(R,.5)&&S.items.every(o=>gap(t,o)>=(CAT[o.t].door?.3:1))};
@@ -625,7 +629,7 @@ function snapDraw(p){let x=sn(p.x),y=sn(p.y);const Q=DR.pts,a=Q[Q.length-1];
  if(a&&DR.square){const dx=x-a[0],dy=y-a[1];if(Math.abs(dx)<Math.abs(dy)*.25)x=a[0];else if(Math.abs(dy)<Math.abs(dx)*.25)y=a[1]}
  if(Q.length>2&&Math.hypot(x-Q[0][0],y-Q[0][1])<Math.max(1.2,14/V.s))return[Q[0][0],Q[0][1],'close'];return[x,y]}
 function showStage(){if(innerWidth<=820)try{$('#stage').scrollIntoView({block:'start'})}catch(e){}}
-function startDraw(){showStage();editing=false;sel=null;mode='draw';DR.pts=[];hover=null;closeM();render();if(!BG)fit()}
+function startDraw(){if(needPro('draw'))return;showStage();editing=false;sel=null;mode='draw';DR.pts=[];hover=null;closeM();render();if(!BG)fit()}
 function finishDraw(){if(DR.pts.length<3)return;snapshot();S.room.parts=[{pts:DR.pts.map(p=>[p[0],p[1]]),b:DR.pts.map(()=>0)}];S.room.name='';DR.pts=[];mode=null;afterRoomEdit();startEdit()}
 function tapTool(p){
  if(mode==='draw'){const q=snapDraw(p);if(q[2]==='close'){finishDraw();return}const L=DR.pts[DR.pts.length-1];if(!L||Math.hypot(q[0]-L[0],q[1]-L[1])>.2)DR.pts.push([q[0],q[1]]);draw();return}
@@ -698,16 +702,16 @@ const SHAPES={rect:'Rectangle',circle:'Circle',stadium:'Rounded ends',half:'Half
 let addMode=false;
 function roomUI(){const r=S.room;const ic=k=>{const pp=shapePart(k,60,40);return`<svg viewBox="-6 -6 72 52"><path d="${partPath(flat(pp))}" fill="var(--goldsoft)" stroke="var(--wall)" stroke-width="3" stroke-linejoin="round"/></svg>`};
  openM(`<h2>Room shape & size</h2><p class="note">Tap a shape and it opens ready to edit. Use one shape, or join several: a rectangle with a round end, a ballroom with a bar alcove, two rooms opened up. Then fine-tune on the plan: drag corners, curve any wall, type exact lengths.</p>
- <div class="chips" style="margin-bottom:10px"><button class="chip on" id="goMeas">Type wall measurements</button><button class="chip on" id="goDraw">Draw it yourself</button></div>
- <div class="chips" role="radiogroup" aria-label="Replace or add"><button class="chip ${addMode?'':'on'}" data-mode="0">Replace the room</button><button class="chip ${addMode?'on':''}" data-mode="1">Add & join to the room</button></div>
- <div class="shapes">${Object.entries(SHAPES).map(([k,n])=>`<button class="shape" data-shape="${k}">${ic(k)}${n}</button>`).join('')}</div>
+ <div class="chips" style="margin-bottom:10px"><button class="chip on pro-only" id="goMeas">Type wall measurements</button><button class="chip on pro-only" id="goDraw">Draw it yourself</button></div>
+ <div class="chips" role="radiogroup" aria-label="Replace or add"><button class="chip ${addMode?'':'on'}" data-mode="0">Replace the room</button><button class="chip pro-only ${addMode?'on':''}" data-mode="1">Add & join to the room</button></div>
+ <div class="shapes">${Object.entries(SHAPES).map(([k,n])=>`<button class="shape${k==='rect'?'':' pro-only'}" data-shape="${k}">${ic(k)}${n}</button>`).join('')}</div>
  ${unitChips()}${dimField('mw',addMode?'New shape width':'Overall width',addMode?(r._aw||16):r.w,4,400)}${dimField('ml',addMode?'New shape length':'Overall length',addMode?(r._al||16):r.l,4,400)}
  <p class="note">${addMode?'The new shape is placed against the right side; drag its centre handle to position it. Overlap shapes to join them.':'Changing the overall size stretches the whole room.'} <span id="rsq">${Math.round(area()).toLocaleString()}</span> sq ft now.</p>
  <h2 style="font-size:17px;margin-top:12px">Common rectangular rooms</h2><div class="chips">${Object.entries(ROOMS).map(([n,[w,l]])=>`<button class="chip" data-preset="${n}">${n} <span class="note">${w}×${l}</span></button>`).join('')}</div>
- <div class="chips" style="margin-top:14px"><button class="chip on" id="goEdit">Edit walls on the plan</button><button class="chip" data-close>Done</button></div>`);
+ <div class="chips" style="margin-top:14px"><button class="chip on pro-only" id="goEdit">Edit walls on the plan</button><button class="chip" data-close>Done</button></div>`);
  const done=()=>{S.room.name='';afterRoomEdit();fit();roomUI()};
- MC.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{addMode=b.dataset.mode==='1';roomUI()});
- MC.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>{snapshot();const k=b.dataset.shape;
+ MC.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(b.dataset.mode==='1'&&needPro('join'))return;addMode=b.dataset.mode==='1';roomUI()});
+ MC.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>{const k=b.dataset.shape;if(k!=='rect'&&needPro('shape'))return;snapshot();
   if(addMode){const aw=readDim('mw')||16,al=readDim('ml')||16,np=shapePart(k,aw,al),B=GEO.box,fp=flat(np),fx0=Math.min(...fp.map(p=>p[0])),fy0=Math.min(...fp.map(p=>p[1])),fy1=Math.max(...fp.map(p=>p[1]));
    const fx1=Math.max(...fp.map(p=>p[0])),dx=B.x1-(fx1-fx0)*.3-fx0,dy=(B.y0+B.y1)/2-(fy0+fy1)/2;np.pts.forEach(q=>{q[0]=Math.round((q[0]+dx)*2)/2;q[1]=Math.round((q[1]+dy)*2)/2});S.room.parts.push(np)}
   else S.room.parts=[shapePart(k,S.room.w,S.room.l)];S.room.name='';afterRoomEdit();closeM();startEdit();if(addMode){selP=S.room.parts.length-1;draw()}});
@@ -716,7 +720,7 @@ function roomUI(){const r=S.room;const ic=k=>{const pp=shapePart(k,60,40);return
  MC.querySelectorAll('input[data-dim]').forEach(i=>i.onchange=()=>{if(addMode){S.room._aw=readDim('mw');S.room._al=readDim('ml');return}
   snapshot();const dd=i.dataset.dim,v=Math.max(8,Math.min(400,readDim(dd)||8)),kx=dd==='mw'?v/S.room.w:1,ky=dd==='ml'?v/S.room.l:1,k=Math.sqrt(kx*ky);
   S.room.parts.forEach(pp=>{pp.pts=pp.pts.map(([x,y])=>[Math.round(x*kx*12)/12,Math.round(y*ky*12)/12]);pp.b=pp.b.map(s=>Math.round(s*k*12)/12)});S.room.name='';afterRoomEdit();fit();const q=$('#rsq');if(q)q.textContent=Math.round(area()).toLocaleString()});
- $('#goEdit').onclick=()=>{closeM();startEdit()};$('#goDraw').onclick=startDraw;$('#goMeas').onclick=measureUI}
+ $('#goEdit').onclick=()=>{closeM();startEdit(true)};$('#goDraw').onclick=startDraw;$('#goMeas').onclick=()=>{if(!needPro('meas'))measureUI()}}
 
 // ---------- build from measurements ----------
 const TURNS={R:['Turn right',90],L:['Turn left',-90],r:['Angle right (45°)',45],l:['Angle left (45°)',-45],c:['Custom angle',0]};
@@ -763,7 +767,7 @@ function measureUI(){const g=mwGeom(),k=MW.unit==='steps';
   if(g.bad||g.pts.length<3){st.innerHTML='<span style="color:var(--red)">Add at least two walls with lengths first.</span>';return}
   if(g.area<16){st.innerHTML='<span style="color:var(--red)">Those walls don\'t enclose a space. Check the turns: going around one way, most turns are the same direction.</span>';return}
   snapshot();S.room.parts=[{pts:g.pts.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]),b:g.pts.map(()=>0)}];S.room.name='';afterRoomEdit();closeM();startEdit()}}
-function startEdit(){showStage();mode=null;editing=true;sel=null;selP=selV=selE=-1;render();fit()}
+function startEdit(fromUser){if(!ACC.pro){closeM();mode=null;render();fit();if(fromUser===true)needPro('edit');return}showStage();mode=null;editing=true;sel=null;selP=selV=selE=-1;render();fit()}
 $('#editDone').onclick=()=>{editing=false;selP=selV=selE=-1;render();fit()};
 $('#roomBtn').onclick=roomUI;
 
@@ -792,6 +796,9 @@ $('#export').onclick=async()=>{let png='';try{png=await makePNG()}catch(e){}
  $('#dlpng').onclick=()=>{try{const a=document.createElement('a');a.href=png;a.download=(S.name||'floor-plan').replace(/[^\w-]+/g,'-')+'.png';document.body.appendChild(a);a.click();a.remove();$('#dlmsg').textContent='If nothing downloaded, right-click or long-press the picture and choose Save image.'}catch(e){}};
  $('#prt').onclick=()=>{try{const w=window.open('');if(!w)throw 0;w.document.write(`<title>Floor plan</title><img src="${png}" style="width:100%">`);w.document.close();w.focus();w.print()}catch(e){try{window.print()}catch(_){}$('#dlmsg').textContent='Printing is blocked here. Download the PNG and print it, or open this tool in its own browser tab.'}}};
 
+// ---------- Pro-only features ----------
+const PRO_MSG={draw:'Drawing any room shape by hand is a Pro feature.',edit:'Editing walls, corners and curves on the plan is a Pro feature.',meas:'Building a room from wall measurements is a Pro feature.',shape:'L-shapes, round rooms, curves and the other room shapes are Pro features. Free rooms are rectangles.',join:'Joining shapes into one room is a Pro feature.',custom:'Custom tables are a Pro feature.',quick:'One-tap layouts for your guest count are a Pro feature.'};
+function needPro(k){if(ACC.pro)return false;planUI(PRO_MSG[k]||'That is a Pro feature.');return true}
 // ---------- account, 7-day trial & Pro ----------
 const SB_URL='https://pogdstpqwvopmhwzypmq.supabase.co',SB_KEY='sb_publishable_wKKP_bDWgqHeCan_APX1YA_LM2G3uvV';
 const PAY={monthly:'https://buy.stripe.com/test_14AbJ21zKeEc0Xh15C7Re00',yearly:'https://buy.stripe.com/test_9B65kE1zKbs035p29G7Re01',portal:'https://billing.stripe.com/p/login/test_14AbJ21zKeEc0Xh15C7Re00'};
@@ -806,7 +813,7 @@ function acctBadge(){const b=$('#acct');let t,c='';
  if(ACC.state==='loading')t='…';else if(ACC.state==='offline')t='Free plan';else if(ACC.state==='guest'){t='Start free trial';c='up'}
  else if(ACC.plan!=='free'){t='Pro ✓'}
  else if(trialOn()){const d=daysLeft();t=`Pro trial · ${d} day${d==1?'':'s'} left`;if(d<=2)c='warn'}else{t='Upgrade to Pro';c='up'}
- b.textContent=t;b.className='btn acct '+c}
+ b.textContent=t;b.className='btn acct '+c;document.body.classList.toggle('free',!ACC.pro)}
 async function sbInit(){acctBadge();
  try{const m=await import('https://esm.sh/@supabase/supabase-js@2.49.4');sb=m.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){ACC.state='offline';acctBadge();return}
  try{const{data:{session}}=await sb.auth.getSession();
@@ -833,8 +840,8 @@ function planUI(msg='',ok=/Thank you|saved|Saved|started|signed in/.test(msg)){c
  ${guest?`<div id="otp"><div class="row"><input id="aemail" type="email" autocomplete="email" inputmode="email" placeholder="you@restaurant.com" style="flex:1;width:auto" aria-label="Your email"><button class="btn pri" id="asend">Start free trial</button></div>
   <div id="acodeRow" hidden><p class="note">We emailed a code to <b id="asentTo"></b>. Type it here, or just tap the link in that email.</p><div class="row"><input id="acode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="12345678" style="flex:1;width:auto;letter-spacing:.2em;font-size:20px" aria-label="Code from the email"><button class="btn pri" id="averify">Confirm</button></div><p class="note"><button class="chip" id="aresend">Send a new code</button></p></div>
   <p class="note">Already have an account? Enter the same email to sign in.</p></div>`:''}
- <div class="plans"><div class="plan"><h3>Free</h3><ul><li>Every table, room shape and tool</li><li>1 saved event (in this browser)</li><li>Exports carry a small watermark</li></ul></div>
- <div class="plan best"><h3>Pro · $12/mo</h3><ul><li>Unlimited saved events</li><li>Clean exports, no watermark</li><li>Your venue name &amp; logo on every plan</li><li>Saved to your account, on any device</li></ul></div></div>
+ <div class="plans"><div class="plan"><h3>Free</h3><ul><li>Rectangular rooms</li><li>Standard tables and room features</li><li>Live seat count and warnings</li><li>1 saved event (in this browser)</li><li>Exports carry a watermark</li></ul></div>
+ <div class="plan best"><h3>Pro · $12/mo</h3><ul><li>Any room: L-shapes, rounds, curves, joined rooms</li><li>Draw a room or build it from wall measurements</li><li>Edit every wall, corner and curve</li><li>Custom tables in any size</li><li>One-tap layouts for your guest count</li><li>Unlimited events, saved to your account</li><li>Clean exports with your venue name &amp; logo</li></ul></div></div>
  ${!paid&&!off&&!guest?`<div class="chips buy"><a class="chip on" data-pay href="${payURL('monthly')}" target="_blank" rel="noopener">$12 / month</a><a class="chip on" data-pay href="${payURL('yearly')}" target="_blank" rel="noopener">$99 / year · save 31%</a></div><p class="note">Secure checkout by Stripe. Cancel any time. After paying, come back to this tab: Pro switches on by itself.</p>`:''}
  ${paid&&ACC.plan==='pro'?`<div class="chips"><a class="chip" href="${PAY.portal}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">Manage or cancel subscription</a></div>`:''}
  ${ACC.state==='ready'?`<p class="note">Signed in as <b>${esc(ACC.email||'')}</b> · <button class="chip" id="aout">Sign out</button></p>`:''}
