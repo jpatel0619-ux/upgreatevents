@@ -776,7 +776,7 @@ const M=$('#modal'),MC=$('#mcard');function openM(h){MC.innerHTML=h;M.classList.
 M.addEventListener('click',e=>{if(e.target===M||e.target.dataset.close!==undefined)closeM()});
 function computed(){const cs=getComputedStyle(document.documentElement);const v=n=>cs.getPropertyValue(n).trim();return v}
 async function makePNG(){ // render a print sheet: title block + plan + legend, in light colours
- const T=totals(),pad=60,head=150,foot=90,maxW=1800,sc=Math.min((maxW-pad*2)/S.room.w,40);const W=Math.round(S.room.w*sc+pad*2),H=Math.round(S.room.l*sc+pad*2+head+foot);
+ const T=totals(),pad=90,head=150,foot=170,maxW=1800,sc=Math.min((maxW-pad*2)/S.room.w,40);const W=Math.round(S.room.w*sc+pad*2),H=Math.round(S.room.l*sc+pad*2+head+foot);
  const save={...V};V.s=sc;V.x=pad;V.y=pad+head;const keepSel=sel,keepEd=editing;sel=null;handles=false;editing=false;
  draw();
  const LIGHT={'--paper':'#ffffff','--grid':'#e9edf3','--grid2':'#d7dee8','--ink':'#17222f','--mute':'#5d6a79','--wall':'#1f3a5f','--tbl':'#ffffff','--chair':'#8a97a8','--gold':'#c9a227','--red':'#d64545','--amber':'#e0952b'};let inner=svg.innerHTML.replace(/var\((--[a-z0-9]+)\)/g,(m,n)=>LIGHT[n]||'#888');
