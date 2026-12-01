@@ -45,7 +45,7 @@ header h1 span{color:var(--gold)}
 .stage{position:relative;min-height:0;overflow:hidden;background:var(--bg)}
 #plan{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;display:block}
 .zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
-.ctx{position:absolute;z-index:3;display:flex;align-items:center;gap:4px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 20px rgb(0 0 0/.16);white-space:nowrap}
+.ctx{position:absolute;z-index:3;display:flex;align-items:center;gap:4px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 20px rgb(0 0 0/.16);white-space:nowrap;max-width:calc(100% - 12px);overflow-x:auto;scrollbar-width:none}
 .ctx[hidden]{display:none}
 .editbar{position:absolute;left:12px;right:12px;bottom:64px;z-index:4;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--goldsoft);border:1px solid color-mix(in srgb,var(--gold) 60%,transparent);border-radius:14px;padding:8px 8px 8px 14px;font-size:14px}
 .editbar[hidden]{display:none}
@@ -580,11 +580,17 @@ svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptrs.s
   if(ad){if(needPro('corner'))return;snapshot();const[pi,i]=ad,pp=S.room.parts[pi],P=pp.pts,a=P[i],b=P[(i+1)%P.length];P.splice(i+1,0,[sn((a[0]+b[0])/2),sn((a[1]+b[1])/2)]);pp.b.splice(i+1,0,0);selP=pi;selV=i+1;selE=-1;act={vert:[pi,i+1],moved:true};draw();return}
   if(ed){[selP,selE]=ed;selV=-1;act=null;draw();return}
   if(pt){snapshot();selP=pt[0];selV=selE=-1;const p0=toFt(e.clientX,e.clientY);act={part:pt[0],x:p0.x,y:p0.y,orig:JSON.stringify(S.room.parts[pt[0]].pts)};draw();return}
+  const wl=wallAt(p.x,p.y);if(wl){[selP,selE]=wl;selV=-1;act=null;draw();ctxBar();return}
   selP=selV=selE=-1;draw();act={pan:true,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y};return}
  if(e.target.dataset.rot&&sel){const it=S.items.find(i=>i.id===sel);snapshot();act={rot:it};return}
  if(g){const it=S.items.find(i=>i.id===+g.dataset.id);if(sel!==it.id){sel=it.id;render()}
   if(CAT[it.t].fixed&&false)return;act={move:it,dx:p.x-it.x,dy:p.y-it.y,snap:false};return}
- if(sel){sel=null;render()}act={pan:true,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y}});
+ const wt=mode?null:wallAt(p.x,p.y);
+ if(sel){sel=null;render()}act={pan:true,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y,wall:wt}});
+// tap on a wall (outside edit mode) opens wall editing with that wall selected
+function wallAt(x,y){const tol=Math.max(.6,16/V.s);let best=null,bd=tol;
+ S.room.parts.forEach((pp,pi)=>{const P=pp.pts;P.forEach((a,i)=>{const b=P[(i+1)%P.length],pts=arcPts(a,b,pp.b[i]).concat([b]);
+  for(let k=0;k<pts.length-1;k++){const[x1,y1]=pts[k],[x2,y2]=pts[k+1],dx=x2-x1,dy=y2-y1,L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/L2)),d=Math.hypot(x-(x1+t*dx),y-(y1+t*dy));if(d<bd){bd=d;best=[pi,i]}}})});return best}
 svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(!act)return;
  if(act.pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()];const k=Math.hypot(a.x-b.x,a.y-b.y)/act.d;zoomAt(act.cx,act.cy,act.s*k,act);return}
  if(act.tool){if(!act.moved&&Math.hypot(e.clientX-act.x,e.clientY-act.y)>7)act.moved=true;if(!act.moved){if(act.tool==='draw'){hover=toFt(e.clientX,e.clientY);draw()}return}
@@ -603,7 +609,8 @@ svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set
  if(act.rot){const it=act.rot;let a=Math.atan2(p.y-it.y,p.x-it.x)*180/Math.PI+90;it.r=((Math.round(a/15)*15)%360+360)%360;draw()}});
 const up=e=>{ptrs.delete(e.pointerId);const was=act;if(ptrs.size<2&&act?.pinch)act=null;if(!ptrs.size)act=null;
  if(was?.tool){if(was.tool==='movebg'){saveBG();return}if(!was.moved||(was.tool==='draw'&&e.pointerType!=='mouse')){tapTool(toFt(e.clientX,e.clientY));if(e.pointerType!=='mouse'){hover=null;draw()}}return}
- if(was&&(was.vert||was.bulge||was.part!==undefined)){afterRoomEdit();return}if(was&&(was.move||was.rot))render();else ctxBar()};
+ if(was&&(was.vert||was.bulge||was.part!==undefined)){afterRoomEdit();return}
+ if(was?.pan&&was.wall&&!editing&&Math.hypot(e.clientX-was.x,e.clientY-was.y)<6){const[pi,i]=was.wall;startEdit();selP=pi;selE=i;selV=-1;draw();ctxBar();return}if(was&&(was.move||was.rot))render();else ctxBar()};
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 function zoomAt(cx,cy,s,b){const r=svg.getBoundingClientRect();s=Math.max(2,Math.min(60,s));const bs=b?b.s:V.s,bx=b?b.vx:V.x,by=b?b.vy:V.y;const fx=(cx-r.left-bx)/bs,fy=(cy-r.top-by)/bs;V.s=s;V.x=cx-r.left-fx*s;V.y=cy-r.top-fy*s;draw()}
 svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,V.s*Math.exp(-e.deltaY*.0015))},{passive:false});
