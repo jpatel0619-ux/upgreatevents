@@ -801,7 +801,8 @@ const PRO_MSG={draw:'Drawing any room shape by hand is a Pro feature.',edit:'Edi
 function needPro(k){if(ACC.pro)return false;planUI(PRO_MSG[k]||'That is a Pro feature.');return true}
 // ---------- account, 7-day trial & Pro ----------
 const SB_URL='https://pogdstpqwvopmhwzypmq.supabase.co',SB_KEY='sb_publishable_wKKP_bDWgqHeCan_APX1YA_LM2G3uvV';
-const PAY={monthly:'https://buy.stripe.com/test_14AbJ21zKeEc0Xh15C7Re00',yearly:'https://buy.stripe.com/test_9B65kE1zKbs035p29G7Re01',portal:'https://billing.stripe.com/p/login/test_14AbJ21zKeEc0Xh15C7Re00'};
+const PAY={monthly:'https://buy.stripe.com/14AbJ21zKeEc0Xh15C7Re00',yearly:'https://buy.stripe.com/9B65kE1zKbs035p29G7Re01',portal:'https://billing.stripe.com/p/login/14AbJ21zKeEc0Xh15C7Re00'};
+// test mode (for checking with card 4242…): monthly https://buy.stripe.com/test_14AbJ21zKeEc0Xh15C7Re00 · yearly https://buy.stripe.com/test_9B65kE1zKbs035p29G7Re01
 let sb=null,waitingPay=false,payPoll=null;const ACC={state:'loading',pro:false,plan:'free',trial:null,email:null,uid:null,anon:true,count:0};
 let BRAND={};try{BRAND=JSON.parse(localStorage.getItem('rls-brand')||'{}')}catch(e){}
 function brandImg(){if(!BRAND.logo)return;const im=new Image();im.onload=()=>{BRAND.logoImg={w:im.naturalWidth,h:im.naturalHeight}};im.src=BRAND.logo}brandImg();
