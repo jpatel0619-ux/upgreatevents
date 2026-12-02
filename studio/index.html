@@ -1048,7 +1048,7 @@ function acctBadge(){const b=$('#acct');let t,c='';
  if(ACC.state==='loading')t='…';else if(ACC.state==='offline')t='Free plan';else if(ACC.state==='guest'){t='Start free trial';c='up'}
  else if(ACC.plan!=='free'){t='Pro ✓'}
  else if(trialOn()){const d=daysLeft();t=`Pro trial · ${d} day${d==1?'':'s'} left`;if(d<=2)c='warn'}else{t='Upgrade to Pro';c='up'}
- b.textContent=t;b.className='btn acct '+c;document.body.classList.toggle('free',!ACC.pro)}
+ b.textContent=(ACC.admin?'Admin · ':'')+t;b.className='btn acct '+c;document.body.classList.toggle('free',!ACC.pro)}
 async function sbInit(){acctBadge();
  try{const m=await import('https://esm.sh/@supabase/supabase-js@2.49.4');sb=m.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){ACC.state='offline';acctBadge();return}
  try{const{data:{session}}=await sb.auth.getSession();
@@ -1064,19 +1064,24 @@ async function afterSignIn(){const wasGuest=ACC.state!=='ready';await refreshAcc
 async function refreshAccess(){if(!sb)return;const{data:{user}}=await sb.auth.getUser();if(!user||user.is_anonymous){ACC.state='guest';acctBadge();return}
  ACC.uid=user.id;ACC.anon=false;ACC.email=user.email||null;
  const{data,error}=await sb.rpc('my_access');if(error||!data){ACC.state='offline';acctBadge();return}
- const wasPaid=ACC.plan!=='free';Object.assign(ACC,{state:'ready',pro:!!data.pro,plan:data.plan,trial:data.trial_ends_at,count:data.layouts});acctBadge();
+ const wasPaid=ACC.plan!=='free';Object.assign(ACC,{state:'ready',pro:!!data.pro,plan:data.plan,trial:data.trial_ends_at,count:data.layouts,admin:!!data.admin});applyAs();acctBadge();
  if(!wasPaid&&ACC.plan!=='free'&&waitingPay){waitingPay=false;clearInterval(payPoll);planUI("You're on Pro. Thank you!")}}
 function payURL(k){const u=new URL(PAY[k]);u.searchParams.set('client_reference_id',ACC.uid);if(ACC.email)u.searchParams.set('prefilled_email',ACC.email);return u.toString()}
 function startPayWatch(){waitingPay=true;clearInterval(payPoll);let n=0;payPoll=setInterval(()=>{if(++n>60||!waitingPay)return clearInterval(payPoll);refreshAccess()},5000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&ACC.state!=='loading')refreshAccess()});
+const AS={pro:'Pro',trial:'Pro trial',free:'Free (trial over)'};
+function asView(){try{return sessionStorage.getItem('rls-as')||'pro'}catch(e){return'pro'}}
+function applyAs(){if(!ACC.admin)return;const v=asView();if(v==='pro')Object.assign(ACC,{pro:true,plan:'lifetime'});if(v==='trial')Object.assign(ACC,{pro:true,plan:'free',trial:new Date(Date.now()+5*864e5).toISOString()});if(v==='free')Object.assign(ACC,{pro:false,plan:'free',trial:new Date(Date.now()-864e5).toISOString()})}
+function adminBox(){if(!ACC.admin)return'';const v=asView();return`<div class="sel" style="margin:8px 0"><h3>Admin account</h3><div class="note">Your account always has Pro on the server. Switch how the app treats you to test what each customer sees. Only you see this.</div><div class="chips" style="margin-top:8px">${Object.entries(AS).map(([k,n])=>`<button class="chip ${k===v?'on':''}" data-as="${k}">Test as ${n}</button>`).join('')}</div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-as]');if(!b||!ACC.admin)return;try{sessionStorage.setItem('rls-as',b.dataset.as)}catch(_){}applyAs();acctBadge();buildPalette();render();planUI('Now testing as '+AS[b.dataset.as]+'.')});
 function planUI(msg='',ok=/Thank you|saved|Saved|started|signed in/.test(msg)){const off=ACC.state==='offline'||ACC.state==='loading',guest=ACC.state==='guest',paid=ACC.plan!=='free'&&!guest,d=daysLeft();
  const status=ACC.state==='loading'?'Checking your plan…':off?"You're offline or your account couldn't load, so the free plan is on. Reload when you're connected.":guest?"You're on the <b>free plan</b>. Try every Pro feature free for 7 days: just confirm your email. No card needed.":paid?`You're on <b>Pro</b>${ACC.plan==='lifetime'?' for life':''}. Everything is unlocked.`:trialOn()?`You're on a <b>free 7-day Pro trial</b>: ${d} day${d==1?'':'s'} left. After that you keep the free plan; upgrade any time to keep Pro.`:"Your free trial has ended, so you're on the <b>free plan</b>. Upgrade to unlock everything again.";
- openM(`<h2>${paid?'Your plan':'Room Layout Studio Pro'}</h2>${msg?`<p class="okmsg" ${ok?'':'style="background:var(--goldsoft);border-color:var(--gold)"'}>${esc(msg)}</p>`:''}<p class="note">${status}</p>
+ openM(`<h2>${paid?'Your plan':'Room Layout Studio Pro'}</h2>${msg?`<p class="okmsg" ${ok?'':'style="background:var(--goldsoft);border-color:var(--gold)"'}>${esc(msg)}</p>`:''}<p class="note">${status}</p>${adminBox()}
  ${guest?`<div id="otp"><div class="row"><input id="aemail" type="email" autocomplete="email" inputmode="email" placeholder="you@restaurant.com" style="flex:1;width:auto" aria-label="Your email"><button class="btn pri" id="asend">Start free trial</button></div>
   <div id="acodeRow" hidden><p class="note">We emailed a code to <b id="asentTo"></b>. Type it here, or just tap the link in that email.</p><div class="row"><input id="acode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="12345678" style="flex:1;width:auto;letter-spacing:.2em;font-size:20px" aria-label="Code from the email"><button class="btn pri" id="averify">Confirm</button></div><p class="note"><button class="chip" id="aresend">Send a new code</button></p></div>
   <p class="note">Already have an account? Enter the same email to sign in. <a href="../privacy/" target="_blank">Privacy</a> · <a href="../terms/" target="_blank">Terms</a> · Help: upgreateventshq@gmail.com</p></div>`:''}
  <div class="plans"><div class="plan"><h3>Free</h3><ul><li>Rectangle, L-shape and angled rooms</li><li>Drag walls and corners, type exact lengths</li><li>Standard tables and room features</li><li>Live seat count and warnings</li><li>1 saved event (in this browser)</li><li>Exports carry a watermark</li></ul></div>
- <div class="plan best"><h3>Pro · $12/mo</h3><ul><li>Every room shape: rounds, U and T shapes, octagons, bays, joined rooms</li><li>Draw a room or build it from wall measurements</li><li>Curved walls and extra corners</li><li>Custom tables in any size</li><li>One-tap layouts for your guest count</li><li>Unlimited events, saved to your account</li><li>Clean exports with your venue name &amp; logo</li></ul></div></div>
+ <div class="plan best"><h3>Pro · $12/mo</h3><ul><li>Every room shape: rounds, U and T shapes, octagons, bays, joined rooms</li><li>Draw a room or build it from wall measurements</li><li>Curved walls and extra corners</li><li>Custom tables in any size</li><li>Guest list, auto-seating and seating charts</li><li>Share links your client can approve</li><li>3D walkthrough and the view from any table</li><li>One-tap layouts for your guest count</li><li>Unlimited events, saved to your account</li><li>Clean exports with your venue name &amp; logo</li></ul></div></div>
  ${!paid&&!off&&!guest?`<div class="chips buy"><a class="chip on" data-pay href="${payURL('monthly')}" target="_blank" rel="noopener">$12 / month</a><a class="chip on" data-pay href="${payURL('yearly')}" target="_blank" rel="noopener">$99 / year · save 31%</a></div><p class="note">Secure checkout by Stripe. Cancel any time. After paying, come back to this tab: Pro switches on by itself. By subscribing you agree to our <a href="../terms/" target="_blank">Terms</a> and <a href="../privacy/" target="_blank">Privacy Policy</a>.</p>`:''}
  ${paid&&ACC.plan==='pro'?`<div class="chips"><a class="chip" href="${PAY.portal}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">Manage or cancel subscription</a></div>`:''}
  ${ACC.state==='ready'?`<p class="note">Signed in as <b>${esc(ACC.email||'')}</b> · <button class="chip" id="aout">Sign out</button></p>`:''}
@@ -1101,7 +1106,7 @@ function planUI(msg='',ok=/Thank you|saved|Saved|started|signed in/.test(msg)){c
 $('#acct').onclick=()=>planUI();
 // cloud autosave for the open event
 let saveT=null;function cloudAutosave(){if(ACC.state!=='ready'||!S.cloudId)return;clearTimeout(saveT);saveT=setTimeout(async()=>{const{error}=await sb.from('layouts').update({name:S.name||'Untitled event',data:S,updated_at:new Date().toISOString()}).eq('id',S.cloudId);if(error)console.warn(error)},2500)}
-window.__rls={get sb(){return sb},ACC,refreshAccess};
+window.__rls={get sb(){return sb},ACC,refreshAccess,applyAs,acctBadge,planUI};
 function layouts(){try{return JSON.parse(localStorage.getItem('rls-saved')||'[]')}catch(e){return[]}}
 function setLayouts(a){try{localStorage.setItem('rls-saved',JSON.stringify(a));return true}catch(e){return false}}
 function savedUI(msg=''){if(ACC.state==='ready')return cloudUI(msg);const L=layouts();
