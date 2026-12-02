@@ -164,6 +164,7 @@ body.pplans #mlegend{top:54px}
 .albar{display:flex;flex-wrap:wrap;gap:4px;width:100%;padding-top:6px;border-top:1px solid var(--line);margin-top:4px}.albar button{font-size:13px!important}
 .tl{display:flex;flex-direction:column;gap:2px}.tlrow{display:flex;gap:12px;align-items:baseline;width:100%;padding:8px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}div.tlrow{cursor:default}.tlrow b{font:700 14px Inter,sans-serif;min-width:70px;color:var(--navy)}.tlrow em{font-style:normal;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:4px}
 .tlform{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:var(--bg);border-radius:12px;margin:6px 0}.tlform input,.tlform select{height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;background:var(--panel);color:var(--ink)}.tlform #tlT{width:120px}.tlform #tlX{flex:1;min-width:140px}.tlform select{width:100%}.tlform .chips{width:100%;margin:0}
+.cerprev{background:var(--bg);border-radius:12px;padding:8px;margin:8px 0}.cerprev svg{width:100%;max-height:150px;display:block}
 .modal{position:fixed;inset:0;background:rgb(10 14 20/.55);display:none;place-items:center;padding:16px;z-index:9}
 .modal.on{display:grid}
 .card{background:var(--panel);border-radius:18px;padding:18px;max-width:760px;width:100%;max-height:92%;overflow:auto;box-shadow:0 20px 60px rgb(0 0 0/.25)}
@@ -309,7 +310,7 @@ function readDim(id,root=document){const a=root.querySelector('#'+id);if(!a)retu
 function lenVal(f){if(CU==='in')return Math.round(f*12);if(CU==='ftin'){const[a,b]=fiParts(f);return b?`${a}'${b}"`:`${a}'`}return+f.toFixed(1)}
 function parseLenU(v){v=String(v||'').trim();if(!v)return NaN;if(/['’′"″]|ft|in/i.test(v))return parseLen(v);const n=parseFloat(v);if(isNaN(n))return NaN;return CU==='in'?n/12:n}
 const rAng=(c,k,n)=>c.crescent?(-Math.PI/6+(k+.5)/n*(4*Math.PI/3)):k/n*Math.PI*2-Math.PI/2;
-const rowSeats=it=>Math.max(1,Math.floor(dims(it).w/1.75));
+const rowSeats=it=>rowN(it);
 const CHAIR=1.5, AISLE=2; // chair depth and minimum walkway between chair backs (ft)
 const $=s=>document.querySelector(s), svg=$('#plan'), NS='http://www.w3.org/2000/svg';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -332,6 +333,7 @@ const dims=it=>{const c=CAT[it.t];return c.kind==='round'?{w:c.d,l:c.d}:{w:it.w?
 function reach(it){ // footprint including chairs, as an axis-aligned box after rotation
  const c=CAT[it.t],d=dims(it);
  if(c.door){const hw=d.w/2,a=it.r*Math.PI/180,C=Math.cos(a),Sn=Math.sin(a),pts=[[-hw,-.3],[hw,-.3],[hw,d.w+.1],[-hw,d.w+.1]].map(([x,y])=>[it.x+x*C-y*Sn,it.y+x*Sn+y*C]);return{x0:Math.min(...pts.map(p=>p[0])),x1:Math.max(...pts.map(p=>p[0])),y0:Math.min(...pts.map(p=>p[1])),y1:Math.max(...pts.map(p=>p[1]))}}
+ if(c.row)return rowBox(it);
  if(c.kind==='round'){const R=d.w/2+(it.seats>0?CHAIR:0);return{x0:it.x-R,x1:it.x+R,y0:it.y-R,y1:it.y+R,round:R}}
  let hw=d.w/2,hl=d.l/2;
  if(c.kind==='rect'&&it.seats>0){hl+=c.oneSide?CHAIR/2:CHAIR; if(it.seats>sideCap(it)*(c.oneSide?1:2))hw+=CHAIR;}
@@ -393,7 +395,14 @@ function shapePart(k,w,l){const q=a=>a.map(([x,y])=>[Math.round(x*w*2)/2,Math.ro
  if(k==='arch'){const pts=q(P.rect);return{pts,b:[0,0,-Math.round(l*.18),0]}}
  return rectPart(w,l)}
 const sideCap=it=>Math.max(1,Math.floor(dims(it).w/2));
+function rowPtsW(it){const a=it.r*Math.PI/180,C=Math.cos(a),Sn=Math.sin(a);return rowGeo(it).map(([x,y])=>[it.x+x*C-y*Sn,it.y+x*Sn+y*C])}
 function gap(a,b){const A=reach(a),B=reach(b);
+ if((CAT[a.t]&&CAT[a.t].row)||(CAT[b.t]&&CAT[b.t].row)){// chair rows: measure chair to chair, not box to box, so curved and angled rows can nest
+  const dx0=Math.max(A.x0-B.x1,B.x0-A.x1,0),dy0=Math.max(A.y0-B.y1,B.y0-A.y1,0);if(dx0>0||dy0>0)return Math.hypot(dx0,dy0);
+  const r=.8,ra=CAT[a.t].row,rb=CAT[b.t].row;const P=ra?rowPtsW(a):null,Q=rb?rowPtsW(b):null;let best=1e9;
+  const toBox=(p,X)=>{if(X.round)return Math.hypot(p[0]-(X.x0+X.x1)/2,p[1]-(X.y0+X.y1)/2)-X.round;const ex=Math.max(X.x0-p[0],0,p[0]-X.x1),ey=Math.max(X.y0-p[1],0,p[1]-X.y1);if(ex===0&&ey===0)return -Math.min(p[0]-X.x0,X.x1-p[0],p[1]-X.y0,X.y1-p[1]);return Math.hypot(ex,ey)};
+  if(P&&Q){for(const p of P)for(const q of Q)best=Math.min(best,Math.hypot(p[0]-q[0],p[1]-q[1])-2*r)}else if(P){for(const p of P)best=Math.min(best,toBox(p,B)-r)}else{for(const q of Q)best=Math.min(best,toBox(q,A)-r)}
+  return best}
  if(A.round&&B.round)return Math.hypot(a.x-b.x,a.y-b.y)-A.round-B.round;
  const dx=Math.max(A.x0-B.x1,B.x0-A.x1,0),dy=Math.max(A.y0-B.y1,B.y0-A.y1,0);
  if(dx===0&&dy===0)return -Math.min(A.x1-B.x0,B.x1-A.x0,A.y1-B.y0,B.y1-A.y0);return Math.hypot(dx,dy)}
@@ -435,7 +444,7 @@ function shapeSVG(it,flag,isSel,prev){ // returns inner SVG for one item in feet
   s+=`<rect x="${-hw}" y="${-hl}" width="${d.w}" height="${d.l}" rx=".12" fill="var(--tbl)" stroke="${stroke}" stroke-width="${sw}"/>`;
  }else{const hw=d.w/2,hl=d.l/2;
   if(c.door){s+=`<rect x="${-hw-.3}" y="-1" width="${d.w+.6}" height="${d.w+1.3}" fill="transparent"/><rect x="${-hw}" y="${-hl-.7}" width="${d.w}" height="${d.l+.7}" fill="var(--paper)"/><path d="M${hw} 0 A${d.w} ${d.w} 0 0 1 ${-hw} ${d.w}" fill="none" stroke="var(--mute)" stroke-width=".06" stroke-dasharray=".25 .2"/><line x1="${-hw}" y1="0" x2="${-hw}" y2="${d.w}" stroke="var(--mute)" stroke-width=".1"/>`}
-  else if(c.row){const n=rowSeats(it);s+=`<rect x="${-hw}" y="${-hl}" width="${d.w}" height="${d.l}" fill="transparent"${flag?` stroke="${stroke}" stroke-width="${sw}"`:''}/>`;for(let q=0;q<n;q++)s+=chair(-hw+(q+.5)*d.w/n,0,0)}
+  else if(c.row){const g=rowGeo(it);let bx0=1e9,bx1=-1e9,by0=1e9,by1=-1e9;g.forEach(([x,y])=>{bx0=Math.min(bx0,x);bx1=Math.max(bx1,x);by0=Math.min(by0,y);by1=Math.max(by1,y)});s+=`<rect x="${bx0-.9}" y="${by0-.9}" width="${bx1-bx0+1.8}" height="${by1-by0+1.8}" rx=".4" fill="transparent"${flag?` stroke="${stroke}" stroke-width="${sw}"`:''}/>`;g.forEach(([x,y,ox,oy])=>{s+=chair(x,y,Math.atan2(ox,oy)*-180/Math.PI)})}
   else if(c.text){s+=`<rect x="${-hw}" y="${-hl}" width="${d.w}" height="${d.l}" fill="transparent" stroke="${isSel?'var(--gold)':'transparent'}" stroke-width=".06" stroke-dasharray=".3 .2"/>`}
   else if(c.round)s+=`<circle r="${hw}" fill="${c.col}" fill-opacity=".85" stroke="${stroke}" stroke-width="${sw}"/>`;
   else{s+=`<rect x="${-hw}" y="${-hl}" width="${d.w}" height="${d.l}" rx=".18" fill="${c.col}" fill-opacity="${c.pattern?.22:.88}" stroke="${flag?stroke:c.col}" stroke-width="${sw+.02}"/>`;
@@ -514,7 +523,8 @@ function side(){if(VIEW)return viewSide();
  if(it){const c=CAT[it.t],d=dims(it);
   h+=`<div class="sel"><h3>${esc(c.name)}</h3><div class="note">${c.door?'Drag it along any wall':c.kind==='feature'?fmtPair(d.w,d.l):`${it.seats} seat${it.seats==1?'':'s'} · max ${c.max}`}</div>`;
   if(c.kind!=='feature'&&c.max>0)h+=`<div class="row"><label for="fseats">Chairs</label><button class="btn icon" data-step="-1" aria-label="Remove a chair">−</button><input id="fseats" type="number" min="0" max="${c.max}" value="${it.seats}" style="width:64px;text-align:center"><button class="btn icon" data-step="1" aria-label="Add a chair">+</button></div>`;
-  if(c.resize)h+=dimField('fw','Width',d.w,1,200)+(c.door?'':dimField('fl','Depth',d.l,.5,200));
+  if(c.row)h+=`<div class="row"><label>Chairs</label><button class="btn icon" data-rstep="-1" aria-label="One less chair">−</button><input id="frn" type="number" min="1" max="60" value="${rowN(it)}" style="width:64px;text-align:center"><button class="btn icon" data-rstep="1" aria-label="One more chair">+</button></div><div class="row"><label for="frb">Curve ${Math.round(+it.bend||0)}°</label><input id="frb" type="range" min="0" max="120" step="5" value="${+it.bend||0}"></div>${it.bend?`<div class="row"><label for="frk">Curve centre</label><input id="frk" type="range" min="-1.6" max="1.6" step=".1" value="${+it.sk||0}"></div>`:''}<div class="chips"><button class="chip" id="rmir">⇋ Mirror to the other side</button></div>`;
+  if(c.resize&&!c.row)h+=dimField('fw','Width',d.w,1,200)+(c.door?'':dimField('fl','Depth',d.l,.5,200));
   if(!c.fixed&&!c.door&&c.kind!=='round')h+=`<div class="row"><label for="frot">Rotate ${it.r}°</label><input id="frot" type="range" min="0" max="345" step="15" value="${it.r}"></div>`;
   if(!c.door)h+=`<div class="row"><label for="flab">Label</label><input id="flab" type="text" maxlength="18" placeholder="${esc(labelOf({...it,label:''})||'None')}" value="${esc(it.label||'')}"></div>`;
   h+=`<div class="chips" style="margin-top:8px">${c.kind!=='feature'&&it.seats?'<button class="chip pro-only" id="v3from">View in 3D</button>':''}<button class="chip" id="dup">Duplicate</button>${c.kind==='round'||c.door||c.fixed?'':'<button class="chip" id="rot90">Rotate 90°</button>'}<button class="chip" id="del" style="color:var(--red)">Delete</button></div></div>`}
@@ -536,11 +546,13 @@ function side(){if(VIEW)return viewSide();
 }
 $('#side').addEventListener('input',e=>{if(VIEW)return;if(e.target.closest('.tlform'))return;const t=e.target,it=S.items.find(i=>i.id===sel);const v=t.type==='checkbox'?t.checked:t.value;
  if(!t.dataset.live){snapshot();t.dataset.live=1}
+ if(it&&CAT[it.t].row){if(t.id==='frn')setRowN(it,parseInt(v)||1);if(t.id==='frb'){it.bend=+v;if(!it.bend){delete it.bend;delete it.sk}t.previousElementSibling.textContent=`Curve ${it.bend||0}°`}if(t.id==='frk')it.sk=+v}
  if(it){const c=CAT[it.t];if(t.id==='fseats')it.seats=Math.max(0,Math.min(c.max,parseInt(v)||0));if(t.dataset.dim==='fw'){it.w=Math.max(1,readDim('fw')||1);if(c.door)wallFor(it,it.x,it.y)}if(t.dataset.dim==='fl')it.l=Math.max(.5,readDim('fl')||1);if(t.id==='frot'){it.r=+v;t.previousElementSibling.textContent=`Rotate ${it.r}°`}if(t.id==='flab')it.label=v}
  if(t.id==='fguests')S.guests=Math.max(0,parseInt(v)||0);if(t.id==='fclient')S.client=v;if(t.id==='fdate')S.date=v;if(t.id==='rw')S.room.w=Math.max(8,Math.min(300,+v||8));if(t.id==='rl')S.room.l=Math.max(8,Math.min(300,+v||8));if(t.id==='rw'||t.id==='rl')S.items.filter(i=>CAT[i.t].door).forEach(i=>wallFor(i,i.x,i.y));if(t.id==='fsnap')S.snap=v;if(t.id==='bgop'&&BG){BG.op=+v;saveBG();placeBG();return}if(t.id==='fnum')S.numbers=v;
  draw();persist();if(t.type==='checkbox'||t.type==='range')side();});
 $('#side').addEventListener('change',e=>{if(VIEW)return;if(e.target.closest('.tlform'))return;delete e.target.dataset.live;side();if(['rw','rl'].includes(e.target.id))fit()});
 $('#side').addEventListener('click',e=>{if(VIEW)return;const b=e.target.closest('button');if(!b)return;const it=S.items.find(i=>i.id===sel);
+ if(b.dataset.rstep&&it){snapshot();setRowN(it,rowN(it)+ +b.dataset.rstep)}if(b.id==='rmir'&&it){snapshot();const n=mirrorItems([it]);sel=n[0].id;render();return}
  if(b.dataset.step&&it){snapshot();it.seats=Math.max(0,Math.min(CAT[it.t].max,it.seats+ +b.dataset.step))}
  if(b.id==='del'&&it){snapshot();S.items=S.items.filter(i=>i!==it);sel=null}
  if(b.id==='dup'&&it){snapshot();const n={...it,id:uid++,x:it.x+3,y:it.y+3};if(CAT[n.t].door)wallFor(n,n.x,n.y);S.items.push(n);sel=n.id}
@@ -549,7 +561,7 @@ $('#side').addEventListener('click',e=>{if(VIEW)return;const b=e.target.closest(
  if(b.id==='bgMove'){showStage();editing=false;mode='movebg';render();return}if(b.id==='bgCal'){showStage();editing=false;mode='calib';CAL=[];render();return}if(b.id==='bgTrace'){startDraw();return}
  if(b.id==='bgDel'){BG=null;saveBG();render();fit();return}
  if(b.id==='sideRoom'){roomUI();return}if(b.id==='sideEdit'){startEdit(true);return}
- if(b.dataset.gen){if(needPro('quick'))return;snapshot();gen(b.dataset.gen)}
+ if(b.dataset.gen){if(needPro('quick'))return;if(b.dataset.gen==='ceremony'){ceremonyUI();return}snapshot();gen(b.dataset.gen)}
  if(b.dataset.room){snapshot();const[w,l]=ROOMS[b.dataset.room];S.room={parts:[rectPart(w,l)],w,l,name:b.dataset.room};computeGeo();S.items.filter(i=>CAT[i.t].door).forEach(i=>wallFor(i,i.x,i.y));render();fit();return}
  render()});
 
@@ -571,9 +583,7 @@ function gen(kind){
  if(kind==='cocktail')fill('hb',0,7,7,0,true);
  if(kind==='crescent')fill('cr60',5,10.5,10.5,0,true);
  if(kind==='classroom')fill('cls',3,8,5);
- if(kind==='ceremony'){// rows of chairs with a centre aisle, facing the front (top) wall
-  const W=S.room.w,aisle=5,side=Math.max(1.75,(W-aisle-4)/2),per=Math.max(1,Math.floor(side/1.75)),w=per*1.75;let left=g,y=10;const ok=it=>{const R=reach(it);return inRoom(R,.3)&&S.items.every(o=>gap(it,o)>=(CAT[o.t].door?.5:.6))};
-  while(left>0&&y<S.room.l-1){for(const x of[W/2-aisle/2-w/2,W/2+aisle/2+w/2]){if(left<=0)break;const it={id:-1,t:'row',x,y,r:0,w,l:1.6};if(ok(it)){add('row',x,y,0,0);S.items[S.items.length-1].w=w;S.items[S.items.length-1].l=1.6;left-=per}}y+=3}}
+ if(kind==='ceremony')ceremonyGen({style:'straight',aisle:5,front:true});
  if(kind==='family'){let left=g;const per=Math.max(1,Math.floor((S.room.l-4)/8));
   const clear=it=>{const R=reach(it);return inRoom(R,.5)&&S.items.filter(o=>!(o.t==='b8'&&o.r===90&&Math.abs(o.x-it.x)<.3)).every(o=>gap(it,o)>=(CAT[o.t].door?.5:AISLE))};
   const xs=[];for(let x=4.5;x<=S.room.w-4.5;x+=9)xs.push(x);const mid=S.room.w/2;xs.sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid));
@@ -786,13 +796,14 @@ function ctxBar(){if(VIEW){CTX.hidden=true;return}
   else{const F=GEO.polys[selP];ax=F.reduce((t,q)=>t+q[0],0)/F.length;ay=F.reduce((t,q)=>t+q[1],0)/F.length;h=lab(`Shape ${selP+1}`)+`<button data-a="pdup">Copy shape</button><button data-a="pdel" class="x" ${parts.length<2?'disabled':''}>Delete shape</button>`}
   CTX.innerHTML=h;CTX.hidden=false;const st=$('#stage').getBoundingClientRect(),bw=CTX.offsetWidth,bh=CTX.offsetHeight;let x=V.x+ax*V.s-bw/2,y=V.y+ay*V.s-bh-26;if(y<8)y=V.y+ay*V.s+26;CTX.style.left=Math.max(8,Math.min(st.width-bw-8,x))+'px';CTX.style.top=Math.max(8,Math.min(st.height-bh-120,y))+'px';return}
  if(MMODE&&MSEL.size&&!act?.move){const G=S.items.filter(i=>MSEL.has(i.id)),Rs=G.map(reach),B={x0:Math.min(...Rs.map(r=>r.x0)),x1:Math.max(...Rs.map(r=>r.x1)),y0:Math.min(...Rs.map(r=>r.y0)),y1:Math.max(...Rs.map(r=>r.y1))},lk=G.every(i=>i.lock);
-  let h=`<span class="n" style="min-width:auto;padding:0 8px;font-size:14px">${G.length} selected</span>`;if(G.length>1)h+=`<button data-a="al">Align ▾</button>`;h+=`<button data-a="gdup">Copy</button><button data-a="glock">${lk?'🔓 Unlock':'🔒 Lock'}</button><button data-a="gdel" class="x">Delete</button><button data-a="gdone">Done</button>`;
+  let h=`<span class="n" style="min-width:auto;padding:0 8px;font-size:14px">${G.length} selected</span>`;if(G.length>1)h+=`<button data-a="al">Align ▾</button>`;h+=`<button data-a="gmir">⇋ Mirror</button><button data-a="gdup">Copy</button><button data-a="glock">${lk?'🔓 Unlock':'🔒 Lock'}</button><button data-a="gdel" class="x">Delete</button><button data-a="gdone">Done</button>`;
   if(CTX.dataset.al)h+=`<div class="albar">${[['l','⇤ Left'],['cx','↔ Center'],['r','Right ⇥'],['t','⤒ Top'],['cy','↕ Middle'],['b','Bottom ⤓']].map(([k,t])=>`<button data-al="${k}">${t}</button>`).join('')}${G.length>2?'<button data-al="dh">Space across</button><button data-al="dv">Space down</button>':''}</div>`;
   CTX.innerHTML=h;CTX.hidden=false;const st=$('#stage').getBoundingClientRect(),bw=CTX.offsetWidth,bh=CTX.offsetHeight;let x=V.x+((B.x0+B.x1)/2)*V.s-bw/2,y=V.y+B.y0*V.s-bh-14;if(y<8)y=V.y+B.y1*V.s+14;CTX.style.left=Math.max(8,Math.min(st.width-bw-8,x))+'px';CTX.style.top=Math.max(8,Math.min(st.height-bh-8,y))+'px';return}
  delete CTX.dataset.al;
  const it=S.items.find(i=>i.id===sel);if(!it||act?.move||act?.rot){CTX.hidden=true;return}const c=CAT[it.t],R=reach(it);
  let h='';if(c.kind!=='feature')h+=`<button data-a="minus" aria-label="Remove a chair">−</button><span class="n">${it.seats}<small>chair${it.seats==1?'':'s'}</small></span><button data-a="plus" aria-label="Add a chair">+</button>${it.seats&&it.t!=='hb'?'<button data-a="guest" class="pro-only">+ Guest</button>':''}`;
- if(c.kind==='rect'||(c.kind==='feature'&&!c.round&&!c.door&&!c.fixed))h+=`<button data-a="rot">Rotate</button>`;
+ if(c.row){const n=rowN(it);h+=`<button data-a="rminus" aria-label="One less chair">−</button><span class="n">${n}<small>chairs</small></span><button data-a="rplus" aria-label="One more chair">+</button><button data-a="curve">⌒ ${it.bend?Math.round(it.bend)+'°':'Curve'}</button><button data-a="mirror">⇋ Mirror</button><button data-a="tl" aria-label="Turn left">↺</button><button data-a="tr" aria-label="Turn right">↻</button>`}
+ else if(c.kind==='rect'||(c.kind==='feature'&&!c.round&&!c.door&&!c.fixed))h+=`<button data-a="rot">Rotate</button>`;
  if(c.door)h+=`<button data-a="dbl">${dims(it).w>=6?'Single':'Double'}</button>`;
  h+=`<button data-a="dup">Copy</button><button data-a="lock">${it.lock?'🔓 Unlock':'🔒'}</button><button data-a="more" title="Select more items">Select</button><button data-a="del" class="x" aria-label="Delete">Delete</button>`;
  CTX.innerHTML=h;CTX.hidden=false;const st=$('#stage').getBoundingClientRect(),bw=CTX.offsetWidth,bh=CTX.offsetHeight;
@@ -814,6 +825,7 @@ CTX.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
   if(a==='al'){CTX.dataset.al=CTX.dataset.al?'':'1';ctxBar();return}if(a==='gdone'){MMODE=false;MSEL.clear();sel=null;render();return}
   snapshot();if(a==='gdel'){S.items=S.items.filter(i=>!MSEL.has(i.id));MSEL.clear();MMODE=false;sel=null}
   if(a==='glock'){const lk=G.every(i=>i.lock);G.forEach(i=>{if(lk)delete i.lock;else i.lock=true})}
+  if(a==='gmir'){const n=mirrorItems(G);MSEL.clear();n.forEach(i=>MSEL.add(i.id));toast('Mirrored across the room. The copies are selected.',2400)}
   if(a==='gdup'){const n=G.map(i=>({...i,id:uid++,x:i.x+3,y:i.y+3}));n.forEach(i=>{delete i.lock;if(CAT[i.t].door)wallFor(i,i.x,i.y)});S.items.push(...n);MSEL.clear();n.forEach(i=>MSEL.add(i.id))}
   const al=b.dataset.al;if(al){const Rs=G.map(reach),x0=Math.min(...Rs.map(r=>r.x0)),x1=Math.max(...Rs.map(r=>r.x1)),y0=Math.min(...Rs.map(r=>r.y0)),y1=Math.max(...Rs.map(r=>r.y1));
    G.forEach((i,k)=>{if(i.lock)return;const R=Rs[k];if(al==='l')i.x+=x0-R.x0;if(al==='r')i.x+=x1-R.x1;if(al==='cx')i.x+=(x0+x1)/2-(R.x0+R.x1)/2;if(al==='t')i.y+=y0-R.y0;if(al==='b')i.y+=y1-R.y1;if(al==='cy')i.y+=(y0+y1)/2-(R.y0+R.y1)/2;i.x=sn(i.x);i.y=sn(i.y)});
@@ -822,6 +834,8 @@ CTX.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  const it=S.items.find(i=>i.id===sel);if(!it)return;const c=CAT[it.t];if(b.dataset.a==='guest')return tableGuestsUI(it.id);
  if(b.dataset.a==='more'){MMODE=true;MSEL.clear();MSEL.add(it.id);render();toast('Tap other items to add them. Then move, align or lock them together.',3200);return}
  snapshot();if(b.dataset.a==='lock'){if(it.lock)delete it.lock;else it.lock=true;render();return}
+ if(b.dataset.a==='rplus')setRowN(it,rowN(it)+1);if(b.dataset.a==='rminus')setRowN(it,rowN(it)-1);if(b.dataset.a==='curve'){const st=[0,20,40,60,90],i2=st.findIndex(v=>v>=(+it.bend||0)+1);it.bend=i2<0?0:st[i2];if(!it.bend){delete it.bend;delete it.sk}}
+ if(b.dataset.a==='tl')it.r=((it.r||0)+355)%360;if(b.dataset.a==='tr')it.r=((it.r||0)+5)%360;if(b.dataset.a==='mirror'){const n=mirrorItems([it]);sel=n[0].id;render();toast('Mirrored to the other side of the aisle.',2200);return}
  if(b.dataset.a==='plus')it.seats=Math.min(c.max,it.seats+1);if(b.dataset.a==='minus')it.seats=Math.max(0,it.seats-1);
  if(b.dataset.a==='rot')it.r=(it.r+90)%360;if(b.dataset.a==='dbl'){it.w=dims(it).w>=6?3:6;wallFor(it,it.x,it.y)}
  if(b.dataset.a==='dup'){const n={...it,id:uid++,x:it.x+3,y:it.y+3};if(c.door)wallFor(n,n.x,n.y);S.items.push(n);sel=n.id}
@@ -1258,7 +1272,7 @@ function viewSide(){const T=totals(),it=S.items.find(i=>i.id===sel),L=S.list||[]
   SH.comments.push({author:n,body,kind:k,at:new Date().toISOString()});viewSide();$('#vmsg').textContent=k==='approve'?'Thank you! Your planner has been told you approved it.':'Sent to your planner.'})}
 
 // ---------- 3D view (Pro) ----------
-function chairSpots(it){const c=CAT[it.t],d=dims(it),o=[];if(c.row){const n=rowSeats(it);for(let q=0;q<n;q++)o.push([-d.w/2+(q+.5)*d.w/n,0,0,1]);return o}if(!it.seats)return o;
+function chairSpots(it){const c=CAT[it.t],d=dims(it),o=[];if(c.row)return rowGeo(it);if(!it.seats)return o;
  if(c.kind==='round'){const R=d.w/2;for(let k=0;k<it.seats;k++){const a=rAng(c,k,it.seats);o.push([Math.cos(a)*(R+.75),Math.sin(a)*(R+.75),Math.cos(a),Math.sin(a)])}}
  else if(c.kind==='rect'){const hw=d.w/2,hl=d.l/2,cap=sideCap(it),n=it.seats,sides=c.oneSide?1:2,ends=Math.max(0,n-cap*sides),per=Math.min(cap,Math.ceil((n-Math.min(ends,2))/sides));let rem=n-Math.min(ends,2);
   for(let sd=0;sd<sides;sd++){const k=Math.min(per,rem);rem-=k;for(let q=0;q<k;q++)o.push([-hw+(q+.5)*d.w/k,sd?hl+.6:-hl-.6,0,sd?1:-1])}
@@ -1442,6 +1456,44 @@ function tlBind(root){const q=s=>root.querySelector(s);
   q('#tlSave').onclick=save;q('#tlX').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}};q('#tlCancel').onclick=()=>{TLE=null;side()};
   if(q('#tlDel'))q('#tlDel').onclick=()=>{snapshot();S.timeline=tl().filter(r=>r.id!==TLE);TLE=null;persist();side()}}}
 
+// ---------- chair rows: chair count, curves, mirroring, ceremony builder ----------
+const SP=1.75;// space per chair along a row (18" chair + gap)
+function rowN(it){return Math.max(1,Math.min(60,Math.round(it.n!=null?it.n:Math.floor(dims(it).w/SP))))}
+// chairs along an arc: bend = total arc in degrees (0 = straight), sk = where the arc's apex sits (0 centred, -1/+1 = at one end)
+function rowGeo(it){const n=rowN(it),b=(+it.bend||0)*Math.PI/180,o=[];
+ if(Math.abs(b)<1e-3){for(let k=0;k<n;k++)o.push([-(n*SP)/2+(k+.5)*SP,0,0,1]);return o}
+ const R=n*SP/b,mid=(+it.sk||0)*b/2;let cx=0,cy=0;const raw=[];for(let k=0;k<n;k++){const ph=mid+(k+.5-n/2)*(b/n);const p=[R*Math.sin(ph),-R*(1-Math.cos(ph)),Math.sin(ph),Math.cos(ph)];raw.push(p);cx+=p[0];cy+=p[1]}
+ cx/=n;cy/=n;return raw.map(p=>[p[0]-cx,p[1]-cy,p[2],p[3]])}
+function rowBox(it){const g=rowGeo(it),a=it.r*Math.PI/180,C=Math.cos(a),Sn=Math.sin(a);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;g.forEach(([x,y])=>{const X=it.x+x*C-y*Sn,Y=it.y+x*Sn+y*C;x0=Math.min(x0,X-.85);x1=Math.max(x1,X+.85);y0=Math.min(y0,Y-.85);y1=Math.max(y1,Y+.85)});return{x0,x1,y0,y1}}
+function setRowN(it,n){it.n=Math.max(1,Math.min(60,n));it.w=+(it.n*SP).toFixed(2)}
+function mirrorItems(list){const ax=S.room.w/2,out=[];list.forEach(it=>{const n={...JSON.parse(JSON.stringify(it)),id:uid++,x:sn(2*ax-it.x),r:(360-(it.r||0))%360};if(n.sk)n.sk=-n.sk;delete n.lock;if(CAT[n.t].door)wallFor(n,n.x,n.y);out.push(n)});S.items.push(...out);return out}
+let CER={style:'straight',aisle:5,front:true};
+function ceremonyUI(){const g=S.guests||100;
+ openM(`<h2>Ceremony seating</h2><p class="note">Rows of chairs facing the front wall, split by a centre aisle for the walk down. Pick a style, then tap any row to add or remove chairs, curve it, or mirror it to the other side.</p>
+ <label class="flab">Style</label><div class="chips">${[['straight','Straight rows'],['curved','Curved around the altar'],['chevron','Angled (chevron)']].map(([k,t])=>`<button class="chip ${CER.style===k?'on':''}" data-cs="${k}">${t}</button>`).join('')}</div>
+ <div class="cerprev">${cerPreview()}</div>
+ <label class="flab">Aisle width</label><div class="chips">${[4,5,6,8].map(a=>`<button class="chip ${CER.aisle===a?'on':''}" data-ca="${a}">${a} ft</button>`).join('')}</div>
+ <label class="flab">Guests to seat</label><div class="row"><input id="cerG" type="number" inputmode="numeric" min="1" max="2000" value="${g}" style="width:110px"><label style="display:flex;align-items:center;gap:8px;font-size:14px"><input id="cerF" type="checkbox" ${CER.front?'checked':''} style="width:22px;height:22px">Leave room up front for the altar</label></div>
+ <div class="chips" style="margin-top:12px"><button class="chip on" id="cerGo">Build ceremony</button></div>`);
+ MC.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{CER.style=b.dataset.cs;ceremonyUI()});MC.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>{CER.aisle=+b.dataset.ca;ceremonyUI()});
+ $('#cerF').onchange=()=>CER.front=$('#cerF').checked;
+ $('#cerGo').onclick=()=>{const n=Math.max(1,Math.min(2000,parseInt($('#cerG').value)||g));snapshot();S.guests=n;const r=ceremonyGen(CER);sel=null;render();closeM();toast(r.seated>=n?`${r.seated} chairs in ${r.rows} rows. Tap a row to change it.`:`Only ${r.seated} of ${n} chairs fit in this room. Try a narrower aisle, straight rows, or a bigger room.`,4500)}}
+function cerPreview(){// draw a small sample using the real layout engine, so the picture matches what gets built
+ const keep={items:S.items,room:S.room,g:S.guests,u:uid};let pts=[];try{S.room={parts:[rectPart(40,40)],w:40,l:40,name:''};computeGeo();S.items=[];S.guests=56;ceremonyGen(CER);S.items.forEach(it=>{if(CAT[it.t].row)pts.push(...rowPtsW(it))})}finally{S.items=keep.items;S.room=keep.room;S.guests=keep.g;uid=keep.u;computeGeo()}
+ return`<svg viewBox="0 0 40 34"><rect x="15" y=".6" width="10" height="1.6" rx=".6" fill="var(--gold)"/><text x="20" y="4.4" text-anchor="middle" font-size="1.6" fill="var(--mute)" font-family="Inter,Arial">front</text>${pts.filter(p=>p[1]<34).map(p=>`<circle cx="${p[0].toFixed(2)}" cy="${p[1].toFixed(2)}" r=".62" fill="var(--chair)"/>`).join('')}</svg>`}
+function ceremonyGen(o){const W=S.room.w,L=S.room.l,aisle=o.aisle||5,g=S.guests||0,top=o.front===false?3:9,cx=W/2;
+ S.items=S.items.filter(i=>!(CAT[i.t].row)&&(CAT[i.t].kind==='feature'||i.pin));
+ const ok=it=>{const R=reach(it);return inRoom(R,.3)&&S.items.every(q=>gap(it,q)>=(CAT[q.t].door?.5:.5))};let left=g,rows=0,seated=0;
+ const put=(x,y,r,n,bend,sk)=>{const it={id:uid++,t:'row',x,y,r:r||0,n,w:+(n*SP).toFixed(2),l:1.6};if(bend){it.bend=bend;it.sk=sk}if(ok(it)){S.items.push(it);left-=n;seated+=n;return true}return false};
+ if(o.style==='curved'){const yA=top-6;for(let k=0;left>0&&k<40;k++){const R=10+k*3.1,del=(aisle/2+.9)/R,phMax=Math.min(Math.asin(Math.min(1,(W/2-1.6)/R)),1.05);if(phMax<=del)break;
+   let n0=Math.floor((phMax-del)*R/SP);n0=Math.min(n0,Math.ceil(left/2));if(n0<1)break;const y0=yA+R;if(y0>L-1)break;
+   for(const side of[-1,1])for(let n=n0;n>=Math.max(1,n0-6);n--){const b=n*SP/R;const mid=side*(del+b/2),sk=mid/(b/2);const t={id:-1,t:'row',x:0,y:0,r:0,n,bend:b*180/Math.PI,sk};const geo=rowGeo(t);// centroid offset of this arc relative to its apex
+    let cxs=0,cys=0;for(let q=0;q<n;q++){const ph=mid+(q+.5-n/2)*(b/n);cxs+=R*Math.sin(ph);cys+=-R*(1-Math.cos(ph))}cxs/=n;cys/=n;
+    if(put(cx+cxs,y0+cys,0,n,b*180/Math.PI,sk)){rows++;break}}}}
+ else{const side=Math.max(SP,(W-aisle-3)/2),per=Math.max(1,Math.floor(side/SP)),ang=o.style==='chevron'?14:0,step=o.style==='chevron'?3.4:3;
+  for(let y=top+1;left>0&&y<L-1;y+=step){const n=Math.min(per,Math.ceil(left/2)),w=n*SP;for(const s2 of[-1,1]){if(left<=0)break;const x=cx+s2*(aisle/2+w/2);const yy=y+(ang?Math.sin(ang*Math.PI/180)*w/2:0);if(put(x,yy,ang?(s2<0?360-ang:ang)%360:0,n))rows++}}}
+ return{rows,seated}}
+
 // ---------- AI layout builder (Pro) ----------
 const AI_TYPES={'chair row':'row','chairs':'row','row':'row','crescent':'cr60','cr60':'cr60','cr72':'cr72','classroom table':'cls','cls':'cls','pipe and drape':'drape','drape':'drape','screen':'scr','scr':'scr','photo booth':'pb','pb':'pb','check-in':'reg','registration':'reg','reg':'reg','av':'av','sound':'av','coat check':'coat','coat':'coat','plant':'plant','tree':'plant','note':'txt','txt':'txt','dance':'dance','dance floor':'dance','bar':'bar','buffet':'buf','buf':'buf','stage':'stg','stg':'stg','dj':'dj','band':'dj','cake':'cake','gift':'gift','gifts':'gift','lounge':'lounge','sofa':'lounge','podium':'pod','pod':'pod','column':'colm','colm':'colm','door':'door','entrance':'door','r60':'r60','r72':'r72','b6':'b6','b8':'b8','sq':'sq','sw':'sw','sweetheart':'sw','hb':'hb','highboy':'hb','cocktail table':'hb'};
 const WALLS={top:'top',north:'top',back:'top',far:'top',bottom:'bottom',south:'bottom',front:'bottom',near:'bottom',left:'left',west:'left',right:'right',east:'right',center:'center',middle:'center',centre:'center'};
@@ -1480,7 +1532,7 @@ function aiApply(ops){const notes=[];let filled=false;ops=Array.isArray(ops)?ops
   case'move':{const it=aiFind(o.target);if(!it){notes.push(`Couldn't find "${o.target}" to move.`);break}const spot=aiSpot(it,o);aiFree(it,spot[0],spot[1],CAT[it.t].kind==='feature'?1:AISLE);break}
   case'remove':{const t=String(o.target||'');if(/^all /i.test(t)){const k=AI_TYPES[t.slice(4).toLowerCase()]||t.slice(4);S.items=S.items.filter(i=>i.t!==k)}else{const it=aiFind(t);if(it)S.items=S.items.filter(i=>i!==it)}break}
   case'seats':{const ts=o.target?S.items.filter(i=>i===aiFind(o.target)||i.t===(AI_TYPES[String(o.target).toLowerCase()]||o.target)):S.items.filter(i=>CAT[i.t].kind!=='feature');ts.forEach(i=>i.seats=Math.max(0,Math.min(CAT[i.t].max,Math.round(+o.n||i.seats))));break}
-  case'fill':{const st=['rounds','rounds10','family','banquet','cocktail','crescent','classroom','ceremony'].includes(o.style)?o.style:'rounds';if(o.guests)S.guests=Math.round(+o.guests);gen(st);filled=true;break}
+  case'fill':{if(o.style==='ceremony'){if(o.guests)S.guests=Math.round(+o.guests);ceremonyGen({style:o.variant==='curved'||o.variant==='chevron'?o.variant:'straight',aisle:+o.aisle||5,front:true});filled=true;break}const st=['rounds','rounds10','family','banquet','cocktail','crescent','classroom','ceremony'].includes(o.style)?o.style:'rounds';if(o.guests)S.guests=Math.round(+o.guests);gen(st);filled=true;break}
   case'guest_list':(o.guests||[]).slice(0,2000).forEach(g=>{if(!g||!g.n)return;ensureMeal(g.m);const mm=mealOf(g.m);gl().push({id:gidNext(),t:0,n:String(g.n).slice(0,60),p:String(g.p||'').slice(0,60),m:mm?mm.n:'',rsvp:normRsvp(g.rsvp),al:String(g.al||'').slice(0,120)})});if(S.guests<gl().length)S.guests=gl().length;break;
   case'autoseat':autoSeat(true);break;
   case'timeline':(o.items||[]).slice(0,40).forEach(r=>{if(!r||!r.x)return;const m=String(r.t||'').match(/(\d{1,2})(?::(\d\d))?\s*(am|pm)?/i);let t='';if(m){let h=+m[1];const mi=+(m[2]||0);if(m[3]){const pm=/pm/i.test(m[3]);if(pm&&h<12)h+=12;if(!pm&&h===12)h=0}t=String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')}const lay=r.layout?ensurePlans().find(p=>p.name.toLowerCase()===String(r.layout).toLowerCase()):null;tl().push({id:Math.max(0,...tl().map(x=>x.id))+1,t,x:String(r.x).slice(0,60),pi:lay?lay.id:0})});break;
@@ -1506,7 +1558,7 @@ function aiLocal(txt){const t=' '+String(txt||'').toLowerCase().replace(/[×]/g,
   for(const[k,re]of feats){const m=subj.match(new RegExp('(\\b\\d+|\\btwo|\\bthree|\\ba|\\ban)?\\s*(?:'+re+')'));if(m&&!(k==='dance'&&/dance floor/.test(c)&&false)){if(k==='bar'&&/bar[- ]?height|bar stool/.test(c))continue;const near=c.match(/(?:in front of|next to|near|by|beside|facing)\s+(?:the\s+)?(stage|dance floor|bar|dj|band|entrance|door|head table|cake)/);
    const o={op:'add',type:k,count:m[1]?num(m[1].trim()):1};if(near&&near[1]!==(k==='dance'?'dance floor':k)){o.near=near[1]==='door'?'door':near[1]==='band'?'dj':near[1];o.side='front'}else if(wall)o.wall=wall;else o.wall=k==='dance'?'center':k==='bar'?'bottom':k==='stg'||k==='dj'?'top':k==='buf'?'left':'right';ops.push(o);break}}}
  const style=/ceremony|theater|theatre|chairs? in rows|aisle/.test(t)&&!/dinner|reception/.test(t)?'ceremony':/classroom|training|workshop/.test(t)?'classroom':/crescent/.test(t)?'crescent':/72|rounds? of 10|tables? of 10|10 per table/.test(t)?'rounds10':/banquet|classroom|theater|theatre|rows/.test(t)?'banquet':/family|long tables?|farm|king/.test(t)?'family':/cocktail|standing|highboy|mingl/.test(t)?'cocktail':/round|rounds|60"/.test(t)||gm?'rounds':null;
- if(style)ops.push({op:'fill',style});
+ if(style)ops.push(style==='ceremony'?{op:'fill',style,variant:/curv|round|arc/.test(t)?'curved':/chevron|angled|herringbone/.test(t)?'chevron':'straight',aisle:+((t.match(/(\d+)\s*(?:ft|foot|feet|')\s*aisle/)||[])[1])||5}:{op:'fill',style});
  if(dim||(gm&&style&&!/\b(add|more|move|now)\b/.test(t)))ops.unshift({op:'clear',what:'all'});
  const more=t.match(/(\d+)\s*more (?:guests|people)/);if(more)ops.push({op:'guests',n:S.guests+ +more[1]},{op:'fill',style:style||'rounds'});
  return{ops,say:ops.length?'Done. Here is a first pass you can drag around.':''}}
