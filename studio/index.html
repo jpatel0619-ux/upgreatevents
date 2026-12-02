@@ -107,6 +107,9 @@ header h1 span{color:var(--gold)}
 @media(max-width:520px){.plans{grid-template-columns:1fr}}
 .dim{display:flex;gap:6px;align-items:center}.dim input{width:72px!important}.dim span{font-size:13px;color:var(--mute)}
 .pro-only{}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 2px;cursor:pointer}.chk input{width:22px;height:22px;accent-color:var(--gold)}
+.btn.clr{font-size:14px}
+body.viewer #clrBtn{display:none}
 .btn.imp{border-color:color-mix(in srgb,var(--gold) 55%,var(--line));background:var(--goldsoft)}
 .itiles{display:grid;gap:10px;margin:12px 0}
 .itile{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);cursor:pointer;font:inherit;width:100%}
@@ -221,6 +224,7 @@ body.pplans #mlegend{top:54px}
   <input class="evname" id="evname" aria-label="Event name" value="Kim &amp; Lopez Holiday Dinner">
   <button class="btn icon" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
   <button class="btn icon" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button>
+  <button class="btn clr" id="clrBtn" title="Clear the plan or start over">🧹 Clear</button>
   <button class="btn acct" id="acct" aria-label="Your plan">…</button>
   <button class="btn pro-only ai" id="aiBtn">✨ AI</button>
   <button class="btn imp" id="impBtn" title="Import a BEO, floor plan or guest list">📥 Import</button>
@@ -289,6 +293,12 @@ const CAT = {
  cr72:{name:'72" crescent',sub:'6–7 guests, facing front',kind:'round',d:6,seats:6,max:8,crescent:true},
  cls:{name:'Classroom table',sub:'6 × 1.5 ft · 3 guests',kind:'rect',w:6,l:1.5,seats:3,max:4,oneSide:true},
  row:{name:'Chair row',short:'',sub:'Ceremony / theater',kind:'feature',w:10.5,l:1.6,col:'#8a97a8',resize:true,row:true},
+ arch:{name:'Ceremony arch',short:'',sub:'Round top · 8 ft',kind:'feature',w:8,l:2,col:'#c9a227',resize:true,altar:true},
+ archsq:{name:'Square arch',short:'',sub:'Flat top · 8 ft',kind:'feature',w:8,l:2,col:'#c9a227',resize:true,altar:true},
+ chup:{name:'Canopy (chuppah / mandap)',short:'Canopy',sub:'8 × 8 ft',kind:'feature',w:8,l:8,col:'#c9a227',resize:true,altar:true,deco:true},
+ altar:{name:'Altar table',short:'Altar',sub:'6 × 2.5 ft',kind:'feature',w:6,l:2.5,col:'#8b6f4e',resize:true,altar:true},
+ runner:{name:'Aisle runner',short:'',sub:'4 × 30 ft',kind:'feature',w:4,l:30,col:'#f4efe4',resize:true,floor:true},
+ spot:{name:'Standing spot',short:'Spot',sub:'Officiant, couple, readers',kind:'feature',w:1.6,l:1.6,col:'#c9a227',round:true,floor:true,mark:true},
  drape:{name:'Pipe & drape',short:'Drape',sub:'10 ft wall',kind:'feature',w:10,l:.5,col:'#4b3f72',resize:true},
  scr:{name:'Screen',sub:'10 ft',kind:'feature',w:10,l:1,col:'#2b2f36',resize:true},
  pb:{name:'Photo booth',short:'Photo booth',sub:'8 × 8 ft',kind:'feature',w:8,l:8,col:'#b5577a',resize:true},
@@ -298,7 +308,7 @@ const CAT = {
  plant:{name:'Plant / tree',short:'',sub:'2 ft',kind:'feature',w:2,l:2,col:'#5a8a3a',round:true},
  txt:{name:'Text note',short:'Note',sub:'Label anything',kind:'feature',w:6,l:1.2,col:'transparent',resize:true,text:true},
 };
-const TABLES=['r60','r72','b6','b8','sq','sw','hb','cr60','cr72','cls'], FEATS=['bar','buf','dance','stg','dj','cake','gift','row','reg','pb','scr','drape','av','lounge','coat','plant','pod','door','colm','txt'];
+const TABLES=['r60','r72','b6','b8','sq','sw','hb','cr60','cr72','cls'], FEATS=['bar','buf','dance','stg','dj','cake','gift','row','arch','archsq','chup','altar','runner','spot','reg','pb','scr','drape','av','lounge','coat','plant','pod','door','colm','txt'];
 const ROOMS={'Wine Room':[24,32],'Patio':[36,44],'Main Dining':[50,70],'Ballroom':[70,100]};
 
 // ---------- units: feet, inches, or feet + inches (one setting for the whole app) ----------
@@ -420,9 +430,10 @@ function joined(a,b){ // banquet tables placed end to end in one line (family st
  const along=Math.abs(dx*Math.cos(rad)+dy*Math.sin(rad)),perp=Math.abs(-dx*Math.sin(rad)+dy*Math.cos(rad));return perp<.3&&Math.abs(along-(dims(a).w+dims(b).w)/2)<.3}
 function check(){ // returns map id -> 'red'|'amber' and messages
  const flag={},msgs=[];let over=0,tight=0,out=0,door=0;const its=S.items.filter(i=>!CAT[i.t].door);
- for(const d of S.items.filter(i=>CAT[i.t].door))for(const it of its)if(gap(d,it)<0){flag[it.id]='red';door++}
+ for(const d of S.items.filter(i=>CAT[i.t].door))for(const it of its)if(!CAT[it.t].floor&&gap(d,it)<0){flag[it.id]='red';door++}
  for(const it of S.items){const R=reach(it);if(CAT[it.t].door)continue;if(!inRoom(R)){flag[it.id]='red';out++}}
  for(let i=0;i<its.length;i++)for(let j=i+1;j<its.length;j++){const a=its[i],b=its[j];
+  if(CAT[a.t].floor||CAT[b.t].floor)continue;
   if(a.t==='dance'||b.t==='dance'){if(gap(a,b)<-0.05){flag[a.id]=flag[b.id]='red';over++}continue}
   if(joined(a,b))continue;
   const g=gap(a,b);const seated=CAT[a.t].kind!=='feature'||CAT[b.t].kind!=='feature';
@@ -454,7 +465,11 @@ function shapeSVG(it,flag,isSel,prev){ // returns inner SVG for one item in feet
  }else{const hw=d.w/2,hl=d.l/2;
   if(c.door){s+=`<rect x="${-hw-.3}" y="-1" width="${d.w+.6}" height="${d.w+1.3}" fill="transparent"/><rect x="${-hw}" y="${-hl-.7}" width="${d.w}" height="${d.l+.7}" fill="var(--paper)"/><path d="M${hw} 0 A${d.w} ${d.w} 0 0 1 ${-hw} ${d.w}" fill="none" stroke="var(--mute)" stroke-width=".06" stroke-dasharray=".25 .2"/><line x1="${-hw}" y1="0" x2="${-hw}" y2="${d.w}" stroke="var(--mute)" stroke-width=".1"/>`}
   else if(c.row){const g=rowGeo(it);let bx0=1e9,bx1=-1e9,by0=1e9,by1=-1e9;g.forEach(([x,y])=>{bx0=Math.min(bx0,x);bx1=Math.max(bx1,x);by0=Math.min(by0,y);by1=Math.max(by1,y)});s+=`<rect x="${bx0-.9}" y="${by0-.9}" width="${bx1-bx0+1.8}" height="${by1-by0+1.8}" rx=".4" fill="transparent"${flag?` stroke="${stroke}" stroke-width="${sw}"`:''}/>`;g.forEach(([x,y,ox,oy])=>{s+=chair(x,y,Math.atan2(ox,oy)*-180/Math.PI)})}
-  else if(c.text){s+=`<rect x="${-hw}" y="${-hl}" width="${d.w}" height="${d.l}" fill="transparent" stroke="${isSel?'var(--gold)':'transparent'}" stroke-width=".06" stroke-dasharray=".3 .2"/>`}
+  else if(it.t==='arch'||it.t==='archsq'){const sq=it.t==='archsq',pr=.45;s+=`<rect x="${-hw}" y="${-hl}" width="${d.w}" height="${d.l}" fill="transparent"${flag?` stroke="${stroke}" stroke-width="${sw}"`:''}/><line x1="${-hw+pr}" y1="0" x2="${hw-pr}" y2="0" stroke="${c.col}" stroke-width="${sq?.3:.22}"${sq?'':' stroke-dasharray=".5 .18"'}/>`+[-1,1].map(q=>sq?`<rect x="${q*(hw-pr)-pr}" y="${-pr}" width="${pr*2}" height="${pr*2}" rx=".08" fill="${c.col}"/>`:`<circle cx="${q*(hw-pr)}" r="${pr}" fill="${c.col}"/>`).join('')+`<circle cx="${-hw+pr+.5}" cy="-.15" r=".42" fill="#e8a6b8"/><circle cx="${-hw+pr+1.1}" cy=".2" r=".32" fill="#f6eef0"/><circle cx="${-hw+pr+.9}" cy="-.45" r=".26" fill="#8fae7a"/><circle cx="${hw-pr-.7}" cy=".1" r=".34" fill="#e8a6b8"/><circle cx="${hw-pr-1.2}" cy="-.2" r=".26" fill="#8fae7a"/>`}
+  else if(it.t==='chup'){const p=.35;s+=`<rect x="${-hw}" y="${-hl}" width="${d.w}" height="${d.l}" rx=".2" fill="${c.col}" fill-opacity=".14" stroke="${flag?stroke:c.col}" stroke-width="${sw+.02}" stroke-dasharray=".45 .25"/>`+[[-1,-1],[1,-1],[-1,1],[1,1]].map(([u,v])=>`<circle cx="${u*(hw-p)}" cy="${v*(hl-p)}" r="${p}" fill="${c.col}"/>`).join('')}
+  else if(it.t==='runner'){s+=`<rect x="${-hw}" y="${-hl}" width="${d.w}" height="${d.l}" fill="${c.col}" stroke="${flag?stroke:'#d8ccb2'}" stroke-width="${flag?sw:.08}"/><rect x="${-hw+.35}" y="${-hl+.35}" width="${Math.max(0,d.w-.7)}" height="${Math.max(0,d.l-.7)}" fill="none" stroke="#e2bfc8" stroke-width=".07"/>`}
+  else if(c.mark){s+=`<circle r="${hw}" fill="${c.col}" fill-opacity=".12" stroke="${flag?stroke:c.col}" stroke-width=".1" stroke-dasharray=".3 .18"/><circle r=".22" fill="${c.col}"/><text transform="rotate(${-it.r})" y="${hw+.75}" text-anchor="middle" font-size=".62" font-family="Outfit,Arial,sans-serif" font-weight="600" fill="var(--ink)">${esc(labelOf(it))}</text>`}
+  else if(c.text){s+=`<rect x="${-hw}" y="${-hl}" width="${d.w}" height="${d.l}" y="${-hl}" width="${d.w}" height="${d.l}" fill="transparent" stroke="${isSel?'var(--gold)':'transparent'}" stroke-width=".06" stroke-dasharray=".3 .2"/>`}
   else if(c.round)s+=`<circle r="${hw}" fill="${c.col}" fill-opacity=".85" stroke="${stroke}" stroke-width="${sw}"/>`;
   else{s+=`<rect x="${-hw}" y="${-hl}" width="${d.w}" height="${d.l}" rx=".18" fill="${c.col}" fill-opacity="${c.pattern?.22:.88}" stroke="${flag?stroke:c.col}" stroke-width="${sw+.02}"/>`;
    if(c.pattern)s+=`<rect x="${-hw}" y="${-hl}" width="${d.w}" height="${d.l}" fill="url(#chk)" opacity=".55"/>`}}
@@ -462,12 +477,12 @@ function shapeSVG(it,flag,isSel,prev){ // returns inner SVG for one item in feet
  const lab=labelOf(it),fs=c.text?Math.max(.4,Math.min(d.l*.75,d.w*.9/Math.max(1,String(lab).length*.6))):Math.min(1.1,Math.max(.55,(c.kind==='round'?d.w:Math.min(d.w,d.l*1.6))*.28));
  const scrW=it.r%180===90?d.l:d.w,scrH=it.r%180===90?d.w:d.l,tw=lab?lab.length*fs*.6:0;let tr=-it.r,show=true;
  if(c.kind==='feature'&&tw>scrW*.92){if(tw<scrH*.92&&fs<scrW*.9)tr=-it.r-90;else show=false}
- if(lab&&show&&!c.door&&!c.row){const col=c.kind==='feature'&&!c.pattern&&!c.text&&!c.round?'#fff':c.round&&c.kind==='feature'&&it.t==='plant'?'var(--ink)':c.text?'var(--ink)':c.kind==='feature'&&!c.pattern?'#fff':'var(--ink)';s+=`<text transform="rotate(${tr})" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-family="Outfit,Arial,sans-serif" font-weight="600" fill="${col}">${esc(lab)}</text>`}
+ if(lab&&show&&!c.door&&!c.row&&!c.mark){const col=c.deco?'var(--ink)':c.kind==='feature'&&!c.pattern&&!c.text&&!c.round?'#fff':c.round&&c.kind==='feature'&&it.t==='plant'?'var(--ink)':c.text?'var(--ink)':c.kind==='feature'&&!c.pattern?'#fff':'var(--ink)';s+=`<text transform="rotate(${tr})" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-family="Outfit,Arial,sans-serif" font-weight="600" fill="${col}">${esc(lab)}</text>`}
  if(it.lock)s+=`<text transform="rotate(${-it.r})" x="0" y="${-Math.min(d.l,d.w)/2-.3}" text-anchor="middle" font-size=".9">🔒</text>`;
  if(isSel){const R=reach(it);s=`<g>${s}</g>`;s+=`<rect transform="rotate(${-it.r})" x="${R.x0-it.x-.35}" y="${R.y0-it.y-.35}" width="${R.x1-R.x0+.7}" height="${R.y1-R.y0+.7}" rx=".5" fill="none" stroke="var(--gold)" stroke-width=".12" stroke-dasharray=".5 .3"/>`;
   if(!c.fixed&&!(c.kind==='round'))s+=`<g transform="rotate(${-it.r})"><line x1="0" y1="${R.y0-it.y-.35}" x2="0" y2="${R.y0-it.y-1.6}" stroke="var(--gold)" stroke-width=".1"/><circle data-rot="1" cy="${R.y0-it.y-1.9}" r=".55" fill="var(--gold)" stroke="var(--paper)" stroke-width=".12" style="cursor:grab"/></g>`}
  return s}
-function labelOf(it){const c=CAT[it.t];if(it.label)return it.label;if(c.text)return'Note';if(c.row)return'';if(c.kind==='feature')return c.door||c.fixed?'':(c.short||c.name);if(!S.numbers||it.t==='hb')return '';
+function labelOf(it){const c=CAT[it.t];if(it.label)return it.label;if(c.altar||c.floor)return c.short||'';if(c.text)return'Note';if(c.row)return'';if(c.kind==='feature')return c.door||c.fixed?'':(c.short||c.name);if(!S.numbers||it.t==='hb')return '';
  const n=S.items.filter(i=>CAT[i.t].kind!=='feature'&&i.t!=='hb'&&i.t!=='sw');const k=n.findIndex(i=>i.id===it.id);return it.t==='sw'?'♥':k>=0?String(k+1):''}
 
 let mode=null,DR={pts:[],square:true},hover=null,CAL=[],BG=null;
@@ -546,7 +561,7 @@ function side(){if(VIEW)return viewSide();
  h+=`<ul class="warns">${msgs.length?msgs.map(([k,m])=>`<li><i class="dot" style="background:var(--${k})"></i>${esc(m)}</li>`).join(''):`<li><i class="dot" style="background:var(--ok)"></i>No clashes. Every chair has room.</li>`}</ul>`;
  h+=`<h2>Event</h2><div class="row"><label for="fguests">Guest count</label><input id="fguests" type="number" min="0" value="${S.guests}"></div><div class="row"><label for="fclient">Client</label><input id="fclient" type="text" value="${esc(S.client||'')}"></div><div class="row"><label for="fdate">Date</label><input id="fdate" type="date" value="${esc(S.date||'')}" style="width:150px"></div>`;
  h+=tlHTML(false);
- h+=`<h2>Quick layouts for ${S.guests} guests</h2><div class="chips">${[['rounds','Rounds of 8'],['rounds10','Rounds of 10'],['family','Long tables'],['banquet','Banquet rows'],['crescent','Crescents'],['classroom','Classroom'],['ceremony','Ceremony rows'],['cocktail','Cocktail']].map(([k,n])=>`<button class="chip pro-only" data-gen="${k}">${n}</button>`).join('')}</div><p class="note">Replaces the tables and keeps your bar, dance floor and other features.</p>`;
+ h+=`<h2>Quick layouts for ${S.guests} guests</h2><div class="chips">${[['rounds','Rounds of 8'],['rounds10','Rounds of 10'],['family','Long tables'],['banquet','Banquet rows'],['crescent','Crescents'],['classroom','Classroom'],['ceremony','Ceremony rows'],['cocktail','Cocktail']].map(([k,n])=>`<button class="chip pro-only" data-gen="${k}">${n}</button>`).join('')}</div><p class="note"><button class="glink" id="sideClr" style="float:right">Clear the floor</button>Replaces the tables and keeps your bar, dance floor and other features.</p>`;
  h+=`<h2>Room</h2><div class="chips"><button class="chip on" id="sideEdit">Edit walls</button><button class="chip" id="sideRoom">Shapes & sizes</button><button class="chip pro-only" id="sideMeas">Measurements</button><button class="chip pro-only" id="sideDraw">Draw room</button></div>${unitChips()}
  <p class="note">${ar.toLocaleString()} sq ft · ${S.room.parts.length>1?S.room.parts.length+' joined shapes · ':''}fits about ${Math.floor(ar/12)} seated or ${Math.floor(ar/8)} standing (common planning rule: 12 and 8 sq ft per guest).</p>
  <div class="row"><label for="fsnap">Snap to half-foot grid</label><input id="fsnap" type="checkbox" ${S.snap?'checked':''} style="width:22px;height:22px"></div><div class="row"><label for="fnum">Number the tables</label><input id="fnum" type="checkbox" ${S.numbers?'checked':''} style="width:22px;height:22px"></div>`;
@@ -570,7 +585,7 @@ $('#side').addEventListener('click',e=>{if(VIEW)return;const b=e.target.closest(
  if(b.dataset.unit){setUnit(b.dataset.unit);return}if(b.id==='sideDraw'){startDraw();return}if(b.id==='sideMeas'){if(!needPro('meas'))measureUI();return}
  if(b.id==='bgMove'){showStage();editing=false;mode='movebg';render();return}if(b.id==='bgCal'){showStage();editing=false;mode='calib';CAL=[];render();return}if(b.id==='bgTrace'){startDraw();return}
  if(b.id==='bgDel'){BG=null;saveBG();render();fit();return}
- if(b.id==='sideRoom'){roomUI();return}if(b.id==='sideImp'){importUI();return}if(b.id==='sideEdit'){startEdit(true);return}
+ if(b.id==='sideRoom'){roomUI();return}if(b.id==='sideImp'){importUI();return}if(b.id==='sideClr'){clearUI();return}if(b.id==='sideEdit'){startEdit(true);return}
  if(b.dataset.gen){if(needPro('quick'))return;if(b.dataset.gen==='ceremony'){ceremonyUI();return}snapshot();gen(b.dataset.gen)}
  if(b.dataset.room){snapshot();const[w,l]=ROOMS[b.dataset.room];S.room={parts:[rectPart(w,l)],w,l,name:b.dataset.room};computeGeo();S.items.filter(i=>CAT[i.t].door).forEach(i=>wallFor(i,i.x,i.y));render();fit();return}
  render()});
@@ -593,7 +608,7 @@ function gen(kind){
  if(kind==='cocktail')fill('hb',0,7,7,0,true);
  if(kind==='crescent')fill('cr60',5,10.5,10.5,0,true);
  if(kind==='classroom')fill('cls',3,8,5);
- if(kind==='ceremony')ceremonyGen({style:'straight',aisle:5,front:true});
+ if(kind==='ceremony')ceremonyGen({style:'straight',aisle:5,front:true,altar:'arch'});
  if(kind==='family'){let left=g;const per=Math.max(1,Math.floor((S.room.l-4)/8));
   const clear=it=>{const R=reach(it);return inRoom(R,.5)&&S.items.filter(o=>!(o.t==='b8'&&o.r===90&&Math.abs(o.x-it.x)<.3)).every(o=>gap(it,o)>=(CAT[o.t].door?.5:AISLE))};
   const xs=[];for(let x=4.5;x<=S.room.w-4.5;x+=9)xs.push(x);const mid=S.room.w/2;xs.sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid));
@@ -601,7 +616,11 @@ function gen(kind){
  sel=null}
 
 // ---------- palette ----------
-function icon(k){const c=CAT[k];if(c.row)return`<svg viewBox="-4 -4 8 8">${[-3,-1.5,0,1.5,3].map(x=>`<rect x="${x-.6}" y="-.6" width="1.2" height="1.2" rx=".3" fill="var(--chair)"/>`).join('')}</svg>`;if(c.text)return`<svg viewBox="-4 -4 8 8"><text x="0" y="1.4" text-anchor="middle" font-size="4.4" font-weight="700" font-family="Outfit,Arial" fill="var(--ink)">Aa</text></svg>`;if(k==='plant')return`<svg viewBox="-4 -4 8 8"><circle r="2.6" fill="${c.col}"/><circle r="1" cx="-.8" cy="-.6" fill="#7fae5c"/></svg>`;if(c.crescent)return`<svg viewBox="-4 -4 8 8"><g>${[...Array(c.seats)].map((_,i)=>{const a=rAng(c,i,c.seats);return`<circle cx="${Math.cos(a)*(c.d/2+.75)*.75}" cy="${Math.sin(a)*(c.d/2+.75)*.75}" r=".45" fill="var(--chair)"/>`}).join('')}<circle r="${c.d/2*.75}" fill="var(--tbl)" stroke="var(--wall)" stroke-width=".25"/></g></svg>`;if(c.kind==='round')return`<svg viewBox="-4 -4 8 8"><g>${[...Array(Math.min(c.seats||0,10))].map((_,i)=>{const a=i/Math.min(c.seats,10)*6.283;return`<circle cx="${Math.cos(a)*(c.d/2+.75)*.75}" cy="${Math.sin(a)*(c.d/2+.75)*.75}" r=".45" fill="var(--chair)"/>`}).join('')}<circle r="${c.d/2*.75}" fill="var(--tbl)" stroke="var(--wall)" stroke-width=".25"/></g></svg>`;
+function icon(k){const c=CAT[k];
+ if(k==='arch'||k==='archsq')return`<svg viewBox="-4 -4 8 8">${k==='arch'?'<path d="M-2.6 3V0A2.6 2.6 0 0 1 2.6 0V3" fill="none" stroke="#c9a227" stroke-width=".55"/>':'<path d="M-2.6 3V-2.4H2.6V3" fill="none" stroke="#c9a227" stroke-width=".55"/>'}<circle cx="-1.6" cy="-2.1" r=".7" fill="#e8a6b8"/><circle cx="-.7" cy="-2.6" r=".45" fill="#8fae7a"/></svg>`;
+ if(k==='chup')return`<svg viewBox="-4 -4 8 8"><rect x="-3" y="-3" width="6" height="6" fill="#c9a227" fill-opacity=".18" stroke="#c9a227" stroke-width=".3" stroke-dasharray=".6 .35"/>${[[-3,-3],[3,-3],[-3,3],[3,3]].map(([x,y])=>`<circle cx="${x*.88}" cy="${y*.88}" r=".55" fill="#c9a227"/>`).join('')}</svg>`;
+ if(k==='runner')return`<svg viewBox="-4 -4 8 8"><rect x="-1.2" y="-3.6" width="2.4" height="7.2" fill="#f4efe4" stroke="#d8ccb2" stroke-width=".2"/><rect x="-.85" y="-3.25" width="1.7" height="6.5" fill="none" stroke="#e2bfc8" stroke-width=".15"/></svg>`;
+ if(k==='spot')return`<svg viewBox="-4 -4 8 8"><circle r="2.6" fill="#c9a227" fill-opacity=".14" stroke="#c9a227" stroke-width=".3" stroke-dasharray=".7 .4"/><circle r=".6" fill="#c9a227"/></svg>`;if(c.row)return`<svg viewBox="-4 -4 8 8">${[-3,-1.5,0,1.5,3].map(x=>`<rect x="${x-.6}" y="-.6" width="1.2" height="1.2" rx=".3" fill="var(--chair)"/>`).join('')}</svg>`;if(c.text)return`<svg viewBox="-4 -4 8 8"><text x="0" y="1.4" text-anchor="middle" font-size="4.4" font-weight="700" font-family="Outfit,Arial" fill="var(--ink)">Aa</text></svg>`;if(k==='plant')return`<svg viewBox="-4 -4 8 8"><circle r="2.6" fill="${c.col}"/><circle r="1" cx="-.8" cy="-.6" fill="#7fae5c"/></svg>`;if(c.crescent)return`<svg viewBox="-4 -4 8 8"><g>${[...Array(c.seats)].map((_,i)=>{const a=rAng(c,i,c.seats);return`<circle cx="${Math.cos(a)*(c.d/2+.75)*.75}" cy="${Math.sin(a)*(c.d/2+.75)*.75}" r=".45" fill="var(--chair)"/>`}).join('')}<circle r="${c.d/2*.75}" fill="var(--tbl)" stroke="var(--wall)" stroke-width=".25"/></g></svg>`;if(c.kind==='round')return`<svg viewBox="-4 -4 8 8"><g>${[...Array(Math.min(c.seats||0,10))].map((_,i)=>{const a=i/Math.min(c.seats,10)*6.283;return`<circle cx="${Math.cos(a)*(c.d/2+.75)*.75}" cy="${Math.sin(a)*(c.d/2+.75)*.75}" r=".45" fill="var(--chair)"/>`}).join('')}<circle r="${c.d/2*.75}" fill="var(--tbl)" stroke="var(--wall)" stroke-width=".25"/></g></svg>`;
  const w=c.w,l=c.l,m=Math.max(w,l+1.5)*1.25;const sc=7/m;return`<svg viewBox="-4 -4 8 8"><rect x="${-w/2*sc}" y="${-l/2*sc}" width="${w*sc}" height="${l*sc}" rx=".3" fill="${c.kind==='rect'?'var(--tbl)':c.col}" ${c.pattern?'fill-opacity=".35"':''} stroke="${c.kind==='rect'?'var(--wall)':c.col}" stroke-width=".25"/>${c.kind==='rect'?[...Array(c.oneSide?1:2)].map((_,s)=>`<rect x="${-w/2*sc}" y="${(s?l/2+.3:-l/2-.3-1)*sc}" width="${w*sc}" height="${1*sc}" rx=".3" fill="var(--chair)" opacity=".7"/>`).join(''):''}</svg>`}
 function subOf(k){const c=CAT[k];if(c.kind==='feature'&&!c.door&&!c.custom){if(c.round)return k==='colm'?fmtLen(c.w):c.sub;return fmtPair(c.w,c.l)}return c.sub}
 const tool=k=>`<button class="tool${CAT[k].custom?' pro-only':''}" data-k="${k}" aria-label="Add ${esc(CAT[k].name)}">${icon(k)}${esc(CAT[k].name)}<small>${esc(subOf(k))}</small></button>`;
@@ -859,6 +878,7 @@ function roomUI(){const r=S.room;const ic=k=>{const pp=shapePart(k,60,40);return
  <div class="chips" style="margin-bottom:10px"><button class="chip on pro-only" id="goMeas">Type wall measurements</button><button class="chip on pro-only" id="goDraw">Draw it yourself</button></div>
  <div class="chips" role="radiogroup" aria-label="Replace or add"><button class="chip ${addMode?'':'on'}" data-mode="0">Replace the room</button><button class="chip pro-only ${addMode?'on':''}" data-mode="1">Add & join to the room</button></div>
  <div class="shapes">${Object.entries(SHAPES).map(([k,n])=>`<button class="shape${['rect','L','angled'].includes(k)?'':' pro-only'}" data-shape="${k}">${ic(k)}${n}</button>`).join('')}</div>
+ ${addMode?'':`<label class="chk" style="margin-top:6px"><input id="scRoom" type="checkbox" ${SCALEROOM?'checked':''}><span><b>Scale the layout with the room</b><br><span class="note">Tables and features spread out or move closer as the room grows or shrinks. Tables keep their real size.</span></span></label>`}
  ${unitChips()}${dimField('mw',addMode?'New shape width':'Overall width',addMode?(r._aw||16):r.w,4,400)}${dimField('ml',addMode?'New shape length':'Overall length',addMode?(r._al||16):r.l,4,400)}
  <p class="note">${addMode?'The new shape is placed against the right side; drag its centre handle to position it. Overlap shapes to join them.':'Changing the overall size stretches the whole room.'} <span id="rsq">${Math.round(area()).toLocaleString()}</span> sq ft now.</p>
  <h2 style="font-size:17px;margin-top:12px">Your saved rooms</h2><div class="chips">${roomLib().map((t,k)=>`<span class="mchip"><button class="glink" data-rlib="${k}" style="padding:6px 4px">${esc(t.name)}</button><button data-rldel="${k}" aria-label="Remove ${esc(t.name)}">×</button></span>`).join('')}<button class="chip pro-only" id="rlSave">+ Save this room</button></div><div id="rlBox"></div>
@@ -877,7 +897,9 @@ function roomUI(){const r=S.room;const ic=k=>{const pp=shapePart(k,60,40);return
  MC.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{setUnit(b.dataset.unit);roomUI()});
  MC.querySelectorAll('input[data-dim]').forEach(i=>i.onchange=()=>{if(addMode){S.room._aw=readDim('mw');S.room._al=readDim('ml');return}
   snapshot();const dd=i.dataset.dim,v=Math.max(8,Math.min(400,readDim(dd)||8)),kx=dd==='mw'?v/S.room.w:1,ky=dd==='ml'?v/S.room.l:1,k=Math.sqrt(kx*ky);
-  S.room.parts.forEach(pp=>{pp.pts=pp.pts.map(([x,y])=>[Math.round(x*kx*12)/12,Math.round(y*ky*12)/12]);pp.b=pp.b.map(s=>Math.round(s*k*12)/12)});S.room.name='';afterRoomEdit();fit();const q=$('#rsq');if(q)q.textContent=Math.round(area()).toLocaleString()});
+  S.room.parts.forEach(pp=>{pp.pts=pp.pts.map(([x,y])=>[Math.round(x*kx*12)/12,Math.round(y*ky*12)/12]);pp.b=pp.b.map(s=>Math.round(s*k*12)/12)});scaleItems(kx,ky);S.room.name='';afterRoomEdit();fit();const q=$('#rsq');if(q)q.textContent=Math.round(area()).toLocaleString();
+  if(SCALEROOM&&(kx<1||ky<1)){const red=check().msgs.find(x=>x[0]==='red');if(red)toast(red[1]+' The room got smaller than the layout. Tap ↶ to undo.',5000)}});
+ $('#scRoom')&&($('#scRoom').onchange=()=>{SCALEROOM=$('#scRoom').checked;try{localStorage.setItem('rls-scale',SCALEROOM?'1':'0')}catch(e){}});
  $('#goEdit').onclick=()=>{closeM();startEdit(true)};$('#goDraw').onclick=startDraw;$('#goMeas').onclick=()=>{if(!needPro('meas'))measureUI()}}
 
 // ---------- build from measurements ----------
@@ -1325,6 +1347,16 @@ async function view3D(fromId){if(!VIEW&&needPro('3d'))return;if(V3)V3.close();
   else if(c.door){const m=mesh(new THREE.BoxGeometry(d.w,7.5,.7),M('#7a5c2e'),it.x,3.75,it.y,-it.r*Math.PI/180,false);walls.add(m);return}
   else if(it.t==='colm'){add(new THREE.CylinderGeometry(d.w/2,d.w/2,WH,20),wm,0,WH/2,0)}
   else if(c.round){add(new THREE.CylinderGeometry(d.w/2,d.w/2,2.5,28),cloth,0,1.25,0);if(it.t==='cake')[[.75,.55],[.55,.5],[.38,.45]].reduce((y,[r,h])=>{add(new THREE.CylinderGeometry(r,r,h,24),M('#fffaf0'),0,y+h/2,0);return y+h},2.5);else add(new THREE.CylinderGeometry(d.w/2-.2,d.w/2-.2,.8,24),M(c.col),0,2.9,0)}
+  else if(it.t==='arch'){const hw=Math.max(1,d.w/2-.25),ph=5.2,gm=M('#c9a227',{metalness:.5,roughness:.35});[-1,1].forEach(q=>add(new THREE.CylinderGeometry(.16,.18,ph,10),gm,q*hw,ph/2,0));
+   add(new THREE.TorusGeometry(hw,.16,8,40,Math.PI),gm,0,ph,0);const fl=[['#e8a6b8',.55],['#f6eef0',.45],['#8fae7a',.4],['#e8a6b8',.4]];
+   fl.forEach(([col,r],k)=>{const a=Math.PI*(.62+k*.07);add(new THREE.SphereGeometry(r,12,9),M(col),Math.cos(a)*hw,ph+Math.sin(a)*hw,0)});[[-1,'#e8a6b8'],[1,'#8fae7a']].forEach(([q,col])=>add(new THREE.SphereGeometry(.5,12,9),M(col),q*hw,.5,0));focusPts.push([it,6])}
+  else if(it.t==='archsq'){const hw=Math.max(1,d.w/2-.25),ph=7.6,gm=M('#c9a227',{metalness:.5,roughness:.35});[-1,1].forEach(q=>add(new THREE.BoxGeometry(.35,ph,.35),gm,q*hw,ph/2,0));add(new THREE.BoxGeometry(hw*2+.35,.35,.4),gm,0,ph,0);
+   [['#e8a6b8',.6,-.7],['#f6eef0',.45,-.3],['#8fae7a',.4,-.95]].forEach(([col,r,u])=>add(new THREE.SphereGeometry(r,12,9),M(col),u*hw,ph+.2,0));focusPts.push([it,6])}
+  else if(it.t==='chup'){const hw=d.w/2-.25,hl=d.l/2-.25,ph=8,gm=M('#c9a227',{metalness:.5,roughness:.35});[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([u,v])=>add(new THREE.CylinderGeometry(.14,.16,ph,10),gm,u*hw,ph/2,v*hl));
+   add(new THREE.BoxGeometry(d.w,.06,d.l),new THREE.MeshStandardMaterial({color:'#fbf6ee',roughness:.9,transparent:true,opacity:.85,side:THREE.DoubleSide}),0,ph,0);[[-1,-1],[1,1]].forEach(([u,v])=>add(new THREE.SphereGeometry(.55,12,9),M('#e8a6b8'),u*hw,ph+.1,v*hl));focusPts.push([it,6])}
+  else if(it.t==='altar'){add(new THREE.BoxGeometry(d.w,3,d.l),cloth,0,1.5,0);[-1,1].forEach(q=>add(G3.cand,gold,q*d.w/3,3.4,0));add(G3.bloom,M('#e8a6b8'),0,3.4,0);focusPts.push([it,5])}
+  else if(it.t==='runner'){add(new THREE.BoxGeometry(d.w,.04,d.l),M(c.col,{roughness:.9}),0,.1,0,0,false)}
+  else if(c.mark){add(new THREE.CylinderGeometry(d.w/2,d.w/2,.03,28),new THREE.MeshStandardMaterial({color:'#c9a227',transparent:true,opacity:.6,roughness:.6}),0,.14,0,0,false)}
   else if(c.row||c.text){}
   else if(it.t==='plant'){add(new THREE.CylinderGeometry(.6,.45,1.4,14),M('#8a6d5b'),0,.7,0);add(new THREE.SphereGeometry(d.w/2+.3,14,10),M(c.col),0,2.8,0)}
   else{const h=it.t==='stg'?2:it.t==='bar'?3.6:it.t==='lounge'?1.6:it.t==='pod'?3.8:it.t==='drape'?8:it.t==='scr'?8:it.t==='pb'?7:it.t==='av'?4:it.t==='reg'?2.5:3;add(new THREE.BoxGeometry(d.w,h,d.l),M(c.col,{roughness:.55}),0,h/2,0);if(it.t==='stg'||it.t==='dj')focusPts.push([it,it.t==='stg'?3:1]);if(it.t==='bar')focusPts.push([it,.5])}
@@ -1478,22 +1510,36 @@ function rowGeo(it){const n=rowN(it),b=(+it.bend||0)*Math.PI/180,o=[];
 function rowBox(it){const g=rowGeo(it),a=it.r*Math.PI/180,C=Math.cos(a),Sn=Math.sin(a);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;g.forEach(([x,y])=>{const X=it.x+x*C-y*Sn,Y=it.y+x*Sn+y*C;x0=Math.min(x0,X-.85);x1=Math.max(x1,X+.85);y0=Math.min(y0,Y-.85);y1=Math.max(y1,Y+.85)});return{x0,x1,y0,y1}}
 function setRowN(it,n){it.n=Math.max(1,Math.min(60,n));it.w=+(it.n*SP).toFixed(2)}
 function mirrorItems(list){const ax=S.room.w/2,out=[];list.forEach(it=>{const n={...JSON.parse(JSON.stringify(it)),id:uid++,x:sn(2*ax-it.x),r:(360-(it.r||0))%360};if(n.sk)n.sk=-n.sk;delete n.lock;if(CAT[n.t].door)wallFor(n,n.x,n.y);out.push(n)});S.items.push(...out);return out}
-let CER={style:'straight',aisle:5,front:true};
+let CER={style:'straight',aisle:5,front:true,altar:'arch',runner:true,marks:true};
+const CER_ALT=[['arch','Arch'],['archsq','Square arch'],['chup','Canopy'],['altar','Altar table'],['space','Empty space'],['none','Nothing up front']];
 function ceremonyUI(){const g=S.guests||100;
  openM(`<h2>Ceremony seating</h2><p class="note">Rows of chairs facing the front wall, split by a centre aisle for the walk down. Pick a style, then tap any row to add or remove chairs, curve it, or mirror it to the other side.</p>
  <label class="flab">Style</label><div class="chips">${[['straight','Straight rows'],['curved','Curved around the altar'],['chevron','Angled (chevron)']].map(([k,t])=>`<button class="chip ${CER.style===k?'on':''}" data-cs="${k}">${t}</button>`).join('')}</div>
  <div class="cerprev">${cerPreview()}</div>
  <label class="flab">Aisle width</label><div class="chips">${[4,5,6,8].map(a=>`<button class="chip ${CER.aisle===a?'on':''}" data-ca="${a}">${a} ft</button>`).join('')}</div>
- <label class="flab">Guests to seat</label><div class="row"><input id="cerG" type="number" inputmode="numeric" min="1" max="2000" value="${g}" style="width:110px"><label style="display:flex;align-items:center;gap:8px;font-size:14px"><input id="cerF" type="checkbox" ${CER.front?'checked':''} style="width:22px;height:22px">Leave room up front for the altar</label></div>
+ <label class="flab">Up front</label><div class="chips">${CER_ALT.map(([k,t])=>`<button class="chip ${CER.altar===k?'on':''}" data-calt="${k}">${t}</button>`).join('')}</div>
+ <div class="chips">${CER.altar!=='none'?`<label class="chk"><input id="cerR" type="checkbox" ${CER.runner?'checked':''}>Aisle runner</label><label class="chk"><input id="cerM" type="checkbox" ${CER.marks?'checked':''}>Officiant & couple spots</label>`:''}</div>
+ <label class="flab">Guests to seat</label><div class="row"><input id="cerG" type="number" inputmode="numeric" min="1" max="2000" value="${g}" style="width:110px"></div>
  <div class="chips" style="margin-top:12px"><button class="chip on" id="cerGo">Build ceremony</button></div>`);
- MC.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{CER.style=b.dataset.cs;ceremonyUI()});MC.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>{CER.aisle=+b.dataset.ca;ceremonyUI()});
- $('#cerF').onchange=()=>CER.front=$('#cerF').checked;
+ MC.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{CER.style=b.dataset.cs;const gv=$('#cerG').value;ceremonyUI();$('#cerG').value=gv});MC.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>{CER.aisle=+b.dataset.ca;const gv=$('#cerG').value;ceremonyUI();$('#cerG').value=gv});
+ MC.querySelectorAll('[data-calt]').forEach(b=>b.onclick=()=>{CER.altar=b.dataset.calt;CER.front=CER.altar!=='none';const gv=$('#cerG').value;ceremonyUI();$('#cerG').value=gv});
+ $('#cerR')&&($('#cerR').onchange=()=>{CER.runner=$('#cerR').checked;const gv=$('#cerG').value;ceremonyUI();$('#cerG').value=gv});$('#cerM')&&($('#cerM').onchange=()=>{CER.marks=$('#cerM').checked;const gv=$('#cerG').value;ceremonyUI();$('#cerG').value=gv});
  $('#cerGo').onclick=()=>{const n=Math.max(1,Math.min(2000,parseInt($('#cerG').value)||g));snapshot();S.guests=n;const r=ceremonyGen(CER);sel=null;render();closeM();toast(r.seated>=n?`${r.seated} chairs in ${r.rows} rows. Tap a row to change it.`:`Only ${r.seated} of ${n} chairs fit in this room. Try a narrower aisle, straight rows, or a bigger room.`,4500)}}
 function cerPreview(){// draw a small sample using the real layout engine, so the picture matches what gets built
- const keep={items:S.items,room:S.room,g:S.guests,u:uid};let pts=[];try{S.room={parts:[rectPart(40,40)],w:40,l:40,name:''};computeGeo();S.items=[];S.guests=56;ceremonyGen(CER);S.items.forEach(it=>{if(CAT[it.t].row)pts.push(...rowPtsW(it))})}finally{S.items=keep.items;S.room=keep.room;S.guests=keep.g;uid=keep.u;computeGeo()}
- return`<svg viewBox="0 0 40 34"><rect x="15" y=".6" width="10" height="1.6" rx=".6" fill="var(--gold)"/><text x="20" y="4.4" text-anchor="middle" font-size="1.6" fill="var(--mute)" font-family="Inter,Arial">front</text>${pts.filter(p=>p[1]<34).map(p=>`<circle cx="${p[0].toFixed(2)}" cy="${p[1].toFixed(2)}" r=".62" fill="var(--chair)"/>`).join('')}</svg>`}
-function ceremonyGen(o){const W=S.room.w,L=S.room.l,aisle=o.aisle||5,g=S.guests||0,top=o.front===false?3:9,cx=W/2;
- S.items=S.items.filter(i=>!(CAT[i.t].row)&&(CAT[i.t].kind==='feature'||i.pin));
+ const keep={items:S.items,room:S.room,g:S.guests,u:uid};let pts=[],fr=[];try{S.room={parts:[rectPart(40,40)],w:40,l:40,name:''};computeGeo();S.items=[];S.guests=56;ceremonyGen(CER);S.items.forEach(it=>{if(CAT[it.t].row)pts.push(...rowPtsW(it));else if(it.cer)fr.push({...it})})}finally{S.items=keep.items;S.room=keep.room;S.guests=keep.g;uid=keep.u;computeGeo()}
+ const fp=fr.map(it=>{const d=dims(it),x=it.x-d.w/2,y=it.y-d.l/2;if(it.t==='runner')return`<rect x="${x}" y="${y}" width="${d.w}" height="${Math.min(d.l,34-y)}" fill="#f4efe4" stroke="#d8ccb2" stroke-width=".15"/>`;if(it.t==='spot')return`<circle cx="${it.x}" cy="${it.y}" r=".7" fill="none" stroke="var(--gold)" stroke-width=".2"/>`;if(it.t==='chup')return`<rect x="${x}" y="${y}" width="${d.w}" height="${d.l}" fill="var(--gold)" fill-opacity=".18" stroke="var(--gold)" stroke-width=".25" stroke-dasharray=".6 .3"/>`;if(it.t==='altar')return`<rect x="${x}" y="${y}" width="${d.w}" height="${d.l}" rx=".3" fill="#8b6f4e"/>`;return it.t==='arch'?`<path d="M${x+.4} ${it.y}H${x+d.w-.4}" stroke="var(--gold)" stroke-width=".35"/><circle cx="${x+.4}" cy="${it.y}" r=".5" fill="var(--gold)"/><circle cx="${x+d.w-.4}" cy="${it.y}" r=".5" fill="var(--gold)"/><circle cx="${x+1.2}" cy="${it.y-.2}" r=".5" fill="#e8a6b8"/>`:`<path d="M${x+.4} ${it.y}H${x+d.w-.4}" stroke="var(--gold)" stroke-width=".45"/><rect x="${x}" y="${it.y-.5}" width="1" height="1" fill="var(--gold)"/><rect x="${x+d.w-1}" y="${it.y-.5}" width="1" height="1" fill="var(--gold)"/>`}).join('');
+ const front=CER.altar==='space'?`<rect x="15" y=".6" width="10" height="1.6" rx=".6" fill="var(--gold)" fill-opacity=".35"/><text x="20" y="4.4" text-anchor="middle" font-size="1.6" fill="var(--mute)" font-family="Inter,Arial">front</text>`:'';
+ return`<svg viewBox="0 0 40 34">${fp}${front}${pts.filter(p=>p[1]<34).map(p=>`<circle cx="${p[0].toFixed(2)}" cy="${p[1].toFixed(2)}" r=".62" fill="var(--chair)"/>`).join('')}</svg>`}
+function ceremonyGen(o){const W=S.room.w,L=S.room.l,aisle=o.aisle||5,g=S.guests||0,alt=o.front===false?'none':(o.altar||'space'),cx=W/2;
+ S.items=S.items.filter(i=>!i.cer&&!(CAT[i.t].row)&&(CAT[i.t].kind==='feature'||i.pin));
+ // the altar piece sits front and centre against the top wall, the rows face it
+ let top=alt==='none'?3:9,altarIt=null;const ay=y=>Math.min(y,L/3);
+ if(alt==='arch'||alt==='archsq'){const w=Math.min(8,W-2);altarIt={id:uid++,t:alt,x:cx,y:ay(2.4),r:0,w,l:2,cer:1}}
+ else if(alt==='chup'){const w=Math.min(8,W-2),l=Math.min(8,Math.max(4,L/4));altarIt={id:uid++,t:'chup',x:cx,y:ay(1.2+l/2),r:0,w,l,cer:1};top=Math.max(top,1.2+l+2.4)}
+ else if(alt==='altar'){const w=Math.min(6,W-2);altarIt={id:uid++,t:'altar',x:cx,y:ay(2.6),r:0,w,l:2.5,cer:1}}
+ if(altarIt){const y0=altarIt.y;let okA=false;// step forward past a door or column on the front wall if needed
+  for(let dy=0;dy<=8&&!okA;dy+=.5){altarIt.y=y0+dy;okA=inRoom(reach(altarIt),.1)&&S.items.every(q=>CAT[q.t].floor||gap(altarIt,q)>=.3)}
+  if(okA){S.items.push(altarIt);top+=altarIt.y-y0}else altarIt=null}
  const ok=it=>{const R=reach(it);return inRoom(R,.3)&&S.items.every(q=>gap(it,q)>=(CAT[q.t].door?.5:.5))};let left=g,rows=0,seated=0;
  const put=(x,y,r,n,bend,sk)=>{const it={id:uid++,t:'row',x,y,r:r||0,n,w:+(n*SP).toFixed(2),l:1.6};if(bend){it.bend=bend;it.sk=sk}if(ok(it)){S.items.push(it);left-=n;seated+=n;return true}return false};
  if(o.style==='curved'){const yA=top-6;for(let k=0;left>0&&k<40;k++){const R=10+k*3.1,del=(aisle/2+.9)/R,phMax=Math.min(Math.asin(Math.min(1,(W/2-1.6)/R)),1.05);if(phMax<=del)break;
@@ -1503,10 +1549,14 @@ function ceremonyGen(o){const W=S.room.w,L=S.room.l,aisle=o.aisle||5,g=S.guests|
     if(put(cx+cxs,y0+cys,0,n,b*180/Math.PI,sk)){rows++;break}}}}
  else{const side=Math.max(SP,(W-aisle-3)/2),per=Math.max(1,Math.floor(side/SP)),ang=o.style==='chevron'?14:0,step=o.style==='chevron'?3.4:3;
   for(let y=top+1;left>0&&y<L-1;y+=step){const n=Math.min(per,Math.ceil(left/2)),w=n*SP;for(const s2 of[-1,1]){if(left<=0)break;const x=cx+s2*(aisle/2+w/2);const yy=y+(ang?Math.sin(ang*Math.PI/180)*w/2:0);if(put(x,yy,ang?(s2<0?360-ang:ang)%360:0,n))rows++}}}
+ // aisle runner down the middle and standing spots up front: floor pieces, they never block anything
+ if(alt!=='none'&&rows){const ys=S.items.filter(i=>CAT[i.t].row).map(i=>reach(i).y1),yEnd=Math.min(L-.5,Math.max(...ys)+1.5),fy=altarIt?reach(altarIt).y1+(alt==='chup'?-2.2:.6):top-3;
+  if(o.runner!==false){const y0=Math.max(.5,fy+(o.marks!==false?2.6:.4)),w=Math.max(2,Math.min(4,aisle-1));if(yEnd-y0>2){const rn={id:uid++,t:'runner',x:cx,y:(y0+yEnd)/2,r:0,w,l:+(yEnd-y0).toFixed(2),cer:1};if(inRoom(reach(rn),.05))S.items.push(rn)}}
+  if(o.marks!==false){const sy=Math.max(1.2,fy+.9);[[cx,sy-.2,'Officiant'],[cx-1.3,sy+1.5,'Couple'],[cx+1.3,sy+1.5,'Couple']].forEach(([x,y,lb])=>{{const sp={id:uid++,t:'spot',x,y,r:0,label:lb,cer:1};if(inRoom(reach(sp),.05))S.items.push(sp)}})}}
  return{rows,seated}}
 
 // ---------- AI layout builder (Pro) ----------
-const AI_TYPES={'chair row':'row','chairs':'row','row':'row','crescent':'cr60','cr60':'cr60','cr72':'cr72','classroom table':'cls','cls':'cls','pipe and drape':'drape','drape':'drape','screen':'scr','scr':'scr','photo booth':'pb','pb':'pb','check-in':'reg','registration':'reg','reg':'reg','av':'av','sound':'av','coat check':'coat','coat':'coat','plant':'plant','tree':'plant','note':'txt','txt':'txt','dance':'dance','dance floor':'dance','bar':'bar','buffet':'buf','buf':'buf','stage':'stg','stg':'stg','dj':'dj','band':'dj','cake':'cake','gift':'gift','gifts':'gift','lounge':'lounge','sofa':'lounge','podium':'pod','pod':'pod','column':'colm','colm':'colm','door':'door','entrance':'door','r60':'r60','r72':'r72','b6':'b6','b8':'b8','sq':'sq','sw':'sw','sweetheart':'sw','hb':'hb','highboy':'hb','cocktail table':'hb'};
+const AI_TYPES={'arch':'arch','ceremony arch':'arch','wedding arch':'arch','square arch':'archsq','archsq':'archsq','chuppah':'chup','canopy':'chup','mandap':'chup','chup':'chup','altar':'altar','altar table':'altar','aisle runner':'runner','runner':'runner','officiant':'spot','spot':'spot','chair row':'row','chairs':'row','row':'row','crescent':'cr60','cr60':'cr60','cr72':'cr72','classroom table':'cls','cls':'cls','pipe and drape':'drape','drape':'drape','screen':'scr','scr':'scr','photo booth':'pb','pb':'pb','check-in':'reg','registration':'reg','reg':'reg','av':'av','sound':'av','coat check':'coat','coat':'coat','plant':'plant','tree':'plant','note':'txt','txt':'txt','dance':'dance','dance floor':'dance','bar':'bar','buffet':'buf','buf':'buf','stage':'stg','stg':'stg','dj':'dj','band':'dj','cake':'cake','gift':'gift','gifts':'gift','lounge':'lounge','sofa':'lounge','podium':'pod','pod':'pod','column':'colm','colm':'colm','door':'door','entrance':'door','r60':'r60','r72':'r72','b6':'b6','b8':'b8','sq':'sq','sw':'sw','sweetheart':'sw','hb':'hb','highboy':'hb','cocktail table':'hb'};
 const WALLS={top:'top',north:'top',back:'top',far:'top',bottom:'bottom',south:'bottom',front:'bottom',near:'bottom',left:'left',west:'left',right:'right',east:'right',center:'center',middle:'center',centre:'center'};
 function aiFind(t){if(!t)return null;t=String(t).toLowerCase().trim();const k=AI_TYPES[t]||t;const byLabel=S.items.find(i=>String(labelOf(i)).toLowerCase()===t.replace(/^table\s*/,'')||(i.label||'').toLowerCase()===t||tName(i).toLowerCase()===t);return byLabel||S.items.find(i=>i.t===k)||S.items.find(i=>(CAT[i.t].name||'').toLowerCase().includes(t))}
 function aiSpot(it,o){const W=S.room.w,L=S.room.l,c=CAT[it.t];let wall=WALLS[String(o.wall||'').toLowerCase()]||null,x=W/2,y=L/2;
@@ -1543,7 +1593,7 @@ function aiApply(ops){const notes=[];let filled=false;ops=Array.isArray(ops)?ops
   case'move':{const it=aiFind(o.target);if(!it){notes.push(`Couldn't find "${o.target}" to move.`);break}const spot=aiSpot(it,o);aiFree(it,spot[0],spot[1],CAT[it.t].kind==='feature'?1:AISLE);break}
   case'remove':{const t=String(o.target||'');if(/^all /i.test(t)){const k=AI_TYPES[t.slice(4).toLowerCase()]||t.slice(4);S.items=S.items.filter(i=>i.t!==k)}else{const it=aiFind(t);if(it)S.items=S.items.filter(i=>i!==it)}break}
   case'seats':{const ts=o.target?S.items.filter(i=>i===aiFind(o.target)||i.t===(AI_TYPES[String(o.target).toLowerCase()]||o.target)):S.items.filter(i=>CAT[i.t].kind!=='feature');ts.forEach(i=>i.seats=Math.max(0,Math.min(CAT[i.t].max,Math.round(+o.n||i.seats))));break}
-  case'fill':{if(o.style==='ceremony'){if(o.guests)S.guests=Math.round(+o.guests);ceremonyGen({style:o.variant==='curved'||o.variant==='chevron'?o.variant:'straight',aisle:+o.aisle||5,front:true});filled=true;break}const st=['rounds','rounds10','family','banquet','cocktail','crescent','classroom','ceremony'].includes(o.style)?o.style:'rounds';if(o.guests)S.guests=Math.round(+o.guests);gen(st);filled=true;break}
+  case'fill':{if(o.style==='ceremony'){if(o.guests)S.guests=Math.round(+o.guests);ceremonyGen({style:o.variant==='curved'||o.variant==='chevron'?o.variant:'straight',aisle:+o.aisle||5,front:o.altar!=='none',altar:['arch','archsq','chup','altar','space','none'].includes(o.altar)?o.altar:'arch'});filled=true;break}const st=['rounds','rounds10','family','banquet','cocktail','crescent','classroom','ceremony'].includes(o.style)?o.style:'rounds';if(o.guests)S.guests=Math.round(+o.guests);gen(st);filled=true;break}
   case'guest_list':(o.guests||[]).slice(0,2000).forEach(g=>{if(!g||!g.n)return;ensureMeal(g.m);const mm=mealOf(g.m);gl().push({id:gidNext(),t:0,n:String(g.n).slice(0,60),p:String(g.p||'').slice(0,60),m:mm?mm.n:'',rsvp:normRsvp(g.rsvp),al:String(g.al||'').slice(0,120)})});if(S.guests<gl().length)S.guests=gl().length;break;
   case'autoseat':autoSeat(true);break;
   case'timeline':(o.items||[]).slice(0,40).forEach(r=>{if(!r||!r.x)return;const m=String(r.t||'').match(/(\d{1,2})(?::(\d\d))?\s*(am|pm)?/i);let t='';if(m){let h=+m[1];const mi=+(m[2]||0);if(m[3]){const pm=/pm/i.test(m[3]);if(pm&&h<12)h+=12;if(!pm&&h===12)h=0}t=String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')}const lay=r.layout?ensurePlans().find(p=>p.name.toLowerCase()===String(r.layout).toLowerCase()):null;tl().push({id:Math.max(0,...tl().map(x=>x.id))+1,t,x:String(r.x).slice(0,60),pi:lay?lay.id:0})});break;
@@ -1569,7 +1619,7 @@ function aiLocal(txt){const t=' '+String(txt||'').toLowerCase().replace(/[×]/g,
   for(const[k,re]of feats){const m=subj.match(new RegExp('(\\b\\d+|\\btwo|\\bthree|\\ba|\\ban)?\\s*(?:'+re+')'));if(m&&!(k==='dance'&&/dance floor/.test(c)&&false)){if(k==='bar'&&/bar[- ]?height|bar stool/.test(c))continue;const near=c.match(/(?:in front of|next to|near|by|beside|facing)\s+(?:the\s+)?(stage|dance floor|bar|dj|band|entrance|door|head table|cake)/);
    const o={op:'add',type:k,count:m[1]?num(m[1].trim()):1};if(near&&near[1]!==(k==='dance'?'dance floor':k)){o.near=near[1]==='door'?'door':near[1]==='band'?'dj':near[1];o.side='front'}else if(wall)o.wall=wall;else o.wall=k==='dance'?'center':k==='bar'?'bottom':k==='stg'||k==='dj'?'top':k==='buf'?'left':'right';ops.push(o);break}}}
  const style=/ceremony|theater|theatre|chairs? in rows|aisle/.test(t)&&!/dinner|reception/.test(t)?'ceremony':/classroom|training|workshop/.test(t)?'classroom':/crescent/.test(t)?'crescent':/72|rounds? of 10|tables? of 10|10 per table/.test(t)?'rounds10':/banquet|classroom|theater|theatre|rows/.test(t)?'banquet':/family|long tables?|farm|king/.test(t)?'family':/cocktail|standing|highboy|mingl/.test(t)?'cocktail':/round|rounds|60"/.test(t)||gm?'rounds':null;
- if(style)ops.push(style==='ceremony'?{op:'fill',style,variant:/curv|round|arc/.test(t)?'curved':/chevron|angled|herringbone/.test(t)?'chevron':'straight',aisle:+((t.match(/(\d+)\s*(?:ft|foot|feet|')\s*aisle/)||[])[1])||5}:{op:'fill',style});
+ if(style)ops.push(style==='ceremony'?{op:'fill',style,variant:/curv|round|arc/.test(t)?'curved':/chevron|angled|herringbone/.test(t)?'chevron':'straight',aisle:+((t.match(/(\d+)\s*(?:ft|foot|feet|')\s*aisle/)||[])[1])||5,altar:/chuppah|canopy|mandap/.test(t)?'chup':/square arch/.test(t)?'archsq':/altar table/.test(t)?'altar':/no (?:arch|altar)/.test(t)?'space':'arch'}:{op:'fill',style});
  if(dim||(gm&&style&&!/\b(add|more|move|now)\b/.test(t)))ops.unshift({op:'clear',what:'all'});
  const more=t.match(/(\d+)\s*more (?:guests|people)/);if(more)ops.push({op:'guests',n:S.guests+ +more[1]},{op:'fill',style:style||'rounds'});
  return{ops,say:ops.length?'Done. Here is a first pass you can drag around.':''}}
@@ -1591,6 +1641,22 @@ function aiUI(msg=''){if(needPro('ai'))return;const SR=window.SpeechRecognition|
   if(!res||!res.ops)res=aiLocal(q);
   if(!res.ops.length){b.disabled=false;b.textContent='✨ Build it';$('#aiMsg').textContent=res.say||"I couldn't tell what to change. Try naming the guest count, room size or what to add.";return}
   snapshot();const notes=aiApply(res.ops);computeGeo();render();fit();closeM();AIQ='';toast([res.say||'Done.',...notes].join(' ')+'  Tap ↶ to undo.',6500)}}
+// ---------- clear the plan / start over (both undo with ↶) ----------
+function clearUI(){const n=S.items.filter(i=>!CAT[i.t].door&&!CAT[i.t].fixed).length,seated=gl().filter(g=>g.t!=null).length;
+ openM(`<h2>Clear or start over</h2><p class="note">Both can be undone with ↶.</p>
+ <div class="itiles"><button class="itile" id="clrItems"><span class="ic">🧹</span><span><b>Clear the floor</b><span>Removes ${n} table${n==1?'':'s'}, chair rows and features. Keeps the room shape, doors and columns${gl().length?', and your guest list':''}.</span></span></button>
+ <button class="itile" id="clrAll"><span class="ic">↺</span><span><b>Start over with a blank room</b><span>Back to a plain 40 × 30 ft rectangle with nothing in it. Keeps the event name, date${gl().length?' and guest list':''}.</span></span></button></div>
+ ${seated?`<p class="note">${seated} seated guest${seated==1?'':'s'} will go back to unseated.</p>`:''}`);
+ $('#clrItems').onclick=()=>clearPlan(false);$('#clrAll').onclick=()=>clearPlan(true)}
+function clearPlan(all){snapshot();S.items=all?[]:S.items.filter(i=>CAT[i.t].door||CAT[i.t].fixed);gl().forEach(g=>{g.t=undefined;g.s=undefined});sel=null;MSEL.clear();
+ if(all){S.room={parts:[rectPart(40,30)],w:40,l:30,name:''};if(typeof BG!=='undefined'&&BG){BG=null;saveBG()}afterRoomEdit()}
+ render();fit();closeM();toast(all?'Started over with a blank room. Tap ↶ to undo.':'Floor cleared, room kept. Tap ↶ to undo.',5000)}
+// ---------- scale the layout with the room ----------
+let SCALEROOM=(()=>{try{return localStorage.getItem('rls-scale')!=='0'}catch(e){return true}})();
+function scaleItems(kx,ky){if(!SCALEROOM||(Math.abs(kx-1)<1e-6&&Math.abs(ky-1)<1e-6))return;
+ for(const it of S.items){const c=CAT[it.t];it.x=Math.round(it.x*kx*12)/12;it.y=Math.round(it.y*ky*12)/12;
+  // stretchy pieces (dance floor, stage, runner, drape...) stretch with the room; tables and chairs keep their real size
+  if(c.kind==='feature'&&c.resize&&!c.door&&!c.row&&!c.text&&!c.altar){const d=dims(it),sw=(it.r||0)%180===90,fx=sw?ky:kx,fy=sw?kx:ky;it.w=Math.max(1,Math.round(d.w*fx*4)/4);it.l=Math.max(.5,Math.round(d.l*fy*4)/4)}}}
 // one place that turns a BEO, contract, sketch or floor plan into a layout; returns an error message or ''
 async function buildFromFile(f,q){let file=null;try{file=await aiFilePrep(f)}catch(err){return String(err.message||err)}
  let res=null;try{res=await aiRemote(q||'Build this event from the attached document.',file)}catch(err){res=null}
@@ -1631,7 +1697,7 @@ async function aiRemote(q,file){if(window.__aiMock)return window.__aiMock(q,file
  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),file?90000:45000);
  const r=await fetch(SB_URL+'/functions/v1/ai-layout',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:SB_KEY},body:JSON.stringify({prompt:q,state:sum,file:file||undefined})});clearTimeout(tm);
  const j=await r.json().catch(()=>null);if(!r.ok||!j||j.error){if(j&&j.error==='limit')toast('You have used today\'s AI builds. The basic builder is doing this one.',5000);return null}return j}
-$('#aiBtn').onclick=()=>aiUI();$('#impBtn').onclick=()=>importUI();
+$('#aiBtn').onclick=()=>aiUI();$('#impBtn').onclick=()=>importUI();$('#clrBtn').onclick=()=>clearUI();
 (()=>{const st=$('#stage');st.addEventListener('dragover',e=>{if([...(e.dataTransfer.types||[])].includes('Files')){e.preventDefault();st.classList.add('dropping')}});
  st.addEventListener('dragleave',e=>{if(e.target===st)st.classList.remove('dropping')});st.addEventListener('drop',e=>{if(!e.dataTransfer.files.length)return;e.preventDefault();st.classList.remove('dropping');dropImport(e.dataTransfer.files[0])})})();
 
