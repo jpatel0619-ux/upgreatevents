@@ -109,6 +109,7 @@ header h1 span{color:var(--gold)}
 .pro-only{}
 .chk{display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 2px;cursor:pointer}.chk input{width:22px;height:22px;accent-color:var(--gold)}
 .btn.clr{font-size:14px}
+.editbar,.stage{-webkit-user-select:none;user-select:none}
 body.viewer #clrBtn{display:none}
 .btn.imp{border-color:color-mix(in srgb,var(--gold) 55%,var(--line));background:var(--goldsoft)}
 .itiles{display:grid;gap:10px;margin:12px 0}
@@ -250,7 +251,7 @@ body.pplans #mlegend{top:54px}
    <input type="file" id="bgfile" accept="image/*" hidden>
    <div class="hint" id="hint">Drag tables to move · drag empty space to pan · scroll or pinch to zoom</div>
    <div class="ctx" id="ctx" hidden></div>
-   <div class="editbar" id="editbar" hidden><span class="lt"><b>Editing walls.</b> Drag corners, tap <b>+</b> to add one, tap a wall's length to type it or curve it, drag ✛ to move a shape.</span><span class="st"><b>Editing walls.</b> Drag corners · tap + or a length</span><button class="btn pri" id="editDone">Done</button></div>
+   <div class="editbar" id="editbar" hidden><span class="lt"><b>Editing walls.</b> Drag corners, tap <b>+</b> to add one, tap a wall's length to type it or curve it, drag ✛ to move a shape, drag the gold ⤡ corner to make the whole room bigger or smaller.</span><span class="st"><b>Editing walls.</b> Gold ⤡ corner resizes the whole room</span><button class="btn pri" id="editDone">Done</button></div>
    <div class="zoom">
     <button class="btn" id="roomBtn">Room shape</button>
     <button class="btn icon" id="zout" aria-label="Zoom out">−</button>
@@ -514,7 +515,12 @@ function draw(){
     else if(P.length>2||true)vh+=`<g data-add="${pi}:${i}" style="cursor:copy"><circle cx="${mx}" cy="${my}" r="${r*.75}" fill="var(--paper)" stroke="var(--gold)" stroke-width=".1"/><text x="${mx}" y="${my}" text-anchor="middle" dominant-baseline="central" font-size="${r*1.1}" fill="var(--gold)" font-weight="700" pointer-events="none">+</text></g>`});
    P.forEach((a,i)=>{vh+=`<circle data-v="${pi}:${i}" cx="${a[0]}" cy="${a[1]}" r="${r}" fill="${selP===pi&&selV===i?'var(--gold)':'var(--wall)'}" stroke="var(--paper)" stroke-width=".18" style="cursor:move"/>`});
    const F=GEO.polys[pi]||[],cx=F.reduce((t,q)=>t+q[0],0)/F.length,cy=F.reduce((t,q)=>t+q[1],0)/F.length;
-   vh+=`<g data-part="${pi}" style="cursor:move" transform="translate(${cx} ${cy})"><circle r="${r*1.25}" fill="${selP===pi&&selV<0&&selE<0?'var(--gold)':'var(--panel)'}" stroke="var(--wall)" stroke-width=".14"/><path d="M0 ${-r*.8}V${r*.8}M${-r*.8} 0H${r*.8}" stroke="var(--wall)" stroke-width=".16" pointer-events="none"/></g>`})}
+   vh+=`<g data-part="${pi}" style="cursor:move" transform="translate(${cx} ${cy})"><circle r="${r*1.25}" fill="${selP===pi&&selV<0&&selE<0?'var(--gold)':'var(--panel)'}" stroke="var(--wall)" stroke-width=".14"/><path d="M0 ${-r*.8}V${r*.8}M${-r*.8} 0H${r*.8}" stroke="var(--wall)" stroke-width=".16" pointer-events="none"/></g>`});
+  // one gold corner that grows or shrinks the whole room, keeping its shape
+  const B=GEO.box,o=r*1.6,hx=B.x1+o,hy=B.y1+o,sc=act&&act.scale;
+  vh+=`<rect x="${B.x0}" y="${B.y0}" width="${B.x1-B.x0}" height="${B.y1-B.y0}" fill="none" stroke="var(--gold)" stroke-width="${r*.12}" stroke-dasharray="${r*.6} ${r*.4}" pointer-events="none" opacity="${sc?.9:.45}"/>
+  <g data-scale="1" style="cursor:nwse-resize" transform="translate(${hx} ${hy})"><circle r="${r*2.4}" fill="transparent"/><rect x="${-r*1.35}" y="${-r*1.35}" width="${r*2.7}" height="${r*2.7}" rx="${r*.5}" fill="var(--gold)" stroke="var(--paper)" stroke-width=".18"/><path d="M${-r*.75} ${-r*.75}L${r*.75} ${r*.75}M${-r*.75} ${-r*.75}h${r*.7}M${-r*.75} ${-r*.75}v${r*.7}M${r*.75} ${r*.75}h${-r*.7}M${r*.75} ${r*.75}v${-r*.7}" stroke="#17222f" stroke-width="${r*.22}" stroke-linecap="round" fill="none" pointer-events="none"/></g>`;
+  if(sc){const fz=Math.max(1.4,r*2.2),tx=`${fmtLen(B.x1-B.x0)} × ${fmtLen(B.y1-B.y0)}`;vh+=`<text x="${(B.x0+B.x1)/2}" y="${(B.y0+B.y1)/2}" text-anchor="middle" dominant-baseline="central" font-size="${fz}" font-family="Inter,Arial" font-weight="800" fill="var(--ink)" style="paint-order:stroke;stroke:var(--paper);stroke-width:${fz*.4}px" pointer-events="none">${tx}</text>`}}
  const scaleBar=`<g transform="translate(${w-10.5} ${l+3})"><rect width="10" height=".35" fill="var(--ink)"/><rect width="5" height=".35" fill="var(--paper)" stroke="var(--ink)" stroke-width=".05"/><text x="10" y="1.5" text-anchor="end" font-size=".85" fill="var(--mute)" font-family="Inter">${fmtLen(10)}</text></g>`;
  const paths=GEO.polys.map(partPath);
  // overlays for the draw / measure tools
@@ -702,6 +708,7 @@ svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptrs.s
  if(mode){act={tool:mode,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y,fx:p.x,fy:p.y,bx:BG?.x,by:BG?.y,moved:false};if(e.pointerType!=='mouse'&&mode==='draw'){hover=p;draw()}return}
  if(editing){const q=k=>{const el=e.target.closest(`[data-${k}]`);return el?el.dataset[k].split(':').map(Number):null};
   const v=q('v'),ad=q('add'),ed=q('edge'),bg=q('bulge'),pt=q('part');
+  if(e.target.closest&&e.target.closest('[data-scale]')){snapshot();selP=selV=selE=-1;const B=GEO.box;act={scale:true,x0:B.x0,y0:B.y0,w0:B.x1-B.x0,l0:B.y1-B.y0,orig:JSON.stringify(S.room.parts),items:JSON.stringify(S.items),free:e.shiftKey};draw();return}
   if(v){snapshot();[selP,selV]=v;selE=-1;act={vert:v,moved:false};draw();return}
   if(bg){if(needPro('curve'))return;snapshot();[selP,selE]=bg;selV=-1;act={bulge:bg};draw();return}
   if(ad){if(needPro('corner'))return;snapshot();const[pi,i]=ad,pp=S.room.parts[pi],P=pp.pts,a=P[i],b=P[(i+1)%P.length];P.splice(i+1,0,[sn((a[0]+b[0])/2),sn((a[1]+b[1])/2)]);pp.b.splice(i+1,0,0);selP=pi;selV=i+1;selE=-1;act={vert:[pi,i+1],moved:true};draw();return}
@@ -742,10 +749,17 @@ svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set
   P[i]=[x,y];act.moved=true;S.room.name='';computeGeo();draw();return}
  if(act.bulge){const[pi,i]=act.bulge,pp=S.room.parts[pi],P=pp.pts,a=P[i],b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;
   let s=(p.x-(a[0]+b[0])/2)*nx+(p.y-(a[1]+b[1])/2)*ny;s=Math.max(-L/2,Math.min(L/2,Math.round(s*2)/2));if(Math.abs(Math.abs(s)-L/2)<.6)s=Math.sign(s)*L/2;pp.b[i]=s;computeGeo();draw();return}
+ if(act.scale){const{x0,y0,w0,l0}=act,dx=p.x-x0,dy=p.y-y0;let kx,ky;
+  if(act.free||e.shiftKey){kx=dx/w0;ky=dy/l0}else{kx=ky=(dx*w0+dy*l0)/(w0*w0+l0*l0)}
+  const lim=(k,d)=>{k=Math.max(8/d,Math.min(400/d,k));return Math.round(d*k*2)/2/d};kx=lim(kx,w0);ky=lim(ky,l0);if(!(act.free||e.shiftKey)){const m=Math.min(w0,l0);kx=ky=Math.round(m*kx*2)/2/m}
+  const o=JSON.parse(act.orig),k=Math.sqrt(kx*ky);S.room.parts=o.map(pp=>({...pp,pts:pp.pts.map(([x,y])=>[Math.round((x0+(x-x0)*kx)*12)/12,Math.round((y0+(y-y0)*ky)*12)/12]),b:pp.b.map(v=>Math.round(v*k*12)/12)}));
+  S.items=JSON.parse(act.items);act.k=[kx,ky];if(SCALEROOM){S.items.forEach(it=>{it.x-=x0;it.y-=y0});scaleItems(kx,ky);S.items.forEach(it=>{it.x+=x0;it.y+=y0})}
+  S.room.name='';computeGeo();draw();return}
  if(act.part!==undefined){const o=JSON.parse(act.orig),dx=sn(p.x-act.x),dy=sn(p.y-act.y);S.room.parts[act.part].pts=o.map(([x,y])=>[x+dx,y+dy]);computeGeo();draw();return}
  if(act.rot){const it=act.rot;let a=Math.atan2(p.y-it.y,p.x-it.x)*180/Math.PI+90;it.r=((Math.round(a/15)*15)%360+360)%360;draw()}});
 const up=e=>{ptrs.delete(e.pointerId);const was=act;if(ptrs.size<2&&act?.pinch)act=null;if(!ptrs.size)act=null;
  if(was?.tool){if(was.tool==='movebg'){saveBG();return}if(!was.moved||(was.tool==='draw'&&e.pointerType!=='mouse')){tapTool(toFt(e.clientX,e.clientY));if(e.pointerType!=='mouse'){hover=null;draw()}}return}
+ if(was&&was.scale){afterRoomEdit();fit();if(was.k&&(was.k[0]<1||was.k[1]<1)&&SCALEROOM){const red=check().msgs.find(x=>x[0]==='red');if(red)toast(red[1]+' The room is now smaller than the layout. Tap ↶ to undo.',5000)}return}
  if(was&&(was.vert||was.bulge||was.part!==undefined)){afterRoomEdit();return}
  clearTimeout(LP);
  if(was?.mtap&&!was.snap&&Math.hypot(e.clientX-was.x,e.clientY-was.y)<6){const it=was.mtap;MSEL.has(it.id)?MSEL.delete(it.id):MSEL.add(it.id);if(!MSEL.size){MMODE=false;sel=null}else sel=[...MSEL].pop();render();return}
@@ -880,7 +894,7 @@ function roomUI(){const r=S.room;const ic=k=>{const pp=shapePart(k,60,40);return
  <div class="shapes">${Object.entries(SHAPES).map(([k,n])=>`<button class="shape${['rect','L','angled'].includes(k)?'':' pro-only'}" data-shape="${k}">${ic(k)}${n}</button>`).join('')}</div>
  ${addMode?'':`<label class="chk" style="margin-top:6px"><input id="scRoom" type="checkbox" ${SCALEROOM?'checked':''}><span><b>Scale the layout with the room</b><br><span class="note">Tables and features spread out or move closer as the room grows or shrinks. Tables keep their real size.</span></span></label>`}
  ${unitChips()}${dimField('mw',addMode?'New shape width':'Overall width',addMode?(r._aw||16):r.w,4,400)}${dimField('ml',addMode?'New shape length':'Overall length',addMode?(r._al||16):r.l,4,400)}
- <p class="note">${addMode?'The new shape is placed against the right side; drag its centre handle to position it. Overlap shapes to join them.':'Changing the overall size stretches the whole room.'} <span id="rsq">${Math.round(area()).toLocaleString()}</span> sq ft now.</p>
+ <p class="note">${addMode?'The new shape is placed against the right side; drag its centre handle to position it. Overlap shapes to join them.':'Changing the overall size stretches the whole room. On the plan, tap Edit walls and drag the gold ⤡ corner to resize it by hand.'} <span id="rsq">${Math.round(area()).toLocaleString()}</span> sq ft now.</p>
  <h2 style="font-size:17px;margin-top:12px">Your saved rooms</h2><div class="chips">${roomLib().map((t,k)=>`<span class="mchip"><button class="glink" data-rlib="${k}" style="padding:6px 4px">${esc(t.name)}</button><button data-rldel="${k}" aria-label="Remove ${esc(t.name)}">×</button></span>`).join('')}<button class="chip pro-only" id="rlSave">+ Save this room</button></div><div id="rlBox"></div>
  <h2 style="font-size:17px;margin-top:12px">Common rectangular rooms</h2><div class="chips">${Object.entries(ROOMS).map(([n,[w,l]])=>`<button class="chip" data-preset="${n}">${n} <span class="note">${w}×${l}</span></button>`).join('')}</div>
  <div class="chips" style="margin-top:14px"><button class="chip on" id="goEdit">Edit walls on the plan</button><button class="chip" data-close>Done</button></div>`);
