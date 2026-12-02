@@ -60,6 +60,7 @@ header h1 span{color:var(--gold)}
 @media(max-width:600px){.editbar{bottom:60px;font-size:13px}.editbar .lt{display:none}.editbar .st{display:inline}}
 .ctx button:disabled{opacity:.4}
 .ctx button{min-width:40px;height:40px;border:0;border-radius:10px;background:var(--bg);font-weight:700;font-size:15px;padding:0 10px}
+.ctx>*{flex:none}@media(max-width:600px){.ctx{flex-wrap:wrap;white-space:normal;max-width:min(340px,calc(100% - 12px))}}.ctx:has(.albar){flex-wrap:wrap;white-space:normal;width:min(360px,calc(100% - 12px))}.ctx .albar{flex:1 0 100%}.ctx .albar button{flex:1 1 30%;font-size:13px}
 .ctx button:hover{background:var(--goldsoft)}
 .ctx .n{font:700 17px Outfit;min-width:56px;text-align:center}
 .ctx .n small{display:block;font:500 10px Inter;color:var(--mute);margin-top:-2px}
@@ -144,6 +145,25 @@ body.viewer .main{grid-template-columns:1fr 340px}
 #pv{position:fixed;inset:0;z-index:40;background:#1b2330;display:flex;flex-direction:column}.pvbar{display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:var(--panel)}.pvrow{display:flex;align-items:center;gap:6px}.pvrow b{flex:1;min-width:0;font:700 17px Outfit,Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pvn{font:600 13px Inter,sans-serif;color:var(--mute);min-width:44px;text-align:center}.pvsp{flex:1}.pvbtn{white-space:nowrap;min-width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 18px Inter,sans-serif;cursor:pointer}.pvbtn.wide{font-size:14px;padding:0 14px}.pvbtn:disabled{opacity:.35}#pv .mclose{margin:0;flex:none}
 .pvbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;align-items:flex-start;padding:14px}.pvbody img{width:100%;max-width:820px;height:auto;background:#fff;border-radius:8px;box-shadow:0 10px 40px rgb(0 0 0/.4);cursor:zoom-in}.pvbody img{flex:none}.pvbody.z img{width:230%;max-width:none;cursor:zoom-out}.pvbody.z{justify-content:flex-start}
 .pvdots{display:flex;justify-content:center;gap:6px;padding:10px}.pvdots i{width:8px;height:8px;border-radius:50%;background:rgb(255 255 255/.3)}.pvdots i.on{background:#fff}
+.flab{display:block;font:600 13px Inter,sans-serif;color:var(--mute);margin:12px 0 5px}
+.glink{border:0;background:none;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer;min-width:0}.glink b{display:block}.gh .glink{font:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.rtag{font-weight:800;margin-left:4px}.atag{display:block;color:var(--red);font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gstats{grid-template-columns:repeat(4,1fr)!important}.gfilt{margin-top:10px}.gfilt .chip b{color:var(--mute);font-weight:600;margin-left:2px}
+.seatno{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font:700 12px Inter,sans-serif;color:var(--mute);flex:none}.grow.empty .gn small{color:var(--mute)}
+.cirow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit}.cirow .cibox{width:34px;height:34px;border-radius:10px;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;color:#fff;flex:none}.cirow.in .cibox{background:var(--ok);border-color:var(--ok)}.cirow.in b{color:var(--mute)}.cin{flex:1;min-width:0}.cin b{display:block;font-size:17px}.cin small{color:var(--mute);font-size:13px}.cit{font:700 14px Inter,sans-serif;color:var(--navy);flex:none}
+#seatbar{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgb(0 0 0/.18);padding:8px}.sbtop{display:flex;align-items:center;gap:8px;padding:2px 4px 6px}.sbtop b{font:700 15px Outfit,Inter,sans-serif}.sbtop input{flex:1;min-width:60px;height:36px;border:1px solid var(--line);border-radius:999px;padding:0 12px;font-size:15px;background:var(--bg);color:var(--ink)}.sbtop .btn{height:36px}
+.sbchips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}.gchip{flex:none;display:inline-flex;align-items:center;gap:2px;height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Inter,sans-serif;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.gchip.on{border-color:var(--gold);background:var(--goldsoft,#f8efd2);box-shadow:0 0 0 2px var(--gold)}.gchip.ghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-130%);box-shadow:0 10px 24px rgb(0 0 0/.25);background:var(--panel)}
+body.seating .zoom,body.seating #ctx{display:none!important}body.seating .toast{top:14px;bottom:auto}
+#plan .it.drop>*{stroke:var(--gold)!important;stroke-width:.3!important}
+#planpill{position:absolute;left:10px;top:10px;z-index:3;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 14px Inter,sans-serif;box-shadow:0 4px 14px rgb(0 0 0/.08);cursor:pointer;max-width:60%}#planpill b{color:var(--mute);font-weight:600;font-size:12px}#planpill .caret{color:var(--mute)}#planpill[hidden]{display:none}
+body.pplans #mlegend{top:54px}
+.planrow{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;margin:8px 0;background:var(--panel)}.planrow.on{border-color:var(--gold);background:var(--goldsoft,#f8efd2)}.planrow .glink{flex:1}.planrow small{display:block;color:var(--mute);font-size:12px}
+.srow{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:15px}.srow b{font:700 16px Inter,sans-serif}.sdet{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px}.sdet summary{cursor:pointer;font-weight:600}
+#whobar{position:absolute;right:10px;top:10px;z-index:3;display:flex;align-items:center;gap:0;padding:4px 10px 4px 4px;border-radius:999px;background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 14px rgb(0 0 0/.08)}#whobar span{width:28px;height:28px;border-radius:50%;background:#3b6ea8;color:#fff;display:grid;place-items:center;font:700 11px Inter,sans-serif;border:2px solid var(--panel);margin-left:-6px}#whobar span:first-child{margin-left:0}#whobar em{font:600 12px Inter,sans-serif;font-style:normal;color:var(--mute);margin-left:6px;white-space:nowrap}#whobar[hidden]{display:none}
+#shareBtn.dot::after{content:attr(data-n);}
+.albar{display:flex;flex-wrap:wrap;gap:4px;width:100%;padding-top:6px;border-top:1px solid var(--line);margin-top:4px}.albar button{font-size:13px!important}
+.tl{display:flex;flex-direction:column;gap:2px}.tlrow{display:flex;gap:12px;align-items:baseline;width:100%;padding:8px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}div.tlrow{cursor:default}.tlrow b{font:700 14px Inter,sans-serif;min-width:70px;color:var(--navy)}.tlrow em{font-style:normal;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:4px}
+.tlform{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:var(--bg);border-radius:12px;margin:6px 0}.tlform input,.tlform select{height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;background:var(--panel);color:var(--ink)}.tlform #tlT{width:120px}.tlform #tlX{flex:1;min-width:140px}.tlform select{width:100%}.tlform .chips{width:100%;margin:0}
 .modal{position:fixed;inset:0;background:rgb(10 14 20/.55);display:none;place-items:center;padding:16px;z-index:9}
 .modal.on{display:grid}
 .card{background:var(--panel);border-radius:18px;padding:18px;max-width:760px;width:100%;max-height:92%;overflow:auto;box-shadow:0 20px 60px rgb(0 0 0/.25)}
@@ -160,6 +180,7 @@ body.viewer .main{grid-template-columns:1fr 340px}
  .app{height:auto;min-height:100%}
  .main{grid-template-columns:1fr;grid-template-rows:auto auto auto auto}
  .stage{height:62svh;order:1;border-bottom:1px solid var(--line)}
+ body.seating .stage{height:calc(100svh - 70px)}
  .rail{order:2;border:0;padding:8px 12px;overflow-x:auto}
  .rail h2{display:none}
  .tools{display:flex;gap:6px}
@@ -219,6 +240,7 @@ body.viewer .main{grid-template-columns:1fr 340px}
    <div class="zoom">
     <button class="btn" id="roomBtn">Room shape</button>
     <button class="btn icon" id="zout" aria-label="Zoom out">−</button>
+    <button class="btn icon" id="zmeas" aria-label="Measure a distance" title="Measure">📏</button>
     <button class="btn" id="zfit">Fit</button>
     <button class="btn icon" id="zin" aria-label="Zoom in">+</button>
    </div>
@@ -253,8 +275,20 @@ const CAT = {
  pod:{name:'Podium',sub:'2 × 2 ft',kind:'feature',w:2,l:2,col:'#444'},
  door:{name:'Door',sub:'3 or 6 ft',kind:'feature',w:3,l:.6,col:'#9aa7b6',door:true,resize:true},
  colm:{name:'Column',sub:'1.5 ft',kind:'feature',w:1.5,l:1.5,col:'#6c7480',round:true,fixed:true},
+ cr60:{name:'60" crescent',sub:'5–6 guests, facing front',kind:'round',d:5,seats:5,max:6,crescent:true},
+ cr72:{name:'72" crescent',sub:'6–7 guests, facing front',kind:'round',d:6,seats:6,max:8,crescent:true},
+ cls:{name:'Classroom table',sub:'6 × 1.5 ft · 3 guests',kind:'rect',w:6,l:1.5,seats:3,max:4,oneSide:true},
+ row:{name:'Chair row',short:'',sub:'Ceremony / theater',kind:'feature',w:10.5,l:1.6,col:'#8a97a8',resize:true,row:true},
+ drape:{name:'Pipe & drape',short:'Drape',sub:'10 ft wall',kind:'feature',w:10,l:.5,col:'#4b3f72',resize:true},
+ scr:{name:'Screen',sub:'10 ft',kind:'feature',w:10,l:1,col:'#2b2f36',resize:true},
+ pb:{name:'Photo booth',short:'Photo booth',sub:'8 × 8 ft',kind:'feature',w:8,l:8,col:'#b5577a',resize:true},
+ reg:{name:'Check-in table',short:'Check-in',sub:'6 × 2.5 ft',kind:'feature',w:6,l:2.5,col:'#6b7b9a',resize:true},
+ av:{name:'Sound / AV booth',short:'AV',sub:'6 × 6 ft',kind:'feature',w:6,l:6,col:'#555b66',resize:true},
+ coat:{name:'Coat check',short:'Coats',sub:'6 × 3 ft',kind:'feature',w:6,l:3,col:'#7a6a55',resize:true},
+ plant:{name:'Plant / tree',short:'',sub:'2 ft',kind:'feature',w:2,l:2,col:'#5a8a3a',round:true},
+ txt:{name:'Text note',short:'Note',sub:'Label anything',kind:'feature',w:6,l:1.2,col:'transparent',resize:true,text:true},
 };
-const TABLES=['r60','r72','b6','b8','sq','sw','hb'], FEATS=['bar','buf','dance','stg','dj','cake','gift','lounge','pod','door','colm'];
+const TABLES=['r60','r72','b6','b8','sq','sw','hb','cr60','cr72','cls'], FEATS=['bar','buf','dance','stg','dj','cake','gift','row','reg','pb','scr','drape','av','lounge','coat','plant','pod','door','colm','txt'];
 const ROOMS={'Wine Room':[24,32],'Patio':[36,44],'Main Dining':[50,70],'Ballroom':[70,100]};
 
 // ---------- units: feet, inches, or feet + inches (one setting for the whole app) ----------
@@ -274,16 +308,18 @@ function readDim(id,root=document){const a=root.querySelector('#'+id);if(!a)retu
 // one-box length entry (wall lengths): accepts 12.5, 150 (inches mode) or 12'6"
 function lenVal(f){if(CU==='in')return Math.round(f*12);if(CU==='ftin'){const[a,b]=fiParts(f);return b?`${a}'${b}"`:`${a}'`}return+f.toFixed(1)}
 function parseLenU(v){v=String(v||'').trim();if(!v)return NaN;if(/['’′"″]|ft|in/i.test(v))return parseLen(v);const n=parseFloat(v);if(isNaN(n))return NaN;return CU==='in'?n/12:n}
+const rAng=(c,k,n)=>c.crescent?(-Math.PI/6+(k+.5)/n*(4*Math.PI/3)):k/n*Math.PI*2-Math.PI/2;
+const rowSeats=it=>Math.max(1,Math.floor(dims(it).w/1.75));
 const CHAIR=1.5, AISLE=2; // chair depth and minimum walkway between chair backs (ft)
 const $=s=>document.querySelector(s), svg=$('#plan'), NS='http://www.w3.org/2000/svg';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let uid=1, sel=null, hist=[], fut=[];
+let uid=1, sel=null, hist=[], fut=[];const MSEL=new Set();let MMODE=false,LP=null,MEAS=[];
 const sample=()=>{const S={room:{parts:[rectPart(36,44)],w:36,l:44,name:'Patio'},guests:40,client:'Sarah Kim',date:'2026-12-18',snap:true,numbers:true,items:[]};
  const add=(t,x,y,r=0,o={})=>S.items.push({id:uid++,t,x,y,r,seats:CAT[t].seats,...o});
  add('door',18,0.3,0); add('bar',6,40.5,0); add('dj',30,40.5,0); add('dance',18,30,0,{w:12,l:10});
  [[7,8],[18,8],[29,8],[7,19],[29,19]].forEach(([x,y])=>add('r60',x,y));
  add('sw',18,19.5,0); add('cake',4,30); add('gift',32,30,90); return S;};
-let S=load()||sample(); uid=Math.max(uid,...S.items.map(i=>i.id+1));
+let S=load()||sample(); uid=Math.max(uid,...S.items.map(i=>i.id+1),...((S.plans||[]).flatMap(p=>(p.items||[]).map(i=>(+i.id||0)+1))));
 function load(){try{const j=JSON.parse(localStorage.getItem('rls-current')||'null');return j&&j.room?j:null}catch(e){return null}}
 function persist(){if(VIEW)return;if(S.list&&S.list.length&&typeof cleanList==='function')cleanList();try{localStorage.setItem('rls-current',JSON.stringify(S))}catch(e){}if(typeof cloudAutosave==='function')cloudAutosave()}
 function snapshot(){hist.push(JSON.stringify(S));if(hist.length>80)hist.shift();fut=[];btns()}
@@ -311,7 +347,7 @@ function sanitize(o){if(!Array.isArray(o.items))o.items=[];const seen=new Set();
  o.items=o.items.filter(i=>i&&CAT[i.t]||(o.custom||[]).some(c=>c.k===i.t)).map(i=>{if(!isFinite(+i.id)||seen.has(+i.id))i.id=++mx;i.id=+i.id;seen.add(i.id);i.x=isFinite(+i.x)?+i.x:5;i.y=isFinite(+i.y)?+i.y:5;i.r=isFinite(+i.r)?+i.r:0;if(i.seats!=null)i.seats=Math.max(0,Math.round(+i.seats||0));return i});
  o.guests=Math.max(0,Math.round(+o.guests||0));if(o.list){if(!Array.isArray(o.list))o.list=[];const gi=new Set();let gm=Math.max(0,...o.list.map(g=>+(g&&g.id)||0));o.list=o.list.filter(g=>g&&String(g.n||'').trim()).map(g=>{if(!isFinite(+g.id)||gi.has(+g.id))g.id=++gm;gi.add(+g.id);g.id=+g.id;g.n=String(g.n);g.p=String(g.p||'');g.m=String(g.m||'');g.t=seen.has(+g.t)?+g.t:0;return g})}
  if(o.menu)o.menu=(Array.isArray(o.menu)?o.menu:[]).filter(m=>m&&m.n).map((m,k)=>({n:String(m.n),c:/^#[0-9a-f]{6}$/i.test(m.c)?m.c:['#d64545','#3b6ea8','#2e8b57','#e0952b','#8e5ea2'][k%5]}))}
-function ensureRoom(o){sanitize(o);regCustom(o);const r=o.room;if(!r.parts){r.parts=[{pts:r.pts||rectPts(r.w||30,r.l||40),b:[]}];delete r.pts;delete r.cut}
+function ensureRoom(o){sanitize(o);ensurePlans(o);regCustom(o);const r=o.room;if(!r.parts){r.parts=[{pts:r.pts||rectPts(r.w||30,r.l||40),b:[]}];delete r.pts;delete r.cut}
  r.parts.forEach(p=>{p.b=p.pts.map((_,i)=>+(p.b&&p.b[i])||0)});syncRoom(o,false)}
 function arcPts(a,b,s,n=40){ // points along wall a→b bowed out by s feet (circular arc), excluding b
  const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(!s||L<1e-6)return[a];const ux=dx/L,uy=dy/L,nx=-uy,ny=ux,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
@@ -378,19 +414,19 @@ function check(){ // returns map id -> 'red'|'amber' and messages
  if(out)msgs.push(['red',`${out} item${out>1?'s':''} outside the room walls.`]);
  if(tight)msgs.push(['amber',`${tight} tight spot${tight>1?'s':''}: less than ${fmtLen(AISLE)} between chair backs. Servers need room to pass.`]);
  return{flag,msgs}}
-function totals(){let seats=0,tables=0;const by={};for(const it of S.items){const c=CAT[it.t];by[it.t]=(by[it.t]||0)+1;if(c.kind!=='feature'){tables++;seats+=+it.seats||0}}return{seats,tables,by}}
+function totals(){let seats=0,tables=0;const by={};for(const it of S.items){const c=CAT[it.t];if(c.text)continue;by[it.t]=(by[it.t]||0)+1;if(c.kind!=='feature'){tables++;seats+=+it.seats||0}else if(c.row)seats+=rowSeats(it)}return{seats,tables,by}}
 
 // ---------- view ----------
 let V={s:12,x:40,y:40}; // pixels per foot, offset
-function fit(){computeGeo();const r=svg.getBoundingClientRect(),pad=44,bot=editing?(r.width<600?160:190):pad;const s=Math.min((r.width-pad*2)/S.room.w,(r.height-pad-bot)/S.room.l);V.s=Math.max(2,s);V.x=(r.width-S.room.w*V.s)/2;V.y=pad+(r.height-pad-bot-S.room.l*V.s)/2;draw()}
+function fit(){computeGeo();const r=svg.getBoundingClientRect(),pad=44,bot=SEATM?(($('#seatbar')||{}).offsetHeight||120)+24:editing?(r.width<600?160:190):pad;const s=Math.min((r.width-pad*2)/S.room.w,(r.height-pad-bot)/S.room.l);V.s=Math.max(2,s);V.x=(r.width-S.room.w*V.s)/2;V.y=pad+(r.height-pad-bot-S.room.l*V.s)/2;draw()}
 const toFt=(px,py)=>{const r=svg.getBoundingClientRect();return{x:(px-r.left-V.x)/V.s,y:(py-r.top-V.y)/V.s}};
 const sn=v=>S.snap?Math.round(v*2)/2:Math.round(v*10)/10;
 
 function shapeSVG(it,flag,isSel,prev){ // returns inner SVG for one item in feet coords
  const c=CAT[it.t],d=dims(it);let s='';const stroke=flag==='red'?'var(--red)':flag==='amber'?'var(--amber)':'var(--wall)';const sw=isSel?.16:.08;
- let ci=0;const seatCols=S.list?S.list.filter(g=>g.t===it.id).map(g=>mealColor(g.m)||'#1f3a5f'):[];const chair=(x,y,a)=>`<rect x="${-0.75}" y="${-0.6}" width="1.5" height="1.2" rx=".35" transform="translate(${x} ${y}) rotate(${a})" fill="${seatCols[ci++]||'var(--chair)'}" opacity=".85"/>`;
+ let ci=0;const sm=S.list&&c.kind!=='feature'?seatMap(it):[];const chair=(x,y,a)=>`<rect x="${-0.75}" y="${-0.6}" width="1.5" height="1.2" rx=".35" transform="translate(${x} ${y}) rotate(${a})" fill="${(g=>g?(mealColor(g.m)||'#1f3a5f'):'var(--chair)')(sm[ci])}" opacity=".9"${(g=>g&&g.al?' stroke="#d64545" stroke-width=".22"':'')(sm[ci++])}/>`;
  if(c.kind==='round'){const R=d.w/2;
-  for(let k=0;k<it.seats;k++){const a=k/it.seats*Math.PI*2-Math.PI/2,rr=R+.75;s+=chair(Math.cos(a)*rr,Math.sin(a)*rr,a*180/Math.PI+90)}
+  for(let k=0;k<it.seats;k++){const a=rAng(c,k,it.seats),rr=R+.75;s+=chair(Math.cos(a)*rr,Math.sin(a)*rr,a*180/Math.PI+90)}
   s+=`<circle r="${R}" fill="var(--tbl)" stroke="${stroke}" stroke-width="${sw}"/>`;
   if(it.t==='hb')s+=`<circle r="${R*.45}" fill="none" stroke="var(--chair)" stroke-width=".06" stroke-dasharray=".2 .2"/>`;
  }else if(c.kind==='rect'){const hw=d.w/2,hl=d.l/2,cap=sideCap(it);let n=it.seats,sides=c.oneSide?1:2;let ends=Math.max(0,n-cap*sides);let per=Math.min(cap,Math.ceil((n-Math.min(ends,2))/sides));
@@ -399,18 +435,21 @@ function shapeSVG(it,flag,isSel,prev){ // returns inner SVG for one item in feet
   s+=`<rect x="${-hw}" y="${-hl}" width="${d.w}" height="${d.l}" rx=".12" fill="var(--tbl)" stroke="${stroke}" stroke-width="${sw}"/>`;
  }else{const hw=d.w/2,hl=d.l/2;
   if(c.door){s+=`<rect x="${-hw-.3}" y="-1" width="${d.w+.6}" height="${d.w+1.3}" fill="transparent"/><rect x="${-hw}" y="${-hl-.7}" width="${d.w}" height="${d.l+.7}" fill="var(--paper)"/><path d="M${hw} 0 A${d.w} ${d.w} 0 0 1 ${-hw} ${d.w}" fill="none" stroke="var(--mute)" stroke-width=".06" stroke-dasharray=".25 .2"/><line x1="${-hw}" y1="0" x2="${-hw}" y2="${d.w}" stroke="var(--mute)" stroke-width=".1"/>`}
+  else if(c.row){const n=rowSeats(it);s+=`<rect x="${-hw}" y="${-hl}" width="${d.w}" height="${d.l}" fill="transparent"${flag?` stroke="${stroke}" stroke-width="${sw}"`:''}/>`;for(let q=0;q<n;q++)s+=chair(-hw+(q+.5)*d.w/n,0,0)}
+  else if(c.text){s+=`<rect x="${-hw}" y="${-hl}" width="${d.w}" height="${d.l}" fill="transparent" stroke="${isSel?'var(--gold)':'transparent'}" stroke-width=".06" stroke-dasharray=".3 .2"/>`}
   else if(c.round)s+=`<circle r="${hw}" fill="${c.col}" fill-opacity=".85" stroke="${stroke}" stroke-width="${sw}"/>`;
   else{s+=`<rect x="${-hw}" y="${-hl}" width="${d.w}" height="${d.l}" rx=".18" fill="${c.col}" fill-opacity="${c.pattern?.22:.88}" stroke="${flag?stroke:c.col}" stroke-width="${sw+.02}"/>`;
    if(c.pattern)s+=`<rect x="${-hw}" y="${-hl}" width="${d.w}" height="${d.l}" fill="url(#chk)" opacity=".55"/>`}}
  // label
- const lab=labelOf(it),fs=Math.min(1.1,Math.max(.55,(c.kind==='round'?d.w:Math.min(d.w,d.l*1.6))*.28));
+ const lab=labelOf(it),fs=c.text?Math.max(.4,Math.min(d.l*.75,d.w*.9/Math.max(1,String(lab).length*.6))):Math.min(1.1,Math.max(.55,(c.kind==='round'?d.w:Math.min(d.w,d.l*1.6))*.28));
  const scrW=it.r%180===90?d.l:d.w,scrH=it.r%180===90?d.w:d.l,tw=lab?lab.length*fs*.6:0;let tr=-it.r,show=true;
  if(c.kind==='feature'&&tw>scrW*.92){if(tw<scrH*.92&&fs<scrW*.9)tr=-it.r-90;else show=false}
- if(lab&&show&&!c.door){const col=c.kind==='feature'&&!c.pattern?'#fff':'var(--ink)';s+=`<text transform="rotate(${tr})" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-family="Outfit,Arial,sans-serif" font-weight="600" fill="${col}">${esc(lab)}</text>`}
+ if(lab&&show&&!c.door&&!c.row){const col=c.kind==='feature'&&!c.pattern&&!c.text&&!c.round?'#fff':c.round&&c.kind==='feature'&&it.t==='plant'?'var(--ink)':c.text?'var(--ink)':c.kind==='feature'&&!c.pattern?'#fff':'var(--ink)';s+=`<text transform="rotate(${tr})" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-family="Outfit,Arial,sans-serif" font-weight="600" fill="${col}">${esc(lab)}</text>`}
+ if(it.lock)s+=`<text transform="rotate(${-it.r})" x="0" y="${-Math.min(d.l,d.w)/2-.3}" text-anchor="middle" font-size=".9">🔒</text>`;
  if(isSel){const R=reach(it);s=`<g>${s}</g>`;s+=`<rect transform="rotate(${-it.r})" x="${R.x0-it.x-.35}" y="${R.y0-it.y-.35}" width="${R.x1-R.x0+.7}" height="${R.y1-R.y0+.7}" rx=".5" fill="none" stroke="var(--gold)" stroke-width=".12" stroke-dasharray=".5 .3"/>`;
   if(!c.fixed&&!(c.kind==='round'))s+=`<g transform="rotate(${-it.r})"><line x1="0" y1="${R.y0-it.y-.35}" x2="0" y2="${R.y0-it.y-1.6}" stroke="var(--gold)" stroke-width=".1"/><circle data-rot="1" cy="${R.y0-it.y-1.9}" r=".55" fill="var(--gold)" stroke="var(--paper)" stroke-width=".12" style="cursor:grab"/></g>`}
  return s}
-function labelOf(it){const c=CAT[it.t];if(it.label)return it.label;if(c.kind==='feature')return c.door||c.fixed?'':(c.short||c.name);if(!S.numbers||it.t==='hb')return '';
+function labelOf(it){const c=CAT[it.t];if(it.label)return it.label;if(c.text)return'Note';if(c.row)return'';if(c.kind==='feature')return c.door||c.fixed?'':(c.short||c.name);if(!S.numbers||it.t==='hb')return '';
  const n=S.items.filter(i=>CAT[i.t].kind!=='feature'&&i.t!=='hb'&&i.t!=='sw');const k=n.findIndex(i=>i.id===it.id);return it.t==='sw'?'♥':k>=0?String(k+1):''}
 
 let mode=null,DR={pts:[],square:true},hover=null,CAL=[],BG=null;
@@ -424,7 +463,7 @@ function draw(){
  for(let x=gx0;x<=w;x+=1)g.push(`<line x1="${x}" y1="${gy0}" x2="${x}" y2="${l}" stroke="${(x%5+5)%5?'var(--grid)':'var(--grid2)'}" stroke-width="${(x%5+5)%5?.04:.07}"/>`);
  for(let y=gy0;y<=l;y+=1)g.push(`<line x1="${gx0}" y1="${y}" x2="${w}" y2="${y}" stroke="${(y%5+5)%5?'var(--grid)':'var(--grid2)'}" stroke-width="${(y%5+5)%5?.04:.07}"/>`);
  const ord=[...S.items].sort((a,b)=>(a.t==='dance'?-1:0)-(b.t==='dance'?-1:0));
- const items=ord.map(it=>`<g class="it" data-id="${it.id}" transform="translate(${it.x} ${it.y}) rotate(${it.r})" style="cursor:move${editing||mode?';pointer-events:none;opacity:.35':''}">${shapeSVG(it,flag[it.id],sel===it.id)}</g>`).join('');
+ const items=ord.map(it=>`<g class="it" data-id="${it.id}" transform="translate(${it.x} ${it.y}) rotate(${it.r})" style="cursor:move${editing||mode?';pointer-events:none;opacity:.35':''}">${shapeSVG(it,flag[it.id],sel===it.id||MSEL.has(it.id))}</g>`).join('');
  // wall lengths just outside each wall (hidden where one shape is joined into another)
  const fs=Math.max(.75,Math.min(1.1,13/V.s));let dimTxt='';
  parts.forEach((pt,pi)=>{const P=pt.pts;P.forEach((a,i)=>{const b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),s=pt.b[i];if(L<(editing?.5:4))return;
@@ -453,6 +492,7 @@ function draw(){
   Q.forEach((a,i)=>{if(i)tool+=segLab(Q[i-1],a)});
   if(h){const a=Q[Q.length-1];tool+=`<line x1="${a[0]}" y1="${a[1]}" x2="${h[0]}" y2="${h[1]}" stroke="var(--gold)" stroke-width="${Math.max(.12,2/V.s)}" stroke-dasharray="${4/V.s} ${3/V.s}"/>`+segLab(a,h)}
   Q.forEach((a,i)=>{tool+=`<circle cx="${a[0]}" cy="${a[1]}" r="${i===0&&Q.length>2?dot*1.8:dot}" fill="${i===0&&Q.length>2?'var(--gold)':'var(--wall)'}" stroke="var(--paper)" stroke-width="${dot*.35}"/>`})}
+ if(mode==='measure'&&MEAS.length){MEAS.forEach(a=>{tool+=`<circle cx="${a[0]}" cy="${a[1]}" r="${dot*1.3}" fill="#d64545" stroke="#fff" stroke-width="${dot*.4}"/>`});if(MEAS.length===2){const[a,b2]=MEAS,mx=(a[0]+b2[0])/2,my=(a[1]+b2[1])/2,L=Math.hypot(b2[0]-a[0],b2[1]-a[1]),f=14/V.s;tool+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b2[0]}" y2="${b2[1]}" stroke="#d64545" stroke-width="${2.5/V.s}" stroke-dasharray="${6/V.s} ${4/V.s}"/><rect x="${mx-f*2.6}" y="${my-f*.95}" width="${f*5.2}" height="${f*1.6}" rx="${f*.4}" fill="#d64545"/><text x="${mx}" y="${my+f*.15}" text-anchor="middle" dominant-baseline="middle" font-size="${f*.95}" font-weight="700" fill="#fff" font-family="Inter,Arial">${esc(fmtLen(L))}</text>`}}
  if(mode==='calib'){CAL.forEach(a=>{tool+=`<circle cx="${a[0]}" cy="${a[1]}" r="${dot*1.4}" fill="var(--red)" stroke="#fff" stroke-width="${dot*.4}"/>`});if(CAL.length===2)tool+=`<line x1="${CAL[0][0]}" y1="${CAL[0][1]}" x2="${CAL[1][0]}" y2="${CAL[1][1]}" stroke="var(--red)" stroke-width="${3/V.s}"/>`}
  const see=BG&&handles?' fill-opacity=".3"':'';
  svg.innerHTML=`<defs><pattern id="chk" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="var(--gold)"/><rect x="1" y="1" width="1" height="1" fill="var(--gold)"/></pattern><clipPath id="rc">${paths.map(d=>`<path d="${d}"/>`).join('')}</clipPath></defs>
@@ -463,7 +503,7 @@ function draw(){
  $('#editbar').hidden=!editing;
  ctxBar();
 }
-function render(){draw();side();persist();mealLegend()}
+function render(){draw();side();persist();mealLegend();planPill()}
 function afterRoomEdit(){S.room.parts.forEach(p=>{while(p.b.length<p.pts.length)p.b.push(0);p.b.length=p.pts.length});syncRoom(S,true);S.items.filter(i=>CAT[i.t].door).forEach(i=>wallFor(i,i.x,i.y));render()}
 
 // ---------- side panel ----------
@@ -479,26 +519,27 @@ function side(){if(VIEW)return viewSide();
   if(!c.door)h+=`<div class="row"><label for="flab">Label</label><input id="flab" type="text" maxlength="18" placeholder="${esc(labelOf({...it,label:''})||'None')}" value="${esc(it.label||'')}"></div>`;
   h+=`<div class="chips" style="margin-top:8px">${c.kind!=='feature'&&it.seats?'<button class="chip pro-only" id="v3from">View in 3D</button>':''}<button class="chip" id="dup">Duplicate</button>${c.kind==='round'||c.door||c.fixed?'':'<button class="chip" id="rot90">Rotate 90°</button>'}<button class="chip" id="del" style="color:var(--red)">Delete</button></div></div>`}
  if(it&&CAT[it.t].kind!=='feature'&&it.seats&&it.t!=='hb'){cleanList();const gs=atTable(it.id);
-  h+=`<div class="sel" style="margin-top:-4px"><h3>Guests at ${esc(tName(it))} <span class="note">${gs.length}/${it.seats}</span></h3>${gs.map(g=>`<div class="note" style="color:var(--ink)">${dot(mealColor(g.m))}${esc(g.n)}${g.m?` <span style="color:var(--mute)">· ${esc(g.m)}</span>`:''}</div>`).join('')||'<div class="note">Nobody yet.</div>'}<div class="chips" style="margin-top:8px"><button class="chip on pro-only" id="tgOpen">Add guests here</button>${S.list&&S.list.length?'<button class="chip" id="gopen">Guest list</button>':''}</div></div>`}
+  h+=`<div class="sel" style="margin-top:-4px"><h3>Guests at ${esc(tName(it))} <span class="note">${gs.length}/${it.seats}</span></h3>${gs.map(g=>`<div class="note" style="color:var(--ink)">${dot(mealColor(g.m))}${esc(g.n)}${g.m?` <span style="color:var(--mute)">· ${esc(g.m)}</span>`:''}</div>`).join('')||'<div class="note">Nobody yet.</div>'}<div class="chips" style="margin-top:8px"><button class="chip on pro-only" id="tgOpen">Add guests here</button>${S.list&&S.list.some(g=>!g.t&&g.rsvp!=='no')?'<button class="chip pro-only" id="sbOpen">🪑 Seat on the plan</button>':''}${S.list&&S.list.length?'<button class="chip" id="gopen">Guest list</button>':''}</div></div>`}
  if(S.list&&S.list.some(g=>g.t))h+=`<div class="chips" style="margin:0 0 10px"><button class="chip on pro-only" id="pvSeat">👁 Preview seating chart</button><button class="chip" id="gopen">Guest list</button></div>`;
  h+=`<h2>Seating</h2><div class="big"><div class="stat hero"><b>${T.seats} <span style="font-size:18px;color:var(--mute)">of ${S.guests} guests</span></b><span>${diff===0?'Exactly seated':diff>0?`${diff} spare seat${diff>1?'s':''}`:`${-diff} guest${diff<-1?'s':''} without a seat`}</span><div class="meter"><i style="width:${pct}%;background:${diff<0?'var(--amber)':'var(--navy)'}"></i></div></div>
  <div class="stat"><b>${T.tables}</b><span>tables</span></div><div class="stat"><b>${S.guests?Math.round(ar/S.guests):0}</b><span>sq ft per guest</span></div></div>`;
  h+=`<ul class="warns">${msgs.length?msgs.map(([k,m])=>`<li><i class="dot" style="background:var(--${k})"></i>${esc(m)}</li>`).join(''):`<li><i class="dot" style="background:var(--ok)"></i>No clashes. Every chair has room.</li>`}</ul>`;
  h+=`<h2>Event</h2><div class="row"><label for="fguests">Guest count</label><input id="fguests" type="number" min="0" value="${S.guests}"></div><div class="row"><label for="fclient">Client</label><input id="fclient" type="text" value="${esc(S.client||'')}"></div><div class="row"><label for="fdate">Date</label><input id="fdate" type="date" value="${esc(S.date||'')}" style="width:150px"></div>`;
- h+=`<h2>Quick layouts for ${S.guests} guests</h2><div class="chips">${[['rounds','Rounds of 8'],['rounds10','Rounds of 10'],['family','Long tables'],['banquet','Banquet rows'],['cocktail','Cocktail']].map(([k,n])=>`<button class="chip pro-only" data-gen="${k}">${n}</button>`).join('')}</div><p class="note">Replaces the tables and keeps your bar, dance floor and other features.</p>`;
+ h+=tlHTML(false);
+ h+=`<h2>Quick layouts for ${S.guests} guests</h2><div class="chips">${[['rounds','Rounds of 8'],['rounds10','Rounds of 10'],['family','Long tables'],['banquet','Banquet rows'],['crescent','Crescents'],['classroom','Classroom'],['ceremony','Ceremony rows'],['cocktail','Cocktail']].map(([k,n])=>`<button class="chip pro-only" data-gen="${k}">${n}</button>`).join('')}</div><p class="note">Replaces the tables and keeps your bar, dance floor and other features.</p>`;
  h+=`<h2>Room</h2><div class="chips"><button class="chip on" id="sideEdit">Edit walls</button><button class="chip" id="sideRoom">Shapes & sizes</button><button class="chip pro-only" id="sideMeas">Measurements</button><button class="chip pro-only" id="sideDraw">Draw room</button></div>${unitChips()}
  <p class="note">${ar.toLocaleString()} sq ft · ${S.room.parts.length>1?S.room.parts.length+' joined shapes · ':''}fits about ${Math.floor(ar/12)} seated or ${Math.floor(ar/8)} standing (common planning rule: 12 and 8 sq ft per guest).</p>
  <div class="row"><label for="fsnap">Snap to half-foot grid</label><input id="fsnap" type="checkbox" ${S.snap?'checked':''} style="width:22px;height:22px"></div><div class="row"><label for="fnum">Number the tables</label><input id="fnum" type="checkbox" ${S.numbers?'checked':''} style="width:22px;height:22px"></div>`;
  const legend=Object.entries(T.by).map(([k,n])=>`<div><span>${esc(CAT[k].name)}</span><b>${n}</b></div>`).join('');
- h+=`<h2>In this room</h2><div class="legend">${legend||'<span class="note">Nothing yet. Tap a table to add it.</span>'}</div><p class="note" style="margin-top:14px">Shortcuts: Delete removes, D duplicates, R rotates, arrows nudge, Ctrl+Z undo. Sample event shown; your layout saves in this browser automatically.</p>`;
- $('#side').innerHTML=h;
+ h+=`<h2>In this room</h2><div class="legend">${legend||'<span class="note">Nothing yet. Tap a table to add it.</span>'}</div>${legend?'<div class="chips" style="margin-top:8px"><button class="chip" id="suOpen">📋 Setup & rental list</button></div>':''}<p class="note" style="margin-top:14px">Shortcuts: Delete removes, D duplicates, R rotates, arrows nudge, Ctrl+Z undo. Sample event shown; your layout saves in this browser automatically.</p>`;
+ $('#side').innerHTML=h;tlBind($('#side'));
 }
-$('#side').addEventListener('input',e=>{if(VIEW)return;const t=e.target,it=S.items.find(i=>i.id===sel);const v=t.type==='checkbox'?t.checked:t.value;
+$('#side').addEventListener('input',e=>{if(VIEW)return;if(e.target.closest('.tlform'))return;const t=e.target,it=S.items.find(i=>i.id===sel);const v=t.type==='checkbox'?t.checked:t.value;
  if(!t.dataset.live){snapshot();t.dataset.live=1}
  if(it){const c=CAT[it.t];if(t.id==='fseats')it.seats=Math.max(0,Math.min(c.max,parseInt(v)||0));if(t.dataset.dim==='fw'){it.w=Math.max(1,readDim('fw')||1);if(c.door)wallFor(it,it.x,it.y)}if(t.dataset.dim==='fl')it.l=Math.max(.5,readDim('fl')||1);if(t.id==='frot'){it.r=+v;t.previousElementSibling.textContent=`Rotate ${it.r}°`}if(t.id==='flab')it.label=v}
  if(t.id==='fguests')S.guests=Math.max(0,parseInt(v)||0);if(t.id==='fclient')S.client=v;if(t.id==='fdate')S.date=v;if(t.id==='rw')S.room.w=Math.max(8,Math.min(300,+v||8));if(t.id==='rl')S.room.l=Math.max(8,Math.min(300,+v||8));if(t.id==='rw'||t.id==='rl')S.items.filter(i=>CAT[i.t].door).forEach(i=>wallFor(i,i.x,i.y));if(t.id==='fsnap')S.snap=v;if(t.id==='bgop'&&BG){BG.op=+v;saveBG();placeBG();return}if(t.id==='fnum')S.numbers=v;
  draw();persist();if(t.type==='checkbox'||t.type==='range')side();});
-$('#side').addEventListener('change',e=>{if(VIEW)return;delete e.target.dataset.live;side();if(['rw','rl'].includes(e.target.id))fit()});
+$('#side').addEventListener('change',e=>{if(VIEW)return;if(e.target.closest('.tlform'))return;delete e.target.dataset.live;side();if(['rw','rl'].includes(e.target.id))fit()});
 $('#side').addEventListener('click',e=>{if(VIEW)return;const b=e.target.closest('button');if(!b)return;const it=S.items.find(i=>i.id===sel);
  if(b.dataset.step&&it){snapshot();it.seats=Math.max(0,Math.min(CAT[it.t].max,it.seats+ +b.dataset.step))}
  if(b.id==='del'&&it){snapshot();S.items=S.items.filter(i=>i!==it);sel=null}
@@ -514,7 +555,7 @@ $('#side').addEventListener('click',e=>{if(VIEW)return;const b=e.target.closest(
 
 // ---------- quick layouts ----------
 function gen(kind){
- const keep=S.items.filter(i=>CAT[i.t].kind==='feature'||i.pin);S.items=keep;const g=S.guests;const add=(t,x,y,r=0,seats)=>S.items.push({id:uid++,t,x,y,r,seats:seats??CAT[t].seats});
+ const keep=S.items.filter(i=>(CAT[i.t].kind==='feature'&&!CAT[i.t].row)||i.pin);S.items=keep;const g=S.guests;const add=(t,x,y,r=0,seats)=>S.items.push({id:uid++,t,x,y,r,seats:seats??CAT[t].seats});
  const free=it=>{const R=reach(it);if(!inRoom(R,.5))return false;return S.items.every(o=>gap(it,o)>=(CAT[o.t].door?.5:AISLE))};
  const fill=(t,seats,stepX,stepY,r=0,offset=false)=>{const need=seats?Math.ceil(g/seats):Math.ceil(g/4),base=S.items.length;
   // try several grid origins and keep the one that fits the most tables, then top up anywhere it fits
@@ -528,6 +569,11 @@ function gen(kind){
  if(kind==='rounds10')fill('r72',10,12.5,12.5,0,true);
  if(kind==='banquet')fill('b8',8,10,7.5);
  if(kind==='cocktail')fill('hb',0,7,7,0,true);
+ if(kind==='crescent')fill('cr60',5,10.5,10.5,0,true);
+ if(kind==='classroom')fill('cls',3,8,5);
+ if(kind==='ceremony'){// rows of chairs with a centre aisle, facing the front (top) wall
+  const W=S.room.w,aisle=5,side=Math.max(1.75,(W-aisle-4)/2),per=Math.max(1,Math.floor(side/1.75)),w=per*1.75;let left=g,y=10;const ok=it=>{const R=reach(it);return inRoom(R,.3)&&S.items.every(o=>gap(it,o)>=(CAT[o.t].door?.5:.6))};
+  while(left>0&&y<S.room.l-1){for(const x of[W/2-aisle/2-w/2,W/2+aisle/2+w/2]){if(left<=0)break;const it={id:-1,t:'row',x,y,r:0,w,l:1.6};if(ok(it)){add('row',x,y,0,0);S.items[S.items.length-1].w=w;S.items[S.items.length-1].l=1.6;left-=per}}y+=3}}
  if(kind==='family'){let left=g;const per=Math.max(1,Math.floor((S.room.l-4)/8));
   const clear=it=>{const R=reach(it);return inRoom(R,.5)&&S.items.filter(o=>!(o.t==='b8'&&o.r===90&&Math.abs(o.x-it.x)<.3)).every(o=>gap(it,o)>=(CAT[o.t].door?.5:AISLE))};
   const xs=[];for(let x=4.5;x<=S.room.w-4.5;x+=9)xs.push(x);const mid=S.room.w/2;xs.sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid));
@@ -535,7 +581,7 @@ function gen(kind){
  sel=null}
 
 // ---------- palette ----------
-function icon(k){const c=CAT[k];if(c.kind==='round')return`<svg viewBox="-4 -4 8 8"><g>${[...Array(Math.min(c.seats||0,10))].map((_,i)=>{const a=i/Math.min(c.seats,10)*6.283;return`<circle cx="${Math.cos(a)*(c.d/2+.75)*.75}" cy="${Math.sin(a)*(c.d/2+.75)*.75}" r=".45" fill="var(--chair)"/>`}).join('')}<circle r="${c.d/2*.75}" fill="var(--tbl)" stroke="var(--wall)" stroke-width=".25"/></g></svg>`;
+function icon(k){const c=CAT[k];if(c.row)return`<svg viewBox="-4 -4 8 8">${[-3,-1.5,0,1.5,3].map(x=>`<rect x="${x-.6}" y="-.6" width="1.2" height="1.2" rx=".3" fill="var(--chair)"/>`).join('')}</svg>`;if(c.text)return`<svg viewBox="-4 -4 8 8"><text x="0" y="1.4" text-anchor="middle" font-size="4.4" font-weight="700" font-family="Outfit,Arial" fill="var(--ink)">Aa</text></svg>`;if(k==='plant')return`<svg viewBox="-4 -4 8 8"><circle r="2.6" fill="${c.col}"/><circle r="1" cx="-.8" cy="-.6" fill="#7fae5c"/></svg>`;if(c.crescent)return`<svg viewBox="-4 -4 8 8"><g>${[...Array(c.seats)].map((_,i)=>{const a=rAng(c,i,c.seats);return`<circle cx="${Math.cos(a)*(c.d/2+.75)*.75}" cy="${Math.sin(a)*(c.d/2+.75)*.75}" r=".45" fill="var(--chair)"/>`}).join('')}<circle r="${c.d/2*.75}" fill="var(--tbl)" stroke="var(--wall)" stroke-width=".25"/></g></svg>`;if(c.kind==='round')return`<svg viewBox="-4 -4 8 8"><g>${[...Array(Math.min(c.seats||0,10))].map((_,i)=>{const a=i/Math.min(c.seats,10)*6.283;return`<circle cx="${Math.cos(a)*(c.d/2+.75)*.75}" cy="${Math.sin(a)*(c.d/2+.75)*.75}" r=".45" fill="var(--chair)"/>`}).join('')}<circle r="${c.d/2*.75}" fill="var(--tbl)" stroke="var(--wall)" stroke-width=".25"/></g></svg>`;
  const w=c.w,l=c.l,m=Math.max(w,l+1.5)*1.25;const sc=7/m;return`<svg viewBox="-4 -4 8 8"><rect x="${-w/2*sc}" y="${-l/2*sc}" width="${w*sc}" height="${l*sc}" rx=".3" fill="${c.kind==='rect'?'var(--tbl)':c.col}" ${c.pattern?'fill-opacity=".35"':''} stroke="${c.kind==='rect'?'var(--wall)':c.col}" stroke-width=".25"/>${c.kind==='rect'?[...Array(c.oneSide?1:2)].map((_,s)=>`<rect x="${-w/2*sc}" y="${(s?l/2+.3:-l/2-.3-1)*sc}" width="${w*sc}" height="${1*sc}" rx=".3" fill="var(--chair)" opacity=".7"/>`).join(''):''}</svg>`}
 function subOf(k){const c=CAT[k];if(c.kind==='feature'&&!c.door&&!c.custom){if(c.round)return k==='colm'?fmtLen(c.w):c.sub;return fmtPair(c.w,c.l)}return c.sub}
 const tool=k=>`<button class="tool${CAT[k].custom?' pro-only':''}" data-k="${k}" aria-label="Add ${esc(CAT[k].name)}">${icon(k)}${esc(CAT[k].name)}<small>${esc(subOf(k))}</small></button>`;
@@ -624,10 +670,17 @@ svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptrs.s
   if(pt){snapshot();selP=pt[0];selV=selE=-1;const p0=toFt(e.clientX,e.clientY);act={part:pt[0],x:p0.x,y:p0.y,orig:JSON.stringify(S.room.parts[pt[0]].pts)};draw();return}
   const wl=wallAt(p.x,p.y);if(wl){[selP,selE]=wl;selV=-1;act=null;draw();ctxBar();return}
   selP=selV=selE=-1;draw();act={pan:true,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y};return}
+ if(SEATM){const it=g?S.items.find(i=>i.id===+g.dataset.id):tableAt(e.clientX,e.clientY);act={pan:true,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y,seatTap:it||null};return}
  if(e.target.dataset.rot&&sel){const it=S.items.find(i=>i.id===sel);snapshot();act={rot:it};return}
- if(g){const it=S.items.find(i=>i.id===+g.dataset.id);if(sel!==it.id){sel=it.id;render()}
-  if(CAT[it.t].fixed&&false)return;act={move:it,dx:p.x-it.x,dy:p.y-it.y,snap:false};return}
+ if(g){const it=S.items.find(i=>i.id===+g.dataset.id);
+  if(e.shiftKey||e.metaKey||e.ctrlKey){MMODE=true;if(sel&&sel!==it.id)MSEL.add(sel);MSEL.has(it.id)?MSEL.delete(it.id):MSEL.add(it.id);sel=MSEL.size?[...MSEL].pop():null;render();act={pan:true,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y,quiet:true};return}
+  if(MMODE){act={mtap:it,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y,p0:p};if(MSEL.has(it.id)&&!it.lock){const grp=S.items.filter(i=>MSEL.has(i.id)&&!i.lock);act.move=it;act.group=grp.map(i=>[i,i.x,i.y]);act.dx=p.x-it.x;act.dy=p.y-it.y;act.snap=false;act.x0=it.x;act.y0=it.y}return}
+  if(sel!==it.id){sel=it.id;render()}
+  clearTimeout(LP);const sx=e.clientX,sy=e.clientY;LP=setTimeout(()=>{if(act&&act.move===it&&!act.snap&&!VIEW){MMODE=true;MSEL.clear();MSEL.add(it.id);act=null;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}render();toast('Select more: tap other items, then move, align or lock them together.',3200)}},550);
+  if(it.lock){act={pan:true,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y,locked:it};return}
+  act={move:it,dx:p.x-it.x,dy:p.y-it.y,snap:false};return}
  const wt=mode?null:wallAt(p.x,p.y);
+ if(MMODE&&!e.shiftKey){MMODE=false;MSEL.clear();sel=null;render()}
  if(sel){sel=null;render()}act={pan:true,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y,wall:wt}});
 // tap on a wall (outside edit mode) opens wall editing with that wall selected
 function wallAt(x,y){const tol=Math.max(.6,16/V.s);let best=null,bd=tol;
@@ -641,7 +694,10 @@ svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set
   V.x=act.vx+e.clientX-act.x;V.y=act.vy+e.clientY-act.y;draw();return}
  if(act.pan){V.x=act.vx+e.clientX-act.x;V.y=act.vy+e.clientY-act.y;draw();return}
  const p=toFt(e.clientX,e.clientY);
- if(act.move){if(!act.snap){snapshot();act.snap=true}const it=act.move;it.x=sn(p.x-act.dx);it.y=sn(p.y-act.dy);if(CAT[it.t].door)wallFor(it,p.x-act.dx,p.y-act.dy);draw();return}
+ if(act.move){if(Math.hypot(e.clientX-(act.x??e.clientX),e.clientY-(act.y??e.clientY))>6||!act.mtap)clearTimeout(LP);if(act.mtap&&Math.hypot(e.clientX-act.x,e.clientY-act.y)<6)return;if(!act.snap){snapshot();act.snap=true;clearTimeout(LP)}const it=act.move;
+  if(act.group){const dx=sn(p.x-act.dx)-act.x0,dy=sn(p.y-act.dy)-act.y0;act.group.forEach(([o,x,y])=>{o.x=x+dx;o.y=y+dy;if(CAT[o.t].door)wallFor(o,o.x,o.y)});draw();return}
+  it.x=sn(p.x-act.dx);it.y=sn(p.y-act.dy);if(CAT[it.t].door)wallFor(it,p.x-act.dx,p.y-act.dy);draw();return}
+ if(act.mtap)return;
  if(act.vert){const[pi,i]=act.vert,P=S.room.parts[pi].pts,n=P.length,pr=P[(i-1+n)%n],nx=P[(i+1)%n];let x=sn(p.x),y=sn(p.y);
   for(const q of[pr,nx]){if(Math.abs(x-q[0])<.8)x=q[0];if(Math.abs(y-q[1])<.8)y=q[1]}   // line up with neighbouring corners
   P[i]=[x,y];act.moved=true;S.room.name='';computeGeo();draw();return}
@@ -652,18 +708,25 @@ svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set
 const up=e=>{ptrs.delete(e.pointerId);const was=act;if(ptrs.size<2&&act?.pinch)act=null;if(!ptrs.size)act=null;
  if(was?.tool){if(was.tool==='movebg'){saveBG();return}if(!was.moved||(was.tool==='draw'&&e.pointerType!=='mouse')){tapTool(toFt(e.clientX,e.clientY));if(e.pointerType!=='mouse'){hover=null;draw()}}return}
  if(was&&(was.vert||was.bulge||was.part!==undefined)){afterRoomEdit();return}
+ clearTimeout(LP);
+ if(was?.mtap&&!was.snap&&Math.hypot(e.clientX-was.x,e.clientY-was.y)<6){const it=was.mtap;MSEL.has(it.id)?MSEL.delete(it.id):MSEL.add(it.id);if(!MSEL.size){MMODE=false;sel=null}else sel=[...MSEL].pop();render();return}
+ if(was?.locked&&Math.hypot(e.clientX-was.x,e.clientY-was.y)>8)toast('That item is locked. Tap it, then 🔓 Unlock to move it.',2600);
+ if(was?.pan&&'seatTap' in was&&Math.hypot(e.clientX-was.x,e.clientY-was.y)<8){const it=was.seatTap;if(it&&CAT[it.t].kind!=='feature'&&it.seats){if(SPICK)dropGuests(SPICK.ids,it,toFt(e.clientX,e.clientY));else tableGuestsUI(it.id)}return}
  if(was?.pan&&was.wall&&!editing&&Math.hypot(e.clientX-was.x,e.clientY-was.y)<6){const[pi,i]=was.wall;startEdit();selP=pi;selE=i;selV=-1;draw();ctxBar();return}if(was&&(was.move||was.rot))render();else ctxBar()};
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 function zoomAt(cx,cy,s,b){const r=svg.getBoundingClientRect();s=Math.max(2,Math.min(60,s));const bs=b?b.s:V.s,bx=b?b.vx:V.x,by=b?b.vy:V.y;const fx=(cx-r.left-bx)/bs,fy=(cy-r.top-by)/bs;V.s=s;V.x=cx-r.left-fx*s;V.y=cy-r.top-fy*s;draw()}
 svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,V.s*Math.exp(-e.deltaY*.0015))},{passive:false});
 $('#zin').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,V.s*1.25)};
 $('#zout').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,V.s/1.25)};
+$('#zmeas').onclick=()=>{editing=false;sel=null;MMODE=false;MSEL.clear();mode=mode==='measure'?null:'measure';MEAS=[];render()};
+$('#zmeas').onclick=()=>{editing=false;sel=null;MMODE=false;MSEL.clear();mode=mode==='measure'?null:'measure';MEAS=[];render()};
 $('#zfit').onclick=fit;
 $('#undo').onclick=undo;$('#redo').onclick=redo;
 $('#evname').value=S.name||$('#evname').value;$('#evname').addEventListener('input',e=>{S.name=e.target.value;persist()});
 document.addEventListener('keydown',e=>{if(VIEW)return;if(e.target.matches('input,textarea,select'))return;const it=S.items.find(i=>i.id===sel);const z=(e.ctrlKey||e.metaKey);
  if(z&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();return}if(z&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return}
- if(e.key==='Escape'){if(mode){mode=null;DR.pts=[];CAL=[]}sel=null;editing=false;selP=selV=selE=-1;render();closeM();return}if(!it)return;
+ if(MMODE&&MSEL.size&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();snapshot();S.items=S.items.filter(i=>!MSEL.has(i.id));MSEL.clear();MMODE=false;sel=null;render();return}
+ if(e.key==='Escape'){if(mode){mode=null;DR.pts=[];CAL=[];MEAS=[]}MMODE=false;MSEL.clear();sel=null;editing=false;selP=selV=selE=-1;render();closeM();return}if(!it)return;
  const nud={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
  if(nud){e.preventDefault();snapshot();const s=e.shiftKey?.1:.5;it.x+=nud[0]*s;it.y+=nud[1]*s;render()}
  if(e.key==='Delete'||e.key==='Backspace'){snapshot();S.items=S.items.filter(i=>i!==it);sel=null;render()}
@@ -681,6 +744,7 @@ function showStage(){if(innerWidth<=820)try{$('#stage').scrollIntoView({block:'s
 function startDraw(){if(needPro('draw'))return;showStage();editing=false;sel=null;mode='draw';DR.pts=[];hover=null;closeM();render();if(!BG)fit()}
 function finishDraw(){if(DR.pts.length<3)return;snapshot();S.room.parts=[{pts:DR.pts.map(p=>[p[0],p[1]]),b:DR.pts.map(()=>0)}];S.room.name='';DR.pts=[];mode=null;afterRoomEdit();startEdit()}
 function tapTool(p){
+ if(mode==='measure'){MEAS.push([p.x,p.y]);if(MEAS.length>2)MEAS=[[p.x,p.y]];draw();return}
  if(mode==='draw'){const q=snapDraw(p);if(q[2]==='close'){finishDraw();return}const L=DR.pts[DR.pts.length-1];if(!L||Math.hypot(q[0]-L[0],q[1]-L[1])>.2)DR.pts.push([q[0],q[1]]);draw();return}
  if(mode==='calib'){CAL.push([p.x,p.y]);if(CAL.length>2)CAL=[[p.x,p.y]];draw();if(CAL.length===2)askLength()}}
 function askLength(){const L=Math.hypot(CAL[1][0]-CAL[0][0],CAL[1][1]-CAL[0][1]);
@@ -700,11 +764,12 @@ function pickPicture(){$('#bgfile').click()}
 function modeBar(){const m=$('#modebar');if(!mode){m.hidden=true;return}m.hidden=false;let h='';
  if(mode==='draw')h=`<span><b>Draw your room.</b> ${DR.pts.length?DR.pts.length>2?'Tap the gold corner to close the room.':'Tap the next corner.':'Tap where the first corner is.'}</span><div class="grp"><label><input type="checkbox" id="sqw" ${DR.square?'checked':''}>Square walls</label><button class="btn" id="dundo" ${DR.pts.length?'':'disabled'}>Undo</button><button class="btn" id="dcancel">Cancel</button><button class="btn pri" id="dfin" ${DR.pts.length>2?'':'disabled'}>Finish</button></div>`;
  if(mode==='calib')h=`<span><b>Set the scale.</b> Tap both ends of one wall on the picture that you know the length of.</span><div class="grp"><button class="btn" id="cskip">Skip</button><button class="btn" id="dcancel">Cancel</button></div>`;
+ if(mode==='measure'){const d=MEAS.length===2?Math.hypot(MEAS[1][0]-MEAS[0][0],MEAS[1][1]-MEAS[0][1]):0;h=`<span><b>📏 ${MEAS.length===2?fmtLen(d):'Measure'}</b> ${MEAS.length===2?`<span class="note">across ${fmtLen(Math.abs(MEAS[1][0]-MEAS[0][0]))}, down ${fmtLen(Math.abs(MEAS[1][1]-MEAS[0][1]))} · tap to measure again</span>`:MEAS.length?'Tap the second point.':'Tap the first point.'}</span><div class="grp"><button class="btn pri" id="mdone">Done</button></div>`}
  if(mode==='movebg')h=`<span><b>Move the picture.</b> Drag it to line it up with your walls.</span><div class="grp"><button class="btn pri" id="mdone">Done</button></div>`;
  if(m.dataset.h!==h){m.innerHTML=h;m.dataset.h=h}}
 $('#modebar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='dundo'){DR.pts.pop();draw()}if(b.id==='dfin')finishDraw();if(b.id==='dcancel'){mode=null;DR.pts=[];CAL=[];render();fit()}
- if(b.id==='cskip'){CAL=[];startDraw()}if(b.id==='mdone'){mode=null;saveBG();render()}});
+ if(b.id==='cskip'){CAL=[];startDraw()}if(b.id==='mdone'){if(mode==='measure'){mode=null;MEAS=[];render();return}mode=null;saveBG();render()}});
 $('#modebar').addEventListener('change',e=>{if(e.target.id==='sqw'){DR.square=e.target.checked;draw()}});
 svg.addEventListener('pointermove',e=>{if(mode==='draw'&&e.pointerType==='mouse'&&!ptrs.size){hover=toFt(e.clientX,e.clientY);draw()}});
 svg.addEventListener('pointerleave',()=>{if(hover){hover=null;draw()}});
@@ -720,11 +785,16 @@ function ctxBar(){if(VIEW){CTX.hidden=true;return}
     +`<button data-a="curve" class="${cv?'':'pro-only'}">${cv?'Straighten':'Curve'}</button>${cv?'':'<button data-a="esplit" class="pro-only">Add corner</button>'}`;ax=(a[0]+b[0])/2;ay=(a[1]+b[1])/2}
   else{const F=GEO.polys[selP];ax=F.reduce((t,q)=>t+q[0],0)/F.length;ay=F.reduce((t,q)=>t+q[1],0)/F.length;h=lab(`Shape ${selP+1}`)+`<button data-a="pdup">Copy shape</button><button data-a="pdel" class="x" ${parts.length<2?'disabled':''}>Delete shape</button>`}
   CTX.innerHTML=h;CTX.hidden=false;const st=$('#stage').getBoundingClientRect(),bw=CTX.offsetWidth,bh=CTX.offsetHeight;let x=V.x+ax*V.s-bw/2,y=V.y+ay*V.s-bh-26;if(y<8)y=V.y+ay*V.s+26;CTX.style.left=Math.max(8,Math.min(st.width-bw-8,x))+'px';CTX.style.top=Math.max(8,Math.min(st.height-bh-120,y))+'px';return}
+ if(MMODE&&MSEL.size&&!act?.move){const G=S.items.filter(i=>MSEL.has(i.id)),Rs=G.map(reach),B={x0:Math.min(...Rs.map(r=>r.x0)),x1:Math.max(...Rs.map(r=>r.x1)),y0:Math.min(...Rs.map(r=>r.y0)),y1:Math.max(...Rs.map(r=>r.y1))},lk=G.every(i=>i.lock);
+  let h=`<span class="n" style="min-width:auto;padding:0 8px;font-size:14px">${G.length} selected</span>`;if(G.length>1)h+=`<button data-a="al">Align ▾</button>`;h+=`<button data-a="gdup">Copy</button><button data-a="glock">${lk?'🔓 Unlock':'🔒 Lock'}</button><button data-a="gdel" class="x">Delete</button><button data-a="gdone">Done</button>`;
+  if(CTX.dataset.al)h+=`<div class="albar">${[['l','⇤ Left'],['cx','↔ Center'],['r','Right ⇥'],['t','⤒ Top'],['cy','↕ Middle'],['b','Bottom ⤓']].map(([k,t])=>`<button data-al="${k}">${t}</button>`).join('')}${G.length>2?'<button data-al="dh">Space across</button><button data-al="dv">Space down</button>':''}</div>`;
+  CTX.innerHTML=h;CTX.hidden=false;const st=$('#stage').getBoundingClientRect(),bw=CTX.offsetWidth,bh=CTX.offsetHeight;let x=V.x+((B.x0+B.x1)/2)*V.s-bw/2,y=V.y+B.y0*V.s-bh-14;if(y<8)y=V.y+B.y1*V.s+14;CTX.style.left=Math.max(8,Math.min(st.width-bw-8,x))+'px';CTX.style.top=Math.max(8,Math.min(st.height-bh-8,y))+'px';return}
+ delete CTX.dataset.al;
  const it=S.items.find(i=>i.id===sel);if(!it||act?.move||act?.rot){CTX.hidden=true;return}const c=CAT[it.t],R=reach(it);
  let h='';if(c.kind!=='feature')h+=`<button data-a="minus" aria-label="Remove a chair">−</button><span class="n">${it.seats}<small>chair${it.seats==1?'':'s'}</small></span><button data-a="plus" aria-label="Add a chair">+</button>${it.seats&&it.t!=='hb'?'<button data-a="guest" class="pro-only">+ Guest</button>':''}`;
  if(c.kind==='rect'||(c.kind==='feature'&&!c.round&&!c.door&&!c.fixed))h+=`<button data-a="rot">Rotate</button>`;
  if(c.door)h+=`<button data-a="dbl">${dims(it).w>=6?'Single':'Double'}</button>`;
- h+=`<button data-a="dup">Copy</button><button data-a="del" class="x" aria-label="Delete">Delete</button>`;
+ h+=`<button data-a="dup">Copy</button><button data-a="lock">${it.lock?'🔓 Unlock':'🔒'}</button><button data-a="more" title="Select more items">Select</button><button data-a="del" class="x" aria-label="Delete">Delete</button>`;
  CTX.innerHTML=h;CTX.hidden=false;const st=$('#stage').getBoundingClientRect(),bw=CTX.offsetWidth,bh=CTX.offsetHeight;
  let x=V.x+((R.x0+R.x1)/2)*V.s-bw/2,y=V.y+R.y0*V.s-bh-14;if(y<8)y=V.y+R.y1*V.s+14;x=Math.max(8,Math.min(st.width-bw-8,x));y=Math.max(8,Math.min(st.height-bh-8,y));CTX.style.left=x+'px';CTX.style.top=y+'px'}
 CTX.addEventListener('pointerdown',e=>e.stopPropagation());
@@ -740,7 +810,18 @@ CTX.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
    // stretch the shape along this wall: every corner at or beyond the wall's far end moves with it
    P.forEach((q,k)=>{if((q[0]-a[0])*ux+(q[1]-a[1])*uy>=cur-.05)P[k]=[Math.round((q[0]+ux*dl)*120)/120,Math.round((q[1]+uy*dl)*120)/120]})}
   afterRoomEdit();return}
- const it=S.items.find(i=>i.id===sel);if(!it)return;const c=CAT[it.t];if(b.dataset.a==='guest')return tableGuestsUI(it.id);snapshot();
+ if(MMODE&&MSEL.size){const G=S.items.filter(i=>MSEL.has(i.id)),a=b.dataset.a;
+  if(a==='al'){CTX.dataset.al=CTX.dataset.al?'':'1';ctxBar();return}if(a==='gdone'){MMODE=false;MSEL.clear();sel=null;render();return}
+  snapshot();if(a==='gdel'){S.items=S.items.filter(i=>!MSEL.has(i.id));MSEL.clear();MMODE=false;sel=null}
+  if(a==='glock'){const lk=G.every(i=>i.lock);G.forEach(i=>{if(lk)delete i.lock;else i.lock=true})}
+  if(a==='gdup'){const n=G.map(i=>({...i,id:uid++,x:i.x+3,y:i.y+3}));n.forEach(i=>{delete i.lock;if(CAT[i.t].door)wallFor(i,i.x,i.y)});S.items.push(...n);MSEL.clear();n.forEach(i=>MSEL.add(i.id))}
+  const al=b.dataset.al;if(al){const Rs=G.map(reach),x0=Math.min(...Rs.map(r=>r.x0)),x1=Math.max(...Rs.map(r=>r.x1)),y0=Math.min(...Rs.map(r=>r.y0)),y1=Math.max(...Rs.map(r=>r.y1));
+   G.forEach((i,k)=>{if(i.lock)return;const R=Rs[k];if(al==='l')i.x+=x0-R.x0;if(al==='r')i.x+=x1-R.x1;if(al==='cx')i.x+=(x0+x1)/2-(R.x0+R.x1)/2;if(al==='t')i.y+=y0-R.y0;if(al==='b')i.y+=y1-R.y1;if(al==='cy')i.y+=(y0+y1)/2-(R.y0+R.y1)/2;i.x=sn(i.x);i.y=sn(i.y)});
+   if(al==='dh'||al==='dv'){const k=al==='dh'?'x':'y',srt=G.slice().sort((a,b)=>a[k]-b[k]),a0=srt[0][k],a1=srt[srt.length-1][k];srt.forEach((i,n)=>{if(!i.lock)i[k]=sn(a0+(a1-a0)*n/(srt.length-1))})}}
+  render();return}
+ const it=S.items.find(i=>i.id===sel);if(!it)return;const c=CAT[it.t];if(b.dataset.a==='guest')return tableGuestsUI(it.id);
+ if(b.dataset.a==='more'){MMODE=true;MSEL.clear();MSEL.add(it.id);render();toast('Tap other items to add them. Then move, align or lock them together.',3200);return}
+ snapshot();if(b.dataset.a==='lock'){if(it.lock)delete it.lock;else it.lock=true;render();return}
  if(b.dataset.a==='plus')it.seats=Math.min(c.max,it.seats+1);if(b.dataset.a==='minus')it.seats=Math.max(0,it.seats-1);
  if(b.dataset.a==='rot')it.r=(it.r+90)%360;if(b.dataset.a==='dbl'){it.w=dims(it).w>=6?3:6;wallFor(it,it.x,it.y)}
  if(b.dataset.a==='dup'){const n={...it,id:uid++,x:it.x+3,y:it.y+3};if(c.door)wallFor(n,n.x,n.y);S.items.push(n);sel=n.id}
@@ -756,10 +837,14 @@ function roomUI(){const r=S.room;const ic=k=>{const pp=shapePart(k,60,40);return
  <div class="shapes">${Object.entries(SHAPES).map(([k,n])=>`<button class="shape${['rect','L','angled'].includes(k)?'':' pro-only'}" data-shape="${k}">${ic(k)}${n}</button>`).join('')}</div>
  ${unitChips()}${dimField('mw',addMode?'New shape width':'Overall width',addMode?(r._aw||16):r.w,4,400)}${dimField('ml',addMode?'New shape length':'Overall length',addMode?(r._al||16):r.l,4,400)}
  <p class="note">${addMode?'The new shape is placed against the right side; drag its centre handle to position it. Overlap shapes to join them.':'Changing the overall size stretches the whole room.'} <span id="rsq">${Math.round(area()).toLocaleString()}</span> sq ft now.</p>
+ <h2 style="font-size:17px;margin-top:12px">Your saved rooms</h2><div class="chips">${roomLib().map((t,k)=>`<span class="mchip"><button class="glink" data-rlib="${k}" style="padding:6px 4px">${esc(t.name)}</button><button data-rldel="${k}" aria-label="Remove ${esc(t.name)}">×</button></span>`).join('')}<button class="chip pro-only" id="rlSave">+ Save this room</button></div><div id="rlBox"></div>
  <h2 style="font-size:17px;margin-top:12px">Common rectangular rooms</h2><div class="chips">${Object.entries(ROOMS).map(([n,[w,l]])=>`<button class="chip" data-preset="${n}">${n} <span class="note">${w}×${l}</span></button>`).join('')}</div>
  <div class="chips" style="margin-top:14px"><button class="chip on" id="goEdit">Edit walls on the plan</button><button class="chip" data-close>Done</button></div>`);
  const done=()=>{S.room.name='';afterRoomEdit();fit();roomUI()};
  MC.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(b.dataset.mode==='1'&&needPro('join'))return;addMode=b.dataset.mode==='1';roomUI()});
+ MC.querySelectorAll('[data-rlib]').forEach(b=>b.onclick=()=>{useRoomTemplate(+b.dataset.rlib);closeM();toast(`${roomLib()[+b.dataset.rlib].name} loaded.`)});
+ MC.querySelectorAll('[data-rldel]').forEach(b=>b.onclick=()=>{const L=roomLib();L.splice(+b.dataset.rldel,1);saveRoomLib(L);roomUI()});
+ $('#rlSave').onclick=()=>{if(needPro('rooms'))return;$('#rlBox').innerHTML=`<div class="row"><input id="rlName" type="text" enterkeyhint="done" value="${esc(S.room.name||'')}" placeholder="Room name, e.g. Wine Room" autocapitalize="words" style="flex:1;width:auto"><button class="btn pri" id="rlOk">Save</button></div>`;const n=$('#rlName');n.focus();const ok=()=>{const v=n.value.trim();if(!v){n.focus();return}saveRoomTemplate(v);S.room.name=v;persist();roomUI();toast(`Saved ${v}. Use it for any event from here.`)};$('#rlOk').onclick=ok;n.onkeydown=e=>{if(e.key==='Enter')ok()}};
  MC.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>{const k=b.dataset.shape;if(!['rect','L','angled'].includes(k)&&needPro('shape'))return;snapshot();
   if(addMode){const aw=readDim('mw')||16,al=readDim('ml')||16,np=shapePart(k,aw,al),B=GEO.box,fp=flat(np),fx0=Math.min(...fp.map(p=>p[0])),fy0=Math.min(...fp.map(p=>p[1])),fy1=Math.max(...fp.map(p=>p[1]));
    const fx1=Math.max(...fp.map(p=>p[0])),dx=B.x1-(fx1-fx0)*.3-fx0,dy=(B.y0+B.y1)/2-(fy0+fy1)/2;np.pts.forEach(q=>{q[0]=Math.round((q[0]+dx)*2)/2;q[1]=Math.round((q[1]+dy)*2)/2});S.room.parts.push(np)}
@@ -843,7 +928,8 @@ async function makePNG(){ // render a print sheet: title block + plan + legend, 
  const legend=Object.entries(T.by).map(([k,n])=>`${n} × ${CAT[k].name}`).join('   ·   ');
  const PRO=ACC.pro,LG=PRO&&BRAND.logo?BRAND.logoImg:null,lw=LG?Math.round(84*LG.w/LG.h):0,tx=pad+(lw?lw+24:0);
  const top=`<rect width="${W}" height="${H}" fill="#ffffff"/><rect width="${W}" height="8" fill="#c9a227"/>${LG?`<image href="${BRAND.logo}" x="${pad}" y="34" width="${lw}" height="84" preserveAspectRatio="xMidYMid meet"/>`:''}<text x="${tx}" y="70" font-family="Outfit,Arial" font-size="40" font-weight="700" fill="#17222f">${esc(S.name||$('#evname').value)}</text><text x="${tx}" y="112" font-family="Inter,Arial" font-size="22" fill="#5d6a79">${esc([S.client,dt,`${S.room.name?S.room.name+' · ':''}${Math.round(area()).toLocaleString()} sq ft`].filter(Boolean).join('   ·   '))}</text><text x="${W-pad}" y="70" text-anchor="end" font-family="Outfit,Arial" font-size="40" font-weight="700" fill="#1f3a5f">${T.seats} seats</text><text x="${W-pad}" y="112" text-anchor="end" font-family="Inter,Arial" font-size="22" fill="#5d6a79">${S.guests} guests · ${T.tables} tables</text>`;
- const bot=`<text x="${pad}" y="${H-40}" font-family="Inter,Arial" font-size="20" fill="#5d6a79">${esc(legend)}</text><text x="${W-pad}" y="${H-40}" text-anchor="end" font-family="Inter,Arial" font-size="18" fill="#9aa7b6">${PRO?esc(BRAND.name?BRAND.name+' · drawn to scale':'Drawn to scale'):'Made with Room Layout Studio · free plan'}</text>`+(PRO?'':`<g opacity=".07" font-family="Outfit,Arial" font-weight="700" font-size="${Math.round(W/14)}" fill="#1f3a5f" text-anchor="middle"><text transform="translate(${W/2} ${H/2}) rotate(-28)">Room Layout Studio · Free</text></g>`);
+ const tls=(S.timeline||[]).length?tlSorted().map(r=>`${fmtT(r.t)} ${r.x}`).join('   ·   '):'';
+ const bot=(tls?`<text x="${pad}" y="${H-128}" font-family="Inter,Arial" font-size="19" fill="#1f3a5f">${esc(tls.length>170?tls.slice(0,168)+'…':tls)}</text>`:'')+`<text x="${pad}" y="${H-40}" font-family="Inter,Arial" font-size="20" fill="#5d6a79">${esc(legend)}</text><text x="${W-pad}" y="${H-40}" text-anchor="end" font-family="Inter,Arial" font-size="18" fill="#9aa7b6">${PRO?esc(BRAND.name?BRAND.name+' · drawn to scale':'Drawn to scale'):'Made with Room Layout Studio · free plan'}</text>`+(PRO?'':`<g opacity=".07" font-family="Outfit,Arial" font-weight="700" font-size="${Math.round(W/14)}" fill="#1f3a5f" text-anchor="middle"><text transform="translate(${W/2} ${H/2}) rotate(-28)">Room Layout Studio · Free</text></g>`);
  const mc={};(S.list||[]).filter(g=>g.t&&g.m).forEach(g=>{const m=mealOf(g.m);if(m)mc[m.n]=(mc[m.n]||0)+1});let mx=pad,mrow='';menu().filter(m=>mc[m.n]).forEach(m=>{const t=`${m.n} ${mc[m.n]}`;mrow+=`<circle cx="${mx+9}" cy="${H-96}" r="9" fill="${m.c}"/><text x="${mx+26}" y="${H-89}" font-family="Inter,Arial" font-size="20" fill="#17222f">${esc(t)}</text>`;mx+=46+t.length*11});
  const full=`<svg xmlns="${NS}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${top}${inner}${bot}${mrow}</svg>`;
  const img=new Image();const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(full);
@@ -851,8 +937,8 @@ async function makePNG(){ // render a print sheet: title block + plan + legend, 
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(img,0,0);return cv.toDataURL('image/png')}
 $('#export').onclick=async()=>{let png='';try{png=await makePNG()}catch(e){}
  openM(`<h2>Your floor plan</h2><p class="note">A clean, to-scale sheet for your client, kitchen and setup crew. Tap Save picture to keep it or send it, or long-press the picture on a phone.</p>${png?`<img src="${png}" alt="Floor plan export">`:'<p>Could not draw the picture in this browser.</p>'}
- <div class="chips"><button class="chip on" id="dlpng">Save picture</button>${S.list&&S.list.some(g=>g.t)?'<button class="chip pro-only" id="pvSeat2">👁 Seating chart</button>':''}<button class="chip" id="prt">Print or save as PDF</button><button class="chip" data-close>Close</button></div><p class="note" id="dlmsg"></p>`);
- $('#dlpng').onclick=()=>saveImg(png,fileBase()+'.png');if($('#pvSeat2'))$('#pvSeat2').onclick=()=>previewSeating();
+ <div class="chips"><button class="chip on" id="dlpng">Save picture</button>${S.list&&S.list.some(g=>g.t)?'<button class="chip pro-only" id="pvSeat2">👁 Seating chart</button>':''}<button class="chip" id="suOpen2">📋 Setup & rentals</button><button class="chip" id="prt">Print or save as PDF</button><button class="chip" data-close>Close</button></div><p class="note" id="dlmsg"></p>`);
+ $('#dlpng').onclick=()=>saveImg(png,fileBase()+'.png');if($('#pvSeat2'))$('#pvSeat2').onclick=()=>previewSeating();$('#suOpen2').onclick=()=>setupUI();
  $('#prt').onclick=()=>{try{const w=window.open('');if(!w)throw 0;w.document.write(`<title>Floor plan</title><img src="${png}" style="width:100%">`);w.document.close();w.focus();w.print()}catch(e){try{window.print()}catch(_){}$('#dlmsg').textContent='Printing is blocked here. Download the PNG and print it, or open this tool in its own browser tab.'}}};
 
 // ---------- guest list & seating (Pro) ----------
@@ -863,87 +949,171 @@ function cleanList(){const ok=new Set(seatTables().map(i=>i.id));gl().forEach(g=
 const atTable=id=>gl().filter(g=>g.t===id);
 const tName=it=>{if(it.label)return /^\d+$/.test(it.label)?'Table '+it.label:it.label;if(it.t==='sw')return'Sweetheart table';const l=labelOf(it);if(l&&/^\d+$/.test(l))return'Table '+l;const same=S.items.filter(i=>i.t===it.t);return CAT[it.t].name+(same.length>1?' '+(same.indexOf(it)+1):'')};
 function csvCells(l){if(l.includes('\t'))return l.split('\t').map(x=>x.trim());const o=[];let cur='',q=false;for(let k=0;k<l.length;k++){const ch=l[k];if(q){if(ch==='"'&&l[k+1]==='"'){cur+='"';k++}else if(ch==='"')q=false;else cur+=ch}else if(ch==='"')q=true;else if(ch===','){o.push(cur.trim());cur=''}else cur+=ch}o.push(cur.trim());return o}
-function parseGuests(txt){const out=[];let lines=String(txt||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
- if(lines.length&&/^"?(guest\s*)?name"?\s*([,\t]|$)/i.test(lines[0]))lines.shift();
- for(const l of lines){let[n,p,m]=csvCells(l);n=(n||'').replace(/\s+/g,' ').slice(0,80);if(!n)continue;p=(p||'').slice(0,60);m=(m||'').slice(0,40);
+const RSVP={yes:['Coming','✓','var(--ok)'],maybe:['Maybe','?','var(--amber)'],no:['Not coming','✗','var(--red)'],'':['No reply','·','var(--mute)']};
+function normRsvp(v){v=String(v||'').trim().toLowerCase();if(!v)return'';if(/^(y|yes|attending|accept|accepted|confirmed|going|coming|true|1)\b/.test(v))return'yes';if(/^(n|no|declin|regret|not|false|0)/.test(v))return'no';if(/maybe|tentative|unsure/.test(v))return'maybe';return''}
+// reads pasted lists from spreadsheets, wedding sites and other planning tools; a header row is matched by its column names
+function parseGuests(txt){const out=[];let lines=String(txt||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);if(!lines.length)return out;
+ let map={n:0,p:1,m:2,r:3,a:4,e:5,ph:6,tb:-1,fn:-1,ln:-1};const h=csvCells(lines[0]).map(x=>x.toLowerCase());
+ if(h.some(x=>/^(guest\s*)?(full\s*)?name$|^first|^last|^name/.test(x))){const f=re=>h.findIndex(x=>re.test(x));
+  map={n:f(/^(guest\s*)?(full\s*)?name$|^name$|guest name/),fn:f(/^first/),ln:f(/^last|surname/),p:f(/party|group|household|family|invit/),m:f(/meal|entr[eé]e|menu|dinner|food|choice/),r:f(/rsvp|status|attend|respon/),a:f(/allerg|diet|restrict|note/),e:f(/e-?mail/),ph:f(/phone|mobile|cell|tel/),tb:f(/^table|table\s*(#|no|number)/)};lines.shift()}
+ const g=(c,i)=>i>=0&&c[i]!=null?String(c[i]).trim():'';
+ for(const l of lines){const c=csvCells(l);let n=g(c,map.n)||[g(c,map.fn),g(c,map.ln)].filter(Boolean).join(' ');n=n.replace(/\s+/g,' ').slice(0,80);if(!n)continue;
   let plus=0;const mm=n.match(/\s*\+\s*(\d+)\s*$/);if(mm){plus=Math.min(20,+mm[1]);n=n.slice(0,mm.index).trim()||'Guest'}
-  const party=p||(plus?n:'');out.push({n,p:party,m});for(let k=1;k<=plus;k++)out.push({n:`${n} guest${plus>1?' '+k:''}`,p:party,m:''})}
- return out}function autoSeat(all){cleanList();if(all)gl().forEach(g=>g.t=0);
+  const p=g(c,map.p).slice(0,60),party=p||(plus?n:''),base={p:party,m:g(c,map.m).slice(0,40),rsvp:normRsvp(g(c,map.r)),al:g(c,map.a).slice(0,120),e:g(c,map.e).slice(0,80),ph:g(c,map.ph).slice(0,30),tb:g(c,map.tb).slice(0,20)};
+  out.push({n,...base});for(let k=1;k<=plus;k++)out.push({n:`${n} guest${plus>1?' '+k:''}`,p:party,m:'',rsvp:base.rsvp,al:'',e:'',ph:'',tb:base.tb})}
+ return out}
+// which guest sits in which chair: guests with a chosen chair keep it, the rest fill the open chairs in order
+function seatMap(it){const n=Math.max(0,it.seats|0),arr=new Array(n).fill(null),rest=[];(S.list||[]).forEach(g=>{if(g.t!==it.id)return;if(g.s!=null&&g.s>=0&&g.s<n&&!arr[g.s])arr[g.s]=g;else rest.push(g)});rest.forEach(g=>{const k=arr.indexOf(null);if(k>=0)arr[k]=g});return arr}
+function nearestChair(it,x,y){const sp=chairSpots(it),m=seatMap(it);let best=-1,bd=1e9;sp.forEach((q,k)=>{if(m[k])return;const[wx,wy]=toWorld(it,q[0],q[1]),d=Math.hypot(wx-x,wy-y);if(d<bd){bd=d;best=k}});return best}
+function seatGuest(g,it,k){const m=seatMap(it),free=m.filter(x=>!x||x===g).length;if(!it.seats)return false;if(g.t!==it.id&&m.filter(Boolean).length>=it.seats)return false;g.t=it.id;g.s=k!=null&&k>=0?k:undefined;if(g.s!=null){const cur=seatMap(it);if(cur[g.s]&&cur[g.s]!==g){const o=cur[g.s];o.s=undefined}}return true}
+function autoSeat(all){cleanList();if(all)gl().forEach(g=>{g.t=0;g.s=undefined});
  const free=new Map(seatTables().filter(i=>i.t!=='sw'&&i.t!=='hb').map(i=>[i.id,i.seats-atTable(i.id).length]));
- const parties=new Map();gl().filter(g=>!g.t).forEach(g=>{const k=g.p?'p:'+g.p.toLowerCase():'g:'+g.id;if(!parties.has(k))parties.set(k,[]);parties.get(k).push(g)});
+ const parties=new Map();gl().filter(g=>!g.t&&g.rsvp!=='no').forEach(g=>{const k=g.p?'p:'+g.p.toLowerCase():'g:'+g.id;if(!parties.has(k))parties.set(k,[]);parties.get(k).push(g)});
  const list=[...parties.values()].sort((a,b)=>b.length-a.length);let split=0,left=0;
  for(const P of list){let best=null;for(const[id,f]of free)if(f>=P.length&&(!best||f<free.get(best)))best=id;
   if(best){P.forEach(g=>g.t=best);free.set(best,free.get(best)-P.length);continue}
   if(P.length>1)split++;for(const g of P){let b2=null;for(const[id,f]of free)if(f>0&&(!b2||f>free.get(b2)))b2=id;if(b2){g.t=b2;free.set(b2,free.get(b2)-1)}else left++}}
  return{split,left}}
 function mealTotals(gs){const m={};gs.forEach(g=>{if(g.m){const k=g.m.trim();m[k]=(m[k]||0)+1}});return m}
-let GQ='',GADD=false,MPICK=-1;
+let GQ='',GADD=false,MPICK=-1,GF='all';
 const MEALCOL=['#d64545','#3b6ea8','#2e8b57','#e0952b','#8e5ea2','#17a2b8','#a0522d','#e83e8c','#6c7a1f','#5a6b7d'];
 const menu=()=>S.menu||(S.menu=[]);
 function mealOf(n){n=String(n||'').trim().toLowerCase();return n?menu().find(m=>m.n.toLowerCase()===n):null}
 function ensureMeal(n){n=String(n||'').trim();if(!n||mealOf(n))return;menu().push({n,c:MEALCOL[menu().length%MEALCOL.length]})}
 function mealColor(n){const m=mealOf(n);return m?m.c:''}
 const dot=c=>`<i class="mdot" style="background:${c||'var(--line)'}"></i>`;
+const rsvpTag=g=>g.rsvp?`<span class="rtag" style="color:${RSVP[g.rsvp][2]}" title="${RSVP[g.rsvp][0]}">${RSVP[g.rsvp][1]}</span>`:'';
+const alTag=g=>g.al?`<span class="atag" title="${esc(g.al)}">⚠ ${esc(g.al.length>24?g.al.slice(0,22)+'…':g.al)}</span>`:'';
 function mealLegend(){let el=$('#mlegend');if(!el){el=document.createElement('div');el.id='mlegend';$('#stage').appendChild(el)}
- const seated=(S.list||[]).filter(g=>g.t&&g.m),cnt={};seated.forEach(g=>{const m=mealOf(g.m);if(m)cnt[m.n]=(cnt[m.n]||0)+1});
- const ks=menu().filter(m=>cnt[m.n]);el.hidden=!ks.length||editing||!!mode;el.innerHTML=ks.map(m=>`<span>${dot(m.c)}${esc(m.n)} <b>${cnt[m.n]}</b></span>`).join('')}
+ const seated=(S.list||[]).filter(g=>g.t&&g.m),cnt={};seated.forEach(g=>{const m=mealOf(g.m);if(m)cnt[m.n]=(cnt[m.n]||0)+1});const al=(S.list||[]).filter(g=>g.t&&g.al).length;
+ const ks=menu().filter(m=>cnt[m.n]);el.hidden=(!ks.length&&!al)||editing||!!mode||!!SEATM;el.innerHTML=ks.map(m=>`<span>${dot(m.c)}${esc(m.n)} <b>${cnt[m.n]}</b></span>`).join('')+(al?`<span><i class="mdot" style="background:#fff;box-shadow:0 0 0 2px #d64545"></i>Allergy <b>${al}</b></span>`:'')}
+const inp=(id,v,ph,extra='')=>`<input id="${id}" type="text" value="${esc(v||'')}" placeholder="${ph}" ${extra} style="width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink)">`;
+// one guest, everything about them
+function guestEdit(id,back){const g=gl().find(x=>x.id==id);if(!g)return back?back():guestsUI();cleanList();const T=seatTables();const it=S.items.find(i=>i.id===g.t);
+ const seats=it?seatMap(it):[];
+ openM(`<h2>${esc(g.n)}</h2>
+ <label class="flab">Name</label>${inp('geN',g.n,'Full name','autocapitalize="words" enterkeyhint="done"')}
+ <label class="flab">Party or family <span class="note">· keeps people together</span></label>${inp('geP',g.p,'e.g. Lopez family','autocapitalize="words" enterkeyhint="done"')}
+ <label class="flab">RSVP</label><div class="chips">${Object.entries(RSVP).map(([k,[t,ic,c]])=>`<button class="chip ${(g.rsvp||'')===k?'on':''}" data-ger="${k}"><b style="color:${c}">${ic}</b> ${t}</button>`).join('')}</div>
+ <label class="flab">Meal</label><div class="chips">${['',...menu().map(m=>m.n)].map(n=>`<button class="chip ${(mealOf(g.m)?.n||'')===n?'on':''}" data-gem="${esc(n)}">${n?dot(mealColor(n)):''}${n?esc(n):'No meal'}</button>`).join('')}</div>
+ <label class="flab">Allergies or dietary needs</label>${inp('geA',g.al,'e.g. shellfish, gluten free','enterkeyhint="done"')}
+ <label class="flab">Table and chair</label><div class="row" style="gap:8px"><select id="geT" style="flex:2;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:15px"><option value="0">Not seated</option>${T.map(i=>`<option value="${i.id}" ${g.t===i.id?'selected':''}>${esc(tName(i))} (${atTable(i.id).length}/${i.seats})</option>`).join('')}</select>${it?`<select id="geS" style="flex:1;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:15px">${seats.map((x,k)=>`<option value="${k}" ${x===g?'selected':''}>Chair ${k+1}${x&&x!==g?' · '+esc(x.n.split(' ')[0]):''}</option>`).join('')}</select>`:''}</div>
+ <label class="flab">Email</label>${inp('geE',g.e,'name@email.com','type="email" inputmode="email" enterkeyhint="done"')}
+ <label class="flab">Phone</label>${inp('gePh',g.ph,'(555) 555-5555','inputmode="tel" enterkeyhint="done"')}
+ ${g.ci?'<p class="okmsg">Checked in ✓</p>':''}
+ <div class="chips" style="margin-top:14px"><button class="chip" id="geDel" style="color:var(--red)">Remove guest</button></div>`,{back:back||(()=>guestsUI())});
+ const save=(f)=>{snapshot();f();persist();draw();mealLegend()};
+ [['geN','n'],['geP','p'],['geA','al'],['geE','e'],['gePh','ph']].forEach(([i,k])=>{const el=$('#'+i);el.onchange=()=>save(()=>{const v=el.value.trim();if(k==='n'&&!v){el.value=g.n;return}g[k]=v.slice(0,k==='al'?120:80);if(k==='n')MC.querySelector('h2').textContent=g.n});el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el.blur()}}});
+ MC.querySelectorAll('[data-ger]').forEach(b=>b.onclick=()=>{save(()=>g.rsvp=b.dataset.ger);if(g.rsvp==='no'&&g.t){g.t=0;g.s=undefined;render()}guestEdit(id,back)});
+ MC.querySelectorAll('[data-gem]').forEach(b=>b.onclick=()=>{save(()=>g.m=b.dataset.gem);guestEdit(id,back)});
+ $('#geT').onchange=()=>{const t=+$('#geT').value;snapshot();if(!t){g.t=0;g.s=undefined}else{const it2=S.items.find(i=>i.id===t);if(!seatGuest(g,it2)){toast(`${tName(it2)} is full. Add a chair first.`);$('#geT').value=g.t||0;return}}render();guestEdit(id,back)};
+ if($('#geS'))$('#geS').onchange=()=>{snapshot();seatGuest(g,it,+$('#geS').value);render();guestEdit(id,back)};
+ $('#geDel').onclick=()=>{if(!confirmDel($('#geDel'),''))return;snapshot();S.list=gl().filter(x=>x!==g);render();(back||(()=>guestsUI()))()}}
 let TGM='';
 function tableGuestsUI(id,msg=''){if(needPro('guests'))return;const it=S.items.find(i=>i.id===id);if(!it)return;cleanList();gl().forEach(g=>ensureMeal(g.m));
- const gs=atTable(id),un=gl().filter(g=>!g.t),full=gs.length>=it.seats;if(TGM&&!mealOf(TGM))TGM='';
+ const gs=atTable(id),sm=seatMap(it),un=gl().filter(g=>!g.t&&g.rsvp!=='no'),full=gs.length>=it.seats;if(TGM&&!mealOf(TGM))TGM='';
  openM(`<h2>${esc(tName(it))}</h2><p class="note">${gs.length} of ${it.seats} seats filled${gs.length>it.seats?' · <b style="color:var(--red)">more guests than chairs</b>':''}</p>${msg?`<p class="okmsg">${esc(msg)}</p>`:''}
  ${full?`<p class="note">This table is full.</p>${it.seats<CAT[it.t].max?'<div class="chips"><button class="chip on" id="tgChair">Add a chair</button></div>':'<p class="note">It has the most chairs that fit. Move someone to another table, or pick a bigger table.</p>'}`:`<div class="row"><input id="tgName" type="text" enterkeyhint="done" placeholder="Guest name" autocomplete="off" autocapitalize="words" style="flex:1;width:auto"><button class="btn pri" id="tgAdd">Add</button></div>
- <div class="row"><input id="tgParty" type="text" placeholder="Party or family (optional)" autocapitalize="words" style="flex:1;width:auto"></div>
+ <div class="row"><input id="tgParty" type="text" enterkeyhint="done" placeholder="Party or family (optional)" autocapitalize="words" style="flex:1;width:auto"></div>
  <div class="note" style="margin-top:6px">Meal</div><div class="chips" style="margin-top:4px">${['',...menu().map(m=>m.n)].map(n=>`<button class="chip ${n===TGM?'on':''}" data-tgm="${esc(n)}">${n?dot(mealColor(n)):''}${n?esc(n):'No meal yet'}</button>`).join('')}<input id="tgNewMeal" type="text" enterkeyhint="done" placeholder="+ New meal" style="width:130px;height:38px;border:1px dashed var(--line);border-radius:999px;padding:0 12px;background:var(--bg);color:var(--ink);font-size:14px"></div>
  ${un.length?`<select id="tgPick" style="width:100%;margin-top:10px;height:42px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:15px"><option value="">Or seat someone from your list (${un.length} not seated)…</option>${un.map(g=>`<option value="${g.id}">${esc(g.n)}${g.p&&g.p!==g.n?' ('+esc(g.p)+')':''}</option>`).join('')}</select>`:''}`}
- <h3 style="margin-top:16px">At this table</h3>${gs.length?gs.map(g=>`<div class="grow"><span>${dot(mealColor(g.m))}</span><div class="gn"><b>${esc(g.n)}</b><small>${esc(g.m||'No meal')}</small></div><button class="gx" data-tgx="${g.id}" aria-label="Remove ${esc(g.n)} from this table">×</button></div>`).join(''):'<p class="note">Nobody yet.</p>'}
- <div class="chips" style="margin-top:12px"><button class="chip" id="tgAll">Full guest list</button></div>`);
- const add=()=>{const n=$('#tgName').value.trim();if(!n){$('#tgName').focus();return}snapshot();const g={id:gidNext(),n,p:$('#tgParty').value.trim(),m:TGM,t:id};gl().push(g);ensureMeal(g.m);if(S.guests<gl().length)S.guests=gl().length;render();tableGuestsUI(id,`Added ${n}.`);const f=$('#tgName');if(f)f.focus()};
- if($('#tgAdd')){$('#tgAdd').onclick=add;$('#tgName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
-  $('#tgNewMeal').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const v=e.target.value.trim();if(!v)return;snapshot();ensureMeal(v);TGM=mealOf(v).n;persist();const keep=$('#tgName').value;tableGuestsUI(id);$('#tgName').value=keep}};
-  $('#tgNewMeal').onblur=e=>{const v=e.target.value.trim();if(v&&!mealOf(v)){ensureMeal(v);TGM=mealOf(v).n;persist();const keep=$('#tgName').value;tableGuestsUI(id);$('#tgName').value=keep}}}
+ <h3 style="margin-top:16px">Chairs</h3>${sm.map((g,k)=>g?`<div class="grow"><span class="seatno">${k+1}</span><button class="gn glink" data-ged="${g.id}"><b>${dot(mealColor(g.m))}${esc(g.n)} ${rsvpTag(g)}</b><small>${esc(g.m||'No meal')}${g.al?' · ':''}</small>${alTag(g)}</button><button class="gx" data-tgx="${g.id}" aria-label="Remove ${esc(g.n)} from this table">×</button></div>`:`<div class="grow empty"><span class="seatno">${k+1}</span><div class="gn"><small>Open chair</small></div></div>`).join('')}
+ <div class="chips" style="margin-top:12px"><button class="chip" id="tgAll">Full guest list</button><button class="chip" id="tg3d">👁 View from this table</button></div>`);
+ const add=()=>{const n=$('#tgName').value.trim();if(!n){$('#tgName').focus();return}snapshot();const g={id:gidNext(),n,p:$('#tgParty').value.trim(),m:TGM,t:id,rsvp:'yes'};gl().push(g);ensureMeal(g.m);if(S.guests<gl().length)S.guests=gl().length;render();tableGuestsUI(id,`Added ${n}.`);const f=$('#tgName');if(f)f.focus()};
+ if($('#tgAdd')){$('#tgAdd').onclick=add;$('#tgName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};$('#tgParty').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
+  const nm=e=>{const v=e.target.value.trim();if(!v||mealOf(v)&&e.type==='blur')return;snapshot();ensureMeal(v);TGM=mealOf(v).n;persist();const keep=$('#tgName').value;tableGuestsUI(id);$('#tgName').value=keep};
+  $('#tgNewMeal').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();nm(e)}};$('#tgNewMeal').onblur=nm}
  MC.querySelectorAll('[data-tgm]').forEach(b=>b.onclick=()=>{TGM=b.dataset.tgm;const keep=$('#tgName')?$('#tgName').value:'',kp=$('#tgParty')?$('#tgParty').value:'';tableGuestsUI(id);if($('#tgName')){$('#tgName').value=keep;$('#tgParty').value=kp}});
- const pk=$('#tgPick');if(pk)pk.onchange=()=>{const g=gl().find(x=>x.id==pk.value);if(!g)return;snapshot();g.t=id;render();tableGuestsUI(id,`Seated ${g.n}.`)};
- MC.querySelectorAll('[data-tgx]').forEach(b=>b.onclick=()=>{const g=gl().find(x=>x.id==b.dataset.tgx);if(!g)return;snapshot();g.t=0;render();tableGuestsUI(id,`${g.n} is back on the not-seated list.`)});
+ const pk=$('#tgPick');if(pk)pk.onchange=()=>{const g=gl().find(x=>x.id==pk.value);if(!g)return;snapshot();seatGuest(g,it);render();tableGuestsUI(id,`Seated ${g.n}.`)};
+ MC.querySelectorAll('[data-tgx]').forEach(b=>b.onclick=()=>{const g=gl().find(x=>x.id==b.dataset.tgx);if(!g)return;snapshot();g.t=0;g.s=undefined;render();tableGuestsUI(id,`${g.n} is back on the not-seated list.`)});
+ MC.querySelectorAll('[data-ged]').forEach(b=>b.onclick=()=>guestEdit(b.dataset.ged,()=>tableGuestsUI(id)));
  if($('#tgChair'))$('#tgChair').onclick=()=>{snapshot();it.seats=Math.min(CAT[it.t].max,it.seats+1);render();tableGuestsUI(id,'Chair added.');const f=$('#tgName');if(f)f.focus()};
- $('#tgAll').onclick=()=>guestsUI()}
-function guestsUI(msg=''){if(needPro('guests'))return;cleanList();gl().forEach(g=>ensureMeal(g.m));const L=gl(),T=seatTables(),seated=L.filter(g=>g.t).length,cap=T.reduce((t,i)=>t+i.seats,0);
- const q=GQ.toLowerCase(),match=g=>!q||(g.n+' '+g.p+' '+g.m).toLowerCase().includes(q);
+ $('#tgAll').onclick=()=>guestsUI();$('#tg3d').onclick=()=>{closeM();view3D(id)}}
+const GFILT={all:['Everyone',()=>true],un:['Not seated',g=>!g.t&&g.rsvp!=='no'],reply:['No reply',g=>!g.rsvp],no:['Not coming',g=>g.rsvp==='no'],al:['Allergies',g=>!!g.al]};
+function guestsUI(msg=''){if(needPro('guests'))return;cleanList();gl().forEach(g=>ensureMeal(g.m));const L=gl(),T=seatTables(),seated=L.filter(g=>g.t).length,cap=T.reduce((t,i)=>t+i.seats,0),coming=L.filter(g=>g.rsvp==='yes').length;
+ if(!GFILT[GF])GF='all';const q=GQ.toLowerCase(),match=g=>GFILT[GF][1](g)&&(!q||(g.n+' '+g.p+' '+g.m+' '+(g.al||'')).toLowerCase().includes(q));
  const opts=sel0=>`<option value="0">Not seated</option>`+T.map(i=>{const n=atTable(i.id).length;return`<option value="${i.id}" ${sel0===i.id?'selected':''}>${esc(tName(i))} (${n}/${i.seats})</option>`}).join('');
  const mopts=m=>`<option value="">No meal</option>`+menu().map(x=>`<option value="${esc(x.n)}" ${mealOf(m)===x?'selected':''}>${esc(x.n)}</option>`).join('');
- const row=g=>`<div class="grow grow2" data-g="${g.id}"><span>${dot(mealColor(g.m))}</span><div class="gn"><b>${esc(g.n)}</b>${g.p&&g.p!==g.n?`<small>Party: ${esc(g.p)}</small>`:''}</div><button class="gx" data-gdel="${g.id}" aria-label="Remove ${esc(g.n)}">×</button><div class="gsel"><select data-gm="${g.id}" aria-label="Meal for ${esc(g.n)}">${mopts(g.m)}</select><select data-gt="${g.id}" aria-label="Table for ${esc(g.n)}">${opts(g.t)}</select></div></div>`;
+ const row=g=>`<div class="grow grow2" data-g="${g.id}"><span>${dot(mealColor(g.m))}</span><button class="gn glink" data-ged="${g.id}"><b>${esc(g.n)} ${rsvpTag(g)}</b>${g.p&&g.p!==g.n?`<small>Party: ${esc(g.p)}</small>`:''}${alTag(g)}</button><button class="gx" data-gdel="${g.id}" aria-label="Remove ${esc(g.n)}">×</button><div class="gsel"><select data-gm="${g.id}" aria-label="Meal for ${esc(g.n)}">${mopts(g.m)}</select><select data-gt="${g.id}" aria-label="Table for ${esc(g.n)}">${opts(g.t)}</select></div></div>`;
  const meals=mealTotals(L),mealH=`<div class="menu"><span class="note">Menu</span>${menu().map((m,i)=>`<span class="mchip ${MPICK===i?'on':''}"><button class="mpick" data-mpick="${i}" aria-label="Change color for ${esc(m.n)}">${dot(m.c)}</button>${esc(m.n)} <b>${meals[m.n]||L.filter(g=>mealOf(g.m)===m).length}</b><button data-mdel="${i}" aria-label="Remove ${esc(m.n)}">×</button></span>`).join('')} ${MPICK>=0&&menu()[MPICK]?`<div class="mswatch"><span class="note">Color for ${esc(menu()[MPICK].n)}</span>${MEALCOL.map(c=>`<button data-msw="${c}" aria-label="Use this color" style="background:${c}" class="${menu()[MPICK].c===c?'on':''}"></button>`).join('')}<label class="mcustom" aria-label="Pick any color">🎨<input type="color" data-mc="${MPICK}" value="${menu()[MPICK].c}"></label></div>`:''}<input id="mNew" type="text" enterkeyhint="done" placeholder="+ Add a meal" style="width:130px;height:34px;border:1px dashed var(--line);border-radius:999px;padding:0 12px;background:var(--bg);color:var(--ink);font-size:14px"></div>`;
  const un=L.filter(g=>!g.t&&match(g));
  let body='';if(!L.length)body=`<p class="note">No guests yet. Paste your list below, one guest per line. Add a party name to keep people together, and a meal if you have one.</p>`;
+ else if(GF!=='all'){const sh=L.filter(match);body=sh.length?sh.map(row).join(''):'<p class="note">Nobody here.</p>'}
  else{if(un.length)body+=`<h3 class="gh">Not seated <span>${un.length}</span></h3>${un.map(row).join('')}`;
-  T.forEach(i=>{const gs=atTable(i.id),sh=gs.filter(match);if(q&&!sh.length)return;const over=gs.length>i.seats;const mt=mealTotals(gs);
-   body+=`<h3 class="gh${over?' over':''}">${esc(tName(i))} <span>${gs.length}/${i.seats}${over?' · too many':''}</span>${Object.keys(mt).length?`<em>${Object.entries(mt).map(([k,n])=>n+' '+esc(k)).join(', ')}</em>`:''}</h3>${sh.map(row).join('')||'<p class="note" style="margin:2px 0 8px">Empty</p>'}`})}
- openM(`<h2>Guest list</h2><div class="gstats"><div><b>${L.length}</b><span>guests</span></div><div><b>${seated}</b><span>seated</span></div><div><b>${cap}</b><span>chairs</span></div></div>${mealH}
- <div class="chips"><button class="chip on" id="gAdd">${GADD?'Hide':'Add guests'}</button><button class="chip" id="gAuto" ${L.length&&T.length?'':'disabled'}>Auto-seat</button><button class="chip" id="gSheets" ${L.length?'':'disabled'}>Seating chart</button>${seated?'<button class="chip" id="gPrev">👁 Preview</button>':''}<button class="chip" id="gCsv" ${L.length?'':'disabled'}>CSV</button>${seated?'<button class="chip" id="gClear">Clear seats</button>':''}<button class="chip" data-close>Done</button></div>
- <div id="gAddBox" ${GADD||!L.length?'':'hidden'}><textarea id="gPaste" rows="5" placeholder="Maria Lopez, Lopez family, Chicken&#10;Dan Lopez, Lopez family, Fish&#10;Sam Reed +1, , Veg&#10;&#10;Name, party, meal. Paste from Excel or Google Sheets works too." style="width:100%;font:inherit;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)"></textarea>
+  T.forEach(i=>{const gs=atTable(i.id),sh=gs.filter(match);if(q&&!sh.length)return;const over=gs.length>i.seats;const mt=mealTotals(gs),al=gs.filter(g=>g.al).length;
+   body+=`<h3 class="gh${over?' over':''}"><button class="glink" data-tbl="${i.id}">${esc(tName(i))}</button> <span>${gs.length}/${i.seats}${over?' · too many':''}</span>${Object.keys(mt).length||al?`<em>${Object.entries(mt).map(([k,n])=>n+' '+esc(k)).join(', ')}${al?` · <b style="color:var(--red)">⚠ ${al} allerg${al>1?'ies':'y'}</b>`:''}</em>`:''}</h3>${sh.map(row).join('')||'<p class="note" style="margin:2px 0 8px">Empty</p>'}`})}
+ const cnt=k=>L.filter(GFILT[k][1]).length;
+ openM(`<h2>Guest list</h2><div class="gstats"><div><b>${L.length}</b><span>guests</span></div><div><b>${coming}</b><span>coming</span></div><div><b>${seated}</b><span>seated</span></div><div><b>${cap}</b><span>chairs</span></div></div>${mealH}
+ <div class="chips"><button class="chip on" id="gAdd">${GADD?'Hide':'Add guests'}</button><button class="chip" id="gAuto" ${L.length&&T.length?'':'disabled'}>Auto-seat</button>${L.length&&T.length?'<button class="chip" id="gDrag">🪑 Seat on the plan</button>':''}<button class="chip" id="gSheets" ${L.length?'':'disabled'}>Seating chart</button>${seated?'<button class="chip" id="gPrev">👁 Preview</button>':''}${L.length?'<button class="chip" id="gCheck">✓ Event-day check-in</button>':''}<button class="chip" id="gCsv" ${L.length?'':'disabled'}>CSV</button>${seated?'<button class="chip" id="gClear">Clear seats</button>':''}</div>
+ <div id="gAddBox" ${GADD||!L.length?'':'hidden'}><textarea id="gPaste" rows="5" placeholder="Maria Lopez, Lopez family, Chicken&#10;Dan Lopez, Lopez family, Fish&#10;Sam Reed +1, , Veg&#10;&#10;Name, party, meal, RSVP, allergies, email, phone. Paste from Excel, Google Sheets, The Knot or Zola: a header row is read automatically." style="width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)"></textarea>
  <div class="chips"><button class="chip on" id="gPasteGo">Add to list</button><label class="chip" style="cursor:pointer">Upload CSV<input type="file" id="gFile" accept=".csv,.txt,text/csv" hidden></label></div></div>
- ${msg?`<p class="note" style="color:var(--ink)"><b>${msg}</b></p>`:''}
+ ${msg?`<p class="okmsg">${msg}</p>`:''}
+ ${L.length?`<div class="chips gfilt">${Object.entries(GFILT).map(([k,[t]])=>{const n=cnt(k);return k!=='all'&&!n&&GF!==k?'':`<button class="chip ${GF===k?'on':''}" data-gf="${k}">${t} <b>${n}</b></button>`}).join('')}</div>`:''}
  ${L.length>6?`<input id="gSearch" type="search" enterkeyhint="search" placeholder="Find a guest" value="${esc(GQ)}" style="width:100%;margin:8px 0;height:42px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink)">`:''}
- <div id="gBody">${body}</div>`);
- const addTxt=t=>{const a=parseGuests(t);if(!a.length)return guestsUI('Nothing to add. Put one guest per line.');snapshot();a.forEach(g=>{ensureMeal(g.m);const mm=mealOf(g.m);gl().push({id:gidNext(),t:0,...g,m:mm?mm.n:g.m})});if(S.guests<gl().length)S.guests=gl().length;GADD=false;render();guestsUI(`Added ${a.length} guest${a.length>1?'s':''}.${seatTables().length?' Tap Auto-seat to place them.':''}`)};
+ <div id="gBody">${body}</div>`,{keepScroll:true});
+ const addTxt=t=>{const a=parseGuests(t);if(!a.length)return guestsUI('Nothing to add. Put one guest per line.');snapshot();let placed=0;
+  a.forEach(g=>{ensureMeal(g.m);const mm=mealOf(g.m),tb=g.tb;delete g.tb;const ng={id:gidNext(),t:0,...g,m:mm?mm.n:g.m};gl().push(ng);
+   if(tb){const want=String(tb).toLowerCase().replace(/^table\s*/,'');const it=seatTables().find(i=>String(labelOf(i)).toLowerCase()===want||(i.label||'').toLowerCase()===want||tName(i).toLowerCase()===String(tb).toLowerCase());if(it&&seatGuest(ng,it))placed++}});
+  if(S.guests<gl().filter(g=>g.rsvp!=='no').length)S.guests=gl().filter(g=>g.rsvp!=='no').length;GADD=false;render();
+  guestsUI(`Added ${a.length} guest${a.length>1?'s':''}.${placed?` ${placed} already had a table.`:''}${seatTables().length?' Tap Auto-seat, or Seat on the plan to drag them to tables.':''}`)};
  $('#gAdd').onclick=()=>{GADD=!GADD;guestsUI()};
  $('#gPasteGo')&&($('#gPasteGo').onclick=()=>addTxt($('#gPaste').value));
  $('#gFile')&&($('#gFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>addTxt(r.result);r.readAsText(f)});
- $('#gAuto').onclick=()=>{snapshot();const r=autoSeat(true);render();guestsUI(r.left?`${r.left} guest${r.left>1?'s':''} still need a seat. Add tables or chairs, then tap Auto-seat again.`:`Everyone is seated${r.split?`, though ${r.split} large part${r.split>1?'ies were':'y was'} split across tables`:'. Parties are kept together'}.`)};
- $('#gClear')&&($('#gClear').onclick=()=>{snapshot();gl().forEach(g=>g.t=0);render();guestsUI('Seats cleared.')});
- $('#gCsv').onclick=()=>{const T2=new Map(seatTables().map(i=>[i.id,tName(i)]));const c=s=>/[",\n]/.test(s)?`"${String(s).replace(/"/g,'""')}"`:s;
-  const csv='Name,Party,Meal,Table\n'+gl().map(g=>[g.n,g.p,g.m,T2.get(g.t)||''].map(c).join(',')).join('\n');const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download=(S.name||'guest-list').replace(/[^\w-]+/g,'-')+'-seating.csv';document.body.appendChild(a);a.click();a.remove()};
+ $('#gAuto').onclick=()=>{snapshot();const r=autoSeat(true);render();const no=gl().filter(g=>g.rsvp==='no').length;guestsUI((r.left?`${r.left} guest${r.left>1?'s':''} still need a seat. Add tables or chairs, then tap Auto-seat again.`:`Everyone is seated${r.split?`, though ${r.split} large part${r.split>1?'ies were':'y was'} split across tables`:'. Parties are kept together'}.`)+(no?` ${no} not coming ${no>1?'were':'was'} left out.`:''))};
+ if($('#gDrag'))$('#gDrag').onclick=()=>{closeM();seatMode(true)};
+ $('#gClear')&&($('#gClear').onclick=()=>{snapshot();gl().forEach(g=>{g.t=0;g.s=undefined});render();guestsUI('Seats cleared.')});
+ if($('#gCheck'))$('#gCheck').onclick=()=>checkinUI();
+ $('#gCsv').onclick=()=>{const T2=new Map(seatTables().map(i=>[i.id,i]));const c=s=>/[",\n]/.test(s)?`"${String(s).replace(/"/g,'""')}"`:s;
+  const csv='Name,Party,Meal,RSVP,Allergies,Email,Phone,Table,Chair,Checked in\n'+gl().map(g=>{const it=T2.get(g.t);const k=it?seatMap(it).indexOf(g):-1;return[g.n,g.p,g.m,RSVP[g.rsvp||''][0],g.al||'',g.e||'',g.ph||'',it?tName(it):'',k>=0?k+1:'',g.ci?'Yes':''].map(x=>c(String(x))).join(',')}).join('\n');
+  saveImg(new Blob([csv],{type:'text/csv'}),fileBase()+'-guests.csv')};
  if($('#gPrev'))$('#gPrev').onclick=()=>previewSeating();
  $('#gSheets').onclick=()=>{if(!gl().some(g=>g.t))return guestsUI('Seat your guests first: tap Auto-seat, or pick a table next to each name.');seatingSheets()};
  const gs=$('#gSearch');if(gs){gs.oninput=()=>{GQ=gs.value;const p=gs.selectionStart;guestsUI();const n=$('#gSearch');n.focus();n.setSelectionRange(p,p)}}
- MC.querySelectorAll('[data-gt]').forEach(s=>s.onchange=()=>{const g=gl().find(x=>x.id==s.dataset.gt);if(!g)return;snapshot();g.t=+s.value;render();const top=MC.scrollTop;guestsUI();MC.scrollTop=top});
- MC.querySelectorAll('[data-gm]').forEach(s2=>s2.onchange=()=>{const g=gl().find(x=>x.id==s2.dataset.gm);if(!g)return;snapshot();g.m=s2.value;render();const top=MC.scrollTop;guestsUI();MC.scrollTop=top});
- const setMC=(c,keep)=>{const m=menu()[MPICK];if(!m)return;m.c=c;draw();mealLegend();persist();if(!keep){const top=MC.scrollTop;guestsUI();MC.scrollTop=top}};
- MC.querySelectorAll('[data-mpick]').forEach(b=>b.onclick=()=>{MPICK=MPICK===+b.dataset.mpick?-1:+b.dataset.mpick;const top=MC.scrollTop;guestsUI();MC.scrollTop=top});
- MC.querySelectorAll('[data-msw]').forEach(b=>b.onclick=()=>{setMC(b.dataset.msw);});
+ MC.querySelectorAll('[data-gf]').forEach(b=>b.onclick=()=>{GF=b.dataset.gf;guestsUI()});
+ MC.querySelectorAll('[data-ged]').forEach(b=>b.onclick=()=>guestEdit(b.dataset.ged));
+ MC.querySelectorAll('[data-tbl]').forEach(b=>b.onclick=()=>tableGuestsUI(+b.dataset.tbl));
+ MC.querySelectorAll('[data-gt]').forEach(s2=>s2.onchange=()=>{const g=gl().find(x=>x.id==s2.dataset.gt);if(!g)return;snapshot();const t=+s2.value;if(!t){g.t=0;g.s=undefined}else{const it=S.items.find(i=>i.id===t);if(!seatGuest(g,it))toast(`${tName(it)} is full. Add a chair first.`)}render();guestsUI()});
+ MC.querySelectorAll('[data-gm]').forEach(s2=>s2.onchange=()=>{const g=gl().find(x=>x.id==s2.dataset.gm);if(!g)return;snapshot();g.m=s2.value;render();guestsUI()});
+ const setMC=(c,keep)=>{const m=menu()[MPICK];if(!m)return;m.c=c;draw();mealLegend();persist();if(!keep)guestsUI()};
+ MC.querySelectorAll('[data-mpick]').forEach(b=>b.onclick=()=>{MPICK=MPICK===+b.dataset.mpick?-1:+b.dataset.mpick;guestsUI()});
+ MC.querySelectorAll('[data-msw]').forEach(b=>b.onclick=()=>setMC(b.dataset.msw));
  MC.querySelectorAll('[data-mc]').forEach(c=>{c.oninput=()=>{setMC(c.value,true);const d=MC.querySelector(`[data-mpick="${MPICK}"] .mdot`);if(d)d.style.background=c.value};c.onchange=()=>setMC(c.value,true)});
  MC.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>{const m=menu()[b.dataset.mdel];if(!m)return;MPICK=-1;snapshot();gl().forEach(g=>{if(mealOf(g.m)===m)g.m=''});S.menu=menu().filter(x=>x!==m);render();guestsUI(`Removed ${m.n} from the menu.`)});
  const mn=$('#mNew');if(mn){const go=()=>{const v=mn.value.trim();if(!v)return;snapshot();ensureMeal(v);render();guestsUI(`Added ${v}. Pick it next to each guest.`)};mn.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};mn.onblur=go}
- MC.querySelectorAll('[data-gdel]').forEach(b=>b.onclick=()=>{snapshot();S.list=gl().filter(x=>x.id!=b.dataset.gdel);render();const top=MC.scrollTop;guestsUI();MC.scrollTop=top})}
+ MC.querySelectorAll('[data-gdel]').forEach(b=>b.onclick=()=>{snapshot();S.list=gl().filter(x=>x.id!=b.dataset.gdel);render();guestsUI()})}
+// event-day check-in: search, tap to mark arrived, see their table
+let CQ='',CF='wait';
+function checkinUI(){const L=gl().filter(g=>g.rsvp!=='no'),inN=L.filter(g=>g.ci).length,q=CQ.toLowerCase();const tm=new Map(S.items.map(i=>[i.id,i]));
+ const list=L.filter(g=>(CF==='all'||(CF==='in'?g.ci:!g.ci))&&(!q||g.n.toLowerCase().includes(q)||(g.p||'').toLowerCase().includes(q))).sort((a,b)=>a.n.localeCompare(b.n));
+ openM(`<h2>Check-in</h2><div class="meter" style="margin:4px 0 6px"><i style="width:${L.length?inN/L.length*100:0}%;background:var(--ok)"></i></div><p class="note"><b style="color:var(--ink)">${inN} of ${L.length}</b> arrived</p>
+ <input id="ciQ" type="search" enterkeyhint="search" placeholder="Type a name" value="${esc(CQ)}" style="width:100%;height:48px;border:1px solid var(--line);border-radius:14px;padding:0 14px;font-size:18px;background:var(--bg);color:var(--ink);margin:6px 0">
+ <div class="chips">${[['wait','Not here yet'],['in','Arrived'],['all','Everyone']].map(([k,t])=>`<button class="chip ${CF===k?'on':''}" data-cf="${k}">${t}</button>`).join('')}</div>
+ ${list.map(g=>{const it=tm.get(g.t);return`<button class="cirow ${g.ci?'in':''}" data-ci="${g.id}"><span class="cibox">${g.ci?'✓':''}</span><span class="cin"><b>${esc(g.n)}</b><small>${dot(mealColor(g.m))}${esc(g.m||'No meal')}${g.al?` · <span style="color:var(--red)">⚠ ${esc(g.al)}</span>`:''}</small></span><span class="cit">${it?esc(tName(it)):'No table'}</span></button>`}).join('')||'<p class="note">Nobody here.</p>'}`,{back:()=>guestsUI(),keepScroll:true});
+ const f=$('#ciQ');f.oninput=()=>{CQ=f.value;const p=f.selectionStart;checkinUI();const n=$('#ciQ');n.focus();n.setSelectionRange(p,p)};
+ MC.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{CF=b.dataset.cf;checkinUI()});
+ MC.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{const g=gl().find(x=>x.id==b.dataset.ci);if(!g)return;g.ci=!g.ci;persist();if(g.ci&&CQ){CQ=''}checkinUI();if(g.ci)toast(`${g.n} checked in${S.items.find(i=>i.id===g.t)?' · '+tName(S.items.find(i=>i.id===g.t)):''}`,1800)})}
+// seat guests on the plan: drag a name (or a whole party) onto a table, or tap a name then tap a table
+let SEATM=false,SPICK=null,SQ='';
+function seatMode(on){SEATM=on;SPICK=null;SQ='';sel=null;document.body.classList.toggle('seating',on);let bar=$('#seatbar');if(!on){if(bar)bar.remove();render();requestAnimationFrame(fit);return}
+ if(!bar){bar=document.createElement('div');bar.id='seatbar';$('#stage').appendChild(bar)}seatBar();render();showStage();requestAnimationFrame(()=>{fit();showStage()});toast('Drag a name onto a table, or tap a name then tap a table.',3200)}
+function seatBar(){const bar=$('#seatbar');if(!bar)return;const q=SQ.toLowerCase(),un=gl().filter(g=>!g.t&&g.rsvp!=='no'&&(!q||g.n.toLowerCase().includes(q)||(g.p||'').toLowerCase().includes(q)));
+ const groups=new Map();un.forEach(g=>{const k=g.p?'p:'+g.p.toLowerCase():'g:'+g.id;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(g)});
+ bar.innerHTML=`<div class="sbtop"><b>Seat guests</b><span class="note">${gl().filter(g=>!g.t&&g.rsvp!=='no').length} not seated</span><input id="sbq" type="search" enterkeyhint="search" placeholder="Find" value="${esc(SQ)}"><button class="btn pri" id="sbDone">Done</button></div><div class="sbchips">${[...groups.values()].map(P=>{const g=P[0],party=P.length>1;return`<button class="gchip ${SPICK&&SPICK.ids.join()===P.map(x=>x.id).join()?'on':''}" data-gids="${P.map(x=>x.id).join(',')}">${dot(mealColor(g.m))}${esc(party?g.p:g.n)}${party?` <b>×${P.length}</b>`:''}${P.some(x=>x.al)?' <span style="color:var(--red)">⚠</span>':''}</button>`}).join('')||'<span class="note" style="padding:8px">Everyone is seated 🎉</span>'}</div>`;
+ $('#sbDone').onclick=()=>seatMode(false);const sq=$('#sbq');sq.oninput=()=>{SQ=sq.value;const p=sq.selectionStart;seatBar();const n=$('#sbq');n.focus();n.setSelectionRange(p,p)};
+ bar.querySelectorAll('.gchip').forEach(c=>{c.onpointerdown=e=>{const ids=c.dataset.gids.split(',').map(Number);const st={x:e.clientX,y:e.clientY,ids,ghost:null,moved:false,id:e.pointerId};try{c.setPointerCapture(e.pointerId)}catch(_){}
+  const mv=ev=>{if(ev.pointerId!==st.id)return;if(!st.moved&&Math.hypot(ev.clientX-st.x,ev.clientY-st.y)>8){st.moved=true;st.ghost=c.cloneNode(true);st.ghost.className='gchip ghost';document.body.appendChild(st.ghost)}if(st.moved){st.ghost.style.left=ev.clientX+'px';st.ghost.style.top=ev.clientY+'px';const it=tableAt(ev.clientX,ev.clientY);hoverT(it)}};
+  const upf=ev=>{if(ev.pointerId!==st.id)return;c.removeEventListener('pointermove',mv);c.removeEventListener('pointerup',upf);c.removeEventListener('pointercancel',upf);if(st.ghost)st.ghost.remove();hoverT(null);
+   if(!st.moved){SPICK=SPICK&&SPICK.ids.join()===ids.join()?null:{ids};seatBar();return}
+   const it=tableAt(ev.clientX,ev.clientY);if(it)dropGuests(ids,it,toFt(ev.clientX,ev.clientY))};
+  c.addEventListener('pointermove',mv);c.addEventListener('pointerup',upf);c.addEventListener('pointercancel',upf)}})}
+function tableAt(cx,cy){const el=document.elementFromPoint(cx,cy),g=el&&el.closest&&el.closest('#plan .it');if(g){const it=S.items.find(i=>i.id===+g.dataset.id);if(it&&CAT[it.t].kind!=='feature'&&it.seats)return it}
+ const p=toFt(cx,cy);let best=null,bd=3;seatTables().forEach(it=>{const d=Math.hypot(it.x-p.x,it.y-p.y)-Math.max(dims(it).w,dims(it).l)/2;if(d<bd){bd=d;best=it}});return best}
+let HOVT=null;function hoverT(it){if((it&&it.id)===(HOVT&&HOVT.id))return;HOVT=it;document.querySelectorAll('#plan .it.drop').forEach(e=>e.classList.remove('drop'));if(it){const e=document.querySelector(`#plan .it[data-id="${it.id}"]`);if(e)e.classList.add('drop')}}
+function dropGuests(ids,it,p){const gs=ids.map(id=>gl().find(g=>g.id===id)).filter(Boolean);const free=it.seats-atTable(it.id).filter(g=>!ids.includes(g.id)).length;
+ if(free<=0){toast(`${tName(it)} is full. Tap the table and add a chair.`,2600);return}snapshot();let n=0;
+ for(const g of gs){if(n>=free)break;const k=p?nearestChair(it,p.x,p.y):-1;g.t=0;if(seatGuest(g,it,k))n++}
+ SPICK=null;render();seatBar();toast(n<gs.length?`Seated ${n} of ${gs.length} at ${tName(it)}: it's full now.`:`${gs.length>1?gs[0].p||gs.length+' guests':gs[0].n} → ${tName(it)}`,2200)}
+
 function sheetCanvas(W,H,draw){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#c9a227';x.fillRect(0,0,W,8);draw(x);return cv.toDataURL('image/png')}
 function fitText(x,t,w){if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'}
 function makeSheets(){cleanList();const T=seatTables().filter(i=>atTable(i.id).length),title=S.name||$('#evname').value,W=1275,PH=1650,pad=60,cols=2,cw=(W-pad*2-40*(cols-1))/cols,lh=34,LIM=PH-260;
@@ -952,9 +1122,9 @@ function makeSheets(){cleanList();const T=seatTables().filter(i=>atTable(i.id).l
  const pages=[];let cur=null;T.forEach(i=>{const h=90+Math.max(1,atTable(i.id).length)*lh+20;if(!cur)cur={col:[0,0],items:[]};let c=cur.col.indexOf(Math.min(...cur.col));if(cur.items.length&&cur.col[c]+h>LIM){pages.push(cur);cur={col:[0,0],items:[]};c=0}cur.items.push({i,h,c,y:cur.col[c]});cur.col[c]+=h+30});if(cur)pages.push(cur);
  const head=(x,sub)=>{x.fillStyle='#17222f';x.font='700 44px Outfit,Arial';x.fillText(fitText(x,title,W-pad*2),pad,84);x.fillStyle='#5d6a79';x.font='24px Inter,Arial';x.fillText(fitText(x,sub,W-pad*2),pad,126)};
  const charts=pages.map((pg,pi)=>{const H=PH;return sheetCanvas(W,H,x=>{head(x,`Seating chart · ${seatedAll.length} guests at ${T.length} tables${mealLine?'  ·  '+mealLine:''}${pages.length>1?`  ·  page ${pi+1} of ${pages.length}`:''}`);
-  pg.items.forEach(({i,h,c,y})=>{const X=pad+c*(cw+40),Y=170+y,gs=atTable(i.id),mt=mealTotals(gs);x.fillStyle='#f6f3ea';x.beginPath();if(x.roundRect)x.roundRect(X,Y,cw,h,18);else x.rect(X,Y,cw,h);x.fill();
+  pg.items.forEach(({i,h,c,y})=>{const X=pad+c*(cw+40),Y=170+y,gs=seatMap(i).filter(Boolean).concat(atTable(i.id).filter(g=>!seatMap(i).includes(g))),mt=mealTotals(gs);x.fillStyle='#f6f3ea';x.beginPath();if(x.roundRect)x.roundRect(X,Y,cw,h,18);else x.rect(X,Y,cw,h);x.fill();
    x.fillStyle='#1f3a5f';x.font='700 30px Outfit,Arial';x.fillText(fitText(x,tName(i),cw-44),X+22,Y+44);x.fillStyle='#5d6a79';x.font='20px Inter,Arial';x.fillText(fitText(x,`${gs.length} of ${i.seats} seats${Object.keys(mt).length?' · '+Object.entries(mt).map(([a,n])=>n+' '+a).join(', '):''}`,cw-44),X+22,Y+74);
-   gs.forEach((g,j)=>{const mc=mealColor(g.m),yy=Y+112+j*lh;if(mc){x.fillStyle=mc;x.beginPath();x.arc(X+30,yy-8,7,0,7);x.fill()}x.font='24px Inter,Arial';x.fillStyle='#17222f';x.fillText(fitText(x,g.n,cw-170),X+46,yy);if(g.m){x.fillStyle='#8a97a8';x.font='19px Inter,Arial';x.textAlign='right';x.fillText(fitText(x,g.m,110),X+cw-22,yy);x.textAlign='left'}})});
+   gs.forEach((g,j)=>{const mc=mealColor(g.m),yy=Y+112+j*lh;if(mc){x.fillStyle=mc;x.beginPath();x.arc(X+30,yy-8,7,0,7);x.fill()}x.font='24px Inter,Arial';x.fillStyle='#17222f';const nm=fitText(x,g.n,g.al?cw-300:cw-170);x.fillText(nm,X+46,yy);if(g.al){const w=x.measureText(nm).width;x.font='600 18px Inter,Arial';x.fillStyle='#d64545';x.fillText(fitText(x,' ⚠ '+g.al,cw-190-w),X+46+w,yy)}if(g.m){x.fillStyle='#8a97a8';x.font='19px Inter,Arial';x.textAlign='right';x.fillText(fitText(x,g.m,110),X+cw-22,yy);x.textAlign='left'}})});
   x.fillStyle='#9aa7b6';x.font='18px Inter,Arial';x.fillText(BRAND.name||'Made with Room Layout Studio',pad,H-40)})});
  const A=seatedAll.slice().sort((a,b)=>a.n.localeCompare(b.n)),tm=new Map(seatTables().map(i=>[i.id,tName(i)])),ROWS=34,perPage=ROWS*2,escorts=[];
  for(let p=0;p<Math.max(1,Math.ceil(A.length/perPage));p++){const part=A.slice(p*perPage,(p+1)*perPage),per=Math.max(1,Math.ceil(part.length/2)),H2=PH,np=Math.ceil(A.length/perPage);
@@ -980,7 +1150,7 @@ function sheetPreview(pages,k){if(!pages.length)return;let cur=k||0,zoom=false;c
  show()}
 function previewSeating(){if(needPro('guests'))return;cleanList();if(!gl().some(g=>g.t)){if(gl().length)return guestsUI('Seat your guests first: tap Auto-seat, or pick a table next to each name.');return guestsUI()}sheetPreview(makeSheets(),0)}
 $('#guestsBtn').onclick=()=>guestsUI();
-$('#side').addEventListener('click',e=>{if(e.target.id==='pvSeat')previewSeating();if(e.target.id==='gopen')guestsUI();if(e.target.id==='tgOpen'&&sel)tableGuestsUI(sel)});
+$('#side').addEventListener('click',e=>{if(e.target.id==='suOpen')setupUI();if(e.target.id==='pvSeat')previewSeating();if(e.target.id==='gopen')guestsUI();if(e.target.id==='tgOpen'&&sel)tableGuestsUI(sel);if(e.target.id==='sbOpen'&&!needPro('guests'))seatMode(true)});
 $('#side').addEventListener('change',e=>{if(e.target.id!=='gaddsel'||!+e.target.value)return;const g=gl().find(x=>x.id==e.target.value);if(!g||!sel)return;snapshot();g.t=sel;render()});
 {const _gen=gen;gen=function(k){_gen(k);if(S.list&&S.list.some(g=>g.t)){autoSeat(true);toast('Tables changed, so your guests were re-seated.')}}}
 
@@ -989,29 +1159,72 @@ const shareURL=t=>location.origin+location.pathname+'?view='+t;
 const fmtWhen=d=>{try{return new Date(d).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){return''}};
 const KIND={approve:['Approved','var(--ok)'],change:['Changes requested','var(--amber)'],comment:['Comment','var(--mute)']};
 const cmtHTML=c=>`<div class="cmt"><div><b>${esc(c.author)}</b> <span class="tag" style="color:${KIND[c.kind][1]}">${KIND[c.kind][0]}</span> <span class="note">${fmtWhen(c.at||c.created_at)}</span></div>${c.body?`<div>${esc(c.body)}</div>`:''}</div>`;
-async function shareDot(){if(VIEW||ACC.state!=='ready'||!S.cloudId)return;const{count}=await sb.from('share_comments').select('id',{count:'exact',head:true}).eq('layout_id',S.cloudId).eq('seen',false);$('#shareBtn').classList.toggle('dot',!!count)}
-async function shareUI(msg=''){if(needPro('share'))return;if(ACC.state!=='ready'){planUI('Sign in to send your client or venue a live link to this plan.');return}
- openM('<h2>Share</h2><p class="note">Getting your link…</p>');
- if(!S.cloudId){const{data,error}=await sb.from('layouts').insert({name:S.name||'Untitled event',data:S}).select('id').single();if(error)return openM(`<h2>Share</h2><p class="note">Couldn't save this event first: ${esc(error.message)}</p><div class="chips"><button class="chip" data-close>Close</button></div>`);S.cloudId=data.id;persist()}
- await sb.from('layouts').update({name:S.name||'Untitled event',data:S,updated_at:new Date().toISOString()}).eq('id',S.cloudId);
- const{data:row}=await sb.from('layouts').select('share_on,share_guests,share_token').eq('id',S.cloudId).single();
- const{data:C}=await sb.from('share_comments').select('author,body,kind,created_at,seen').eq('layout_id',S.cloudId).order('created_at',{ascending:false}).limit(100);
- const on=row&&row.share_on,url=on?shareURL(row.share_token):'';
- openM(`<h2>Share this plan</h2><p class="note">Send your client, venue or team a live link. They see the floor plan on any phone or laptop, with no account, and can approve it or ask for changes. Your edits show up for them automatically.</p>
- ${msg?`<p class="okmsg">${esc(msg)}</p>`:''}
+// ---------- team: invite people to edit, live updates, who's here, team comments ----------
+const myEmail=()=>(ACC.email||'').toLowerCase();
+const shortName=e=>{e=String(e||'');const n=e.includes('@')?e.split('@')[0]:e;return n.replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()).slice(0,24)};
+const seenKey=()=>'rls-seen-'+S.cloudId;
+function markSeen(){try{localStorage.setItem(seenKey(),String(Date.now()))}catch(e){}}
+async function shareDot(){if(VIEW||ACC.state!=='ready'||!S.cloudId)return;let since=0;try{since=+localStorage.getItem(seenKey())||0}catch(e){}
+ const{data}=await sb.from('share_comments').select('author,created_at').eq('layout_id',S.cloudId).gt('created_at',new Date(since||0).toISOString()).limit(50);
+ const n=(data||[]).filter(c=>String(c.author).toLowerCase()!==myEmail()).length;$('#shareBtn').classList.toggle('dot',!!n);$('#shareBtn').dataset.n=n||''}
+let WATCH=null,CH=null,REMOTE=false,LASTEDIT=0,WHO=[];
+function teamWatch(){if(VIEW||!sb||ACC.state!=='ready'||!S.cloudId){if(CH){sb.removeChannel(CH);CH=null;WATCH=null;whoBar([])}return}if(WATCH===S.cloudId)return;
+ if(CH)sb.removeChannel(CH);WATCH=S.cloudId;const id=S.cloudId;
+ CH=sb.channel('ev:'+id,{config:{presence:{key:myEmail()||'me'}}})
+  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'layouts',filter:'id=eq.'+id},p=>{const n=p.new;if(!n||!n.data||String(n.last_editor||'').toLowerCase()===myEmail())return;
+   if(Date.now()-LASTEDIT<3500||act||M.classList.contains('on')&&/Guest|Table|Check/.test(MC.querySelector('h2')?.textContent||'')){PENDING=n;return}applyRemote(n)})
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'share_comments',filter:'layout_id=eq.'+id},p=>{const c=p.new;if(!c||String(c.author).toLowerCase()===myEmail())return;shareDot();toast(`${c.kind==='approve'?'✅ Approved by':c.kind==='change'?'✏️ Changes requested by':'💬'} ${shortName(c.author)}${c.body?': '+c.body.slice(0,80):''}`,5000)})
+  .on('presence',{event:'sync'},()=>{const st=CH.presenceState();whoBar(Object.keys(st).filter(k=>k!==myEmail()))})
+  .subscribe(s=>{if(s==='SUBSCRIBED')CH.track({at:Date.now()})})}
+let PENDING=null;setInterval(()=>{teamWatch();if(PENDING&&Date.now()-LASTEDIT>3500&&!act){const n=PENDING;PENDING=null;applyRemote(n)}},2000);
+function applyRemote(n){REMOTE=true;try{const keepSel=sel,keepId=S.cloudId;S=n.data;S.cloudId=keepId;S.name=n.name;ensureRoom(S);uid=Math.max(uid,...allItems().map(i=>(+i.id||0)+1));sel=S.items.some(i=>i.id===keepSel)?keepSel:null;$('#evname').value=S.name||'';render();toast(`Updated by ${shortName(n.last_editor)}`,1800)}finally{REMOTE=false}}
+function whoBar(list){WHO=list;let el=$('#whobar');if(!el){el=document.createElement('div');el.id='whobar';$('#stage').appendChild(el)}el.hidden=!list.length;el.innerHTML=list.slice(0,4).map(e=>`<span title="${esc(e)} is here">${esc(shortName(e).split(' ').map(w=>w[0]).join('').slice(0,2))}</span>`).join('')+(list.length>4?`<span>+${list.length-4}</span>`:'')+`<em>${list.length===1?esc(shortName(list[0]))+' is here':list.length+' here'}</em>`}
+async function shareUI(msg=''){if(ACC.state!=='ready'){if(needPro('share'))return;planUI('Sign in to share this plan with your team or client.');return}
+ openM('<h2>Share</h2><p class="note">Loading…</p>');
+ if(!S.cloudId){if(needPro('share'))return;const{data,error}=await sb.from('layouts').insert({name:S.name||'Untitled event',data:S}).select('id').single();if(error)return openM(`<h2>Share</h2><p class="note">Couldn't save this event first: ${esc(error.message)}</p>`);S.cloudId=data.id;persist()}
+ await sb.from('layouts').update({name:S.name||'Untitled event',data:S,updated_at:new Date().toISOString(),last_editor:myEmail()}).eq('id',S.cloudId);
+ const[{data:row},{data:C},{data:T}]=await Promise.all([sb.from('layouts').select('user_id,share_on,share_guests,share_token').eq('id',S.cloudId).single(),sb.from('share_comments').select('author,body,kind,created_at').eq('layout_id',S.cloudId).order('created_at',{ascending:false}).limit(100),sb.from('layout_members').select('email,role').eq('layout_id',S.cloudId).order('created_at')]);
+ const owner=row&&row.user_id===ACC.uid,on=row&&row.share_on,url=on?shareURL(row.share_token):'',invite=location.origin+location.pathname+'?event='+S.cloudId;
+ const team=T||[];teamWatch();markSeen();$('#shareBtn').classList.remove('dot');
+ openM(`<h2>Share</h2>${msg?`<p class="okmsg">${esc(msg)}</p>`:''}
+ <h3 class="gh" style="margin-top:4px">Your team <span>can open and work on this event</span></h3>
+ ${owner?`<div class="row" style="gap:6px"><input id="tmE" type="email" inputmode="email" enterkeyhint="send" placeholder="teammate@email.com" style="flex:1;width:auto"><select id="tmR" style="height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:14px"><option value="edit">Can edit</option><option value="view">Can view</option></select><button class="btn pri" id="tmAdd">Invite</button></div>`:`<p class="note">Shared with you by the event owner.</p>`}
+ ${team.length?team.map(m=>`<div class="grow"><span class="seatno">${esc(shortName(m.email).split(' ').map(w=>w[0]).join('').slice(0,2))}</span><div class="gn"><b>${esc(m.email)}${m.email===myEmail()?' (you)':''}</b><small>${m.role==='edit'?'Can edit':'Can view'}${WHO.includes(m.email)?' · <span style="color:var(--ok)">here now</span>':''}</small></div>${owner?`<button class="chip" data-tmrole="${esc(m.email)}">${m.role==='edit'?'Make view only':'Allow editing'}</button><button class="gx" data-tmdel="${esc(m.email)}" aria-label="Remove ${esc(m.email)}">×</button>`:''}</div>`).join(''):`<p class="note">${owner?'Invite your coordinator, venue manager or chef. They sign in with that email and see this event in their Events list. Edits show up live for everyone.':''}</p>`}
+ ${owner&&team.length?`<div class="chips"><button class="chip" id="tmLink">Copy invite link</button>${navigator.share?'<button class="chip" id="tmSend">Send invite…</button>':''}</div>`:''}
+ ${owner?`<h3 class="gh" style="margin-top:16px">Client link <span>view only, no account needed</span></h3>
  ${on?`<div class="row"><input id="shUrl" readonly value="${esc(url)}" style="flex:1;width:auto;font-size:14px"><button class="btn pri" id="shCopy">Copy</button></div>
  <div class="chips">${navigator.share?'<button class="chip on" id="shSend">Send…</button>':''}<a class="chip" href="${esc(url)}" target="_blank" rel="noopener">Preview</a><button class="chip" id="shOff">Turn off link</button></div>
  <div class="row"><label for="shG">Show guest names and seats</label><input id="shG" type="checkbox" ${row.share_guests?'checked':''} style="width:22px;height:22px"></div>`
- :`<div class="row"><label for="shG">Show guest names and seats</label><input id="shG" type="checkbox" style="width:22px;height:22px"></div><div class="chips"><button class="chip on" id="shOn">Create link</button></div>`}
- <h2 style="margin-top:14px">Feedback</h2>${C&&C.length?C.map(cmtHTML).join(''):'<p class="note">No feedback yet. Approvals and change requests show up here.</p>'}
- <div class="chips"><button class="chip" data-close>Done</button></div>`);
- const set=async(o,g,m)=>{const{error}=await sb.rpc('set_share',{p_layout:S.cloudId,p_on:o,p_guests:g});shareUI(error?(/pro/.test(error.message)?'Sharing is a Pro feature.':'Could not update the link: '+error.message):m)};
- $('#shOn')&&($('#shOn').onclick=()=>set(true,$('#shG').checked,'Your link is ready.'));
+ :`<p class="note">Your client sees the plan on any phone, finds their seat, and can approve it or ask for changes.</p><div class="row"><label for="shG">Show guest names and seats</label><input id="shG" type="checkbox" style="width:22px;height:22px"></div><div class="chips"><button class="chip on" id="shOn">Create client link</button></div>`}`:''}
+ <h3 class="gh" style="margin-top:16px">Comments</h3>
+ <div class="row" style="gap:6px;align-items:flex-end"><textarea id="tmC" rows="2" enterkeyhint="send" placeholder="Note for the team, e.g. Linens arrive at 2pm" style="flex:1;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)"></textarea><button class="btn pri" id="tmPost">Post</button></div>
+ ${C&&C.length?C.map(c=>cmtHTML({...c,author:c.author.includes('@')?shortName(c.author):c.author})).join(''):'<p class="note">No comments yet. Client approvals and change requests show up here too.</p>'}`);
+ const reload=m=>shareUI(m);
+ if($('#tmAdd')){const add=async()=>{if(needPro('share'))return;const e=$('#tmE').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){$('#tmE').focus();toast('Type their email address.');return}if(e===myEmail())return toast("That's you.");
+  const{error}=await sb.from('layout_members').upsert({layout_id:S.cloudId,email:e,role:$('#tmR').value,invited_by:ACC.uid});if(error)return reload(/row-level|pro/i.test(error.message)?'Inviting a team is a Pro feature.':'Could not invite: '+error.message);
+  const text=`You're invited to work on "${S.name||'our event'}" in Room Layout Studio. Open this link and sign in with ${e}: ${invite}`;
+  if(navigator.share&&/Mobi|iPhone|iPad|Android/i.test(navigator.userAgent)){try{await navigator.share({title:'Room Layout Studio invite',text})}catch(_){}}else{try{await navigator.clipboard.writeText(text);toast('Invite message copied. Paste it in an email or text.',4000)}catch(_){}}
+  reload(`${e} added. Send them the invite link so they can sign in.`)};$('#tmAdd').onclick=add;$('#tmE').onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();add()}}}
+ MC.querySelectorAll('[data-tmdel]').forEach(b=>b.onclick=async()=>{if(!confirmDel(b,''))return;await sb.from('layout_members').delete().eq('layout_id',S.cloudId).eq('email',b.dataset.tmdel);reload(`${b.dataset.tmdel} removed.`)});
+ MC.querySelectorAll('[data-tmrole]').forEach(b=>b.onclick=async()=>{const m=team.find(x=>x.email===b.dataset.tmrole);await sb.from('layout_members').update({role:m.role==='edit'?'view':'edit'}).eq('layout_id',S.cloudId).eq('email',m.email);reload()});
+ const inviteText=`You're invited to work on "${S.name||'our event'}" in Room Layout Studio. Open this link and sign in with the email I invited: ${invite}`;
+ if($('#tmLink'))$('#tmLink').onclick=async()=>{try{await navigator.clipboard.writeText(inviteText);$('#tmLink').textContent='Copied'}catch(e){toast(invite,8000)}};
+ if($('#tmSend'))$('#tmSend').onclick=()=>navigator.share({title:'Room Layout Studio invite',text:inviteText}).catch(()=>{});
+ const post=async()=>{const t=$('#tmC').value.trim();if(!t)return;$('#tmPost').disabled=true;const{error}=await sb.from('share_comments').insert({layout_id:S.cloudId,author:myEmail(),body:t.slice(0,1000),kind:'comment'});if(error){$('#tmPost').disabled=false;return toast('Could not post: '+error.message)}reload()};
+ $('#tmPost').onclick=post;$('#tmC').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();post()}};
+ if(!owner)return;
+ const set=async(o,g,m)=>{const{error}=await sb.rpc('set_share',{p_layout:S.cloudId,p_on:o,p_guests:g});reload(error?(/pro/.test(error.message)?'Client links are a Pro feature.':'Could not update the link: '+error.message):m)};
+ $('#shOn')&&($('#shOn').onclick=()=>{if(needPro('share'))return;set(true,$('#shG').checked,'Your client link is ready.')});
  $('#shOff')&&($('#shOff').onclick=()=>set(false,$('#shG').checked,'Link turned off. Anyone who has it now sees nothing.'));
  if(on)$('#shG').onchange=()=>set(true,$('#shG').checked,$('#shG').checked?'Guest names are now visible on the link.':'Guest names are hidden on the link.');
  $('#shCopy')&&($('#shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('#shCopy').textContent='Copied'}catch(e){$('#shUrl').select()}});
- $('#shSend')&&($('#shSend').onclick=()=>navigator.share({title:S.name||'Floor plan',text:`Here's the floor plan for ${S.name||'your event'}. You can approve it or ask for changes right on the page.`,url}).catch(()=>{}));
- if(C&&C.some(c=>!c.seen)){await sb.from('share_comments').update({seen:true}).eq('layout_id',S.cloudId).eq('seen',false);$('#shareBtn').classList.remove('dot')}}
+ $('#shSend')&&($('#shSend').onclick=()=>navigator.share({title:S.name||'Floor plan',text:`Here's the floor plan for ${S.name||'your event'}. You can approve it or ask for changes right on the page.`,url}).catch(()=>{}))}
+// opening an invite link: ?event=<id>
+let INVITE=new URLSearchParams(location.search).get('event');
+async function openInvite(){if(!INVITE||ACC.state!=='ready')return;const id=INVITE;INVITE=null;try{history.replaceState(null,'',location.pathname)}catch(e){}
+ const{data,error}=await sb.from('layouts').select('id,name,data').eq('id',id).maybeSingle();if(error||!data){toast("That event isn't shared with this email. Ask the owner to invite the email you signed in with.",7000);return}
+ snapshot();S=data.data;S.cloudId=data.id;S.name=data.name;ensureRoom(S);uid=Math.max(1,...allItems().map(i=>(+i.id||0)+1));$('#evname').value=S.name||'';sel=null;closeM();render();fit();teamWatch();toast(`Opened ${data.name}. Edits save for the whole team.`,4000)}
+
 $('#shareBtn').onclick=()=>shareUI();
 // client view
 let SH=null,VQ='';
@@ -1032,6 +1245,7 @@ function viewSide(){const T=totals(),it=S.items.find(i=>i.id===sel),L=S.list||[]
  h+=`<h2>Your feedback</h2><div class="row"><label for="vname">Your name</label><input id="vname" type="text" maxlength="60" value="${esc(nm)}"></div><textarea id="vbody" rows="3" maxlength="1000" placeholder="Anything to change? e.g. move the bar closer to the patio doors" style="width:100%;font:inherit;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)"></textarea>
  <div class="chips"><button class="chip on" data-vk="approve">Approve layout</button><button class="chip" data-vk="change">Request changes</button><button class="chip" data-vk="comment">Comment</button></div><p class="note" id="vmsg"></p>`;
  const C=(SH&&SH.comments)||[];if(C.length)h+=`<h2>Conversation</h2>${C.slice().reverse().map(cmtHTML).join('')}`;
+ if(S.timeline&&S.timeline.length)h+=tlHTML(true);
  h+=`<p class="note" style="margin-top:16px">Made with <a href="https://upgreatevents.com/studio/" target="_blank" rel="noopener">Room Layout Studio</a></p>`;
  $('#side').innerHTML=h;
  const f=$('#vfind');if(f)f.oninput=()=>{VQ=f.value;const p=f.selectionStart;viewSide();const n=$('#vfind');n.focus();n.setSelectionRange(p,p)};
@@ -1044,8 +1258,8 @@ function viewSide(){const T=totals(),it=S.items.find(i=>i.id===sel),L=S.list||[]
   SH.comments.push({author:n,body,kind:k,at:new Date().toISOString()});viewSide();$('#vmsg').textContent=k==='approve'?'Thank you! Your planner has been told you approved it.':'Sent to your planner.'})}
 
 // ---------- 3D view (Pro) ----------
-function chairSpots(it){const c=CAT[it.t],d=dims(it),o=[];if(!it.seats)return o;
- if(c.kind==='round'){const R=d.w/2;for(let k=0;k<it.seats;k++){const a=k/it.seats*Math.PI*2-Math.PI/2;o.push([Math.cos(a)*(R+.75),Math.sin(a)*(R+.75),Math.cos(a),Math.sin(a)])}}
+function chairSpots(it){const c=CAT[it.t],d=dims(it),o=[];if(c.row){const n=rowSeats(it);for(let q=0;q<n;q++)o.push([-d.w/2+(q+.5)*d.w/n,0,0,1]);return o}if(!it.seats)return o;
+ if(c.kind==='round'){const R=d.w/2;for(let k=0;k<it.seats;k++){const a=rAng(c,k,it.seats);o.push([Math.cos(a)*(R+.75),Math.sin(a)*(R+.75),Math.cos(a),Math.sin(a)])}}
  else if(c.kind==='rect'){const hw=d.w/2,hl=d.l/2,cap=sideCap(it),n=it.seats,sides=c.oneSide?1:2,ends=Math.max(0,n-cap*sides),per=Math.min(cap,Math.ceil((n-Math.min(ends,2))/sides));let rem=n-Math.min(ends,2);
   for(let sd=0;sd<sides;sd++){const k=Math.min(per,rem);rem-=k;for(let q=0;q<k;q++)o.push([-hw+(q+.5)*d.w/k,sd?hl+.6:-hl-.6,0,sd?1:-1])}
   if(ends>0)o.push([-hw-.6,0,-1,0]);if(ends>1)o.push([hw+.6,0,1,0])}
@@ -1086,8 +1300,10 @@ async function view3D(fromId){if(!VIEW&&needPro('3d'))return;if(V3)V3.close();
   else if(c.door){const m=mesh(new THREE.BoxGeometry(d.w,7.5,.7),M('#7a5c2e'),it.x,3.75,it.y,-it.r*Math.PI/180,false);walls.add(m);return}
   else if(it.t==='colm'){add(new THREE.CylinderGeometry(d.w/2,d.w/2,WH,20),wm,0,WH/2,0)}
   else if(c.round){add(new THREE.CylinderGeometry(d.w/2,d.w/2,2.5,28),cloth,0,1.25,0);if(it.t==='cake')[[.75,.55],[.55,.5],[.38,.45]].reduce((y,[r,h])=>{add(new THREE.CylinderGeometry(r,r,h,24),M('#fffaf0'),0,y+h/2,0);return y+h},2.5);else add(new THREE.CylinderGeometry(d.w/2-.2,d.w/2-.2,.8,24),M(c.col),0,2.9,0)}
-  else{const h=it.t==='stg'?2:it.t==='bar'?3.6:it.t==='lounge'?1.6:it.t==='pod'?3.8:3;add(new THREE.BoxGeometry(d.w,h,d.l),M(c.col,{roughness:.55}),0,h/2,0);if(it.t==='stg'||it.t==='dj')focusPts.push([it,it.t==='stg'?3:1]);if(it.t==='bar')focusPts.push([it,.5])}
-  const gs=(S.list||[]).filter(q=>q.t===it.id);
+  else if(c.row||c.text){}
+  else if(it.t==='plant'){add(new THREE.CylinderGeometry(.6,.45,1.4,14),M('#8a6d5b'),0,.7,0);add(new THREE.SphereGeometry(d.w/2+.3,14,10),M(c.col),0,2.8,0)}
+  else{const h=it.t==='stg'?2:it.t==='bar'?3.6:it.t==='lounge'?1.6:it.t==='pod'?3.8:it.t==='drape'?8:it.t==='scr'?8:it.t==='pb'?7:it.t==='av'?4:it.t==='reg'?2.5:3;add(new THREE.BoxGeometry(d.w,h,d.l),M(c.col,{roughness:.55}),0,h/2,0);if(it.t==='stg'||it.t==='dj')focusPts.push([it,it.t==='stg'?3:1]);if(it.t==='bar')focusPts.push([it,.5])}
+  const gs=c.kind==='feature'?[]:seatMap(it);
   // all chairs of a table drawn in two instanced batches: thousands of chairs stay smooth on phones
   const sp=chairSpots(it);if(sp.length){const n=sp.length,cu=new THREE.InstancedMesh(G3.seat,cushionI,n),fr=new THREE.InstancedMesh(G3.frame,frameI,n),q=new THREE.Quaternion(),one=new THREE.Vector3(1,1,1),up=new THREE.Vector3(0,1,0),mx=new THREE.Matrix4(),cc=new THREE.Color();
    sp.forEach(([x,y,ox,oy],k)=>{const ang=Math.atan2(ox,oy),col=gs[k]?(mealColor(gs[k].m)||'#1f3a5f'):null;q.setFromAxisAngle(up,ang);
@@ -1113,7 +1329,7 @@ async function view3D(fromId){if(!VIEW&&needPro('3d'))return;if(V3)V3.close();
   // look across the table toward the room's focus (stage, dance floor), unless it's behind you
   const toT=new THREE.Vector3(it.x-eye.x,0,it.y-eye.z).normalize(),toF=new THREE.Vector3(f.x-eye.x,0,f.z-eye.z).normalize();const look=(toF.dot(toT)>-.2?toF:toT).add(new THREE.Vector3(0,-.12,0));
   ctl.autoRotate=false;wallsUp=true;setWalls();setMode('seat');selEl.value=it.id;
-  const g=(S.list||[]).filter(q=>q.t===it.id)[k];ov.querySelector('.v3who').innerHTML=`<b>${esc(tName(it))} · seat ${k+1} of ${n}</b>${g?`<span>${dot(mealColor(g.m))}${esc(g.n)}${g.m?' · '+esc(g.m):''}</span>`:'<span>Open seat</span>'}`;
+  const g=seatMap(it)[k];ov.querySelector('.v3who').innerHTML=`<b>${esc(tName(it))} · seat ${k+1} of ${n}</b>${g?`<span>${dot(mealColor(g.m))}${esc(g.n)}${g.m?' · '+esc(g.m):''}</span>`:'<span>Open seat</span>'}`;
   go(eye,eye.clone().add(look.multiplyScalar(.05)),tw||mode3==='seat'?650:1000)};
  const sitTable=it=>{const n=chairSpots(it).length;if(!n)return;const f=focusV();let best=0,bd=-1e9;for(let k=0;k<n;k++){const w=seatWorld(it,k);const toF=new THREE.Vector3(f.x-w.x,0,f.z-w.z).normalize(),toT=new THREE.Vector3(it.x-w.x,0,it.y-w.z).normalize();const s=toF.dot(toT)-Math.hypot(f.x-w.x,f.z-w.z)*.01;if(s>bd){bd=s;best=k}}sit(it,best)};
  let wallsUp=false;const setWalls=()=>{walls.scale.y=wallsUp?1:.32;ov.querySelector('[data-v3=walls]').textContent=wallsUp?'Walls down':'Walls up';needs=true};
@@ -1149,8 +1365,85 @@ async function view3D(fromId){if(!VIEW&&needPro('3d'))return;if(V3)V3.close();
 $('#v3Btn').onclick=()=>view3D();
 $('#side').addEventListener('click',e=>{if(e.target.id==='v3from'&&sel)view3D(sel)});
 
+// ---------- several layouts per event (ceremony, cocktail hour, reception) & saved rooms ----------
+function ensurePlans(o=S){if(!Array.isArray(o.plans)||!o.plans.length){o.plans=[{id:1,name:'Main layout'}];o.pi=1}if(!o.plans.some(p=>p.id===o.pi))o.pi=o.plans[0].id;return o.plans}
+const curPlan=()=>ensurePlans().find(p=>p.id===S.pi);
+function stashPlan(){const p=curPlan();p.seats={};gl().forEach(g=>{if(g.t)p.seats[g.id]=[g.t,g.s]});delete p.room;delete p.items}
+function loadPlan(p){S.room=p.room||S.room;S.items=p.items||[];delete p.room;delete p.items;const st=p.seats||{};gl().forEach(g=>{const v=st[g.id];g.t=v?v[0]:0;g.s=v&&v[1]!=null?v[1]:undefined});S.pi=p.id}
+function switchPlan(id){const to=ensurePlans().find(p=>p.id===id);if(!to||to.id===S.pi)return;const from=curPlan();from.room=S.room;from.items=S.items;stashPlan();from.room=S.room;from.items=S.items;loadPlan(to);
+ ensureRoom(S);uid=Math.max(uid,...allItems().map(i=>(+i.id||0)+1));sel=null;editing=false;computeGeo();render();fit();planPill()}
+function allItems(){return[...S.items,...ensurePlans().flatMap(p=>p.items||[])]}
+function newPlan(name,copy){if(!VIEW)snapshot();const from=curPlan();const room=JSON.parse(JSON.stringify(S.room));const items=copy?JSON.parse(JSON.stringify(S.items)).map(i=>({...i,id:uid++})):JSON.parse(JSON.stringify(S.items.filter(i=>CAT[i.t]&&(CAT[i.t].door||CAT[i.t].fixed)))).map(i=>({...i,id:uid++}));
+ const id=Math.max(...ensurePlans().map(p=>p.id))+1;const map={};if(copy)S.items.forEach((it,k)=>map[it.id]=items[k].id);const seats={};if(copy)gl().forEach(g=>{if(g.t&&map[g.t])seats[g.id]=[map[g.t],g.s]});
+ S.plans.push({id,name,room,items,seats});switchPlan(id)}
+function plansUI(msg=''){const P=ensurePlans();
+ openM(`<h2>Layouts</h2><p class="note">One event, several setups: ceremony, cocktail hour, reception, or a flip. The guest list and menu are shared; each layout keeps its own room, tables and seating.</p>${msg?`<p class="okmsg">${esc(msg)}</p>`:''}
+ ${P.map(p=>`<div class="planrow ${p.id===S.pi?'on':''}"><button class="glink" data-plgo="${p.id}"><b>${esc(p.name)}</b><small>${p.id===S.pi?'Open now':((p.items||[]).filter(i=>CAT[i.t]&&CAT[i.t].kind!=='feature').length+' tables')}</small></button><button class="chip" data-plren="${p.id}">Rename</button>${P.length>1?`<button class="chip" data-pldel="${p.id}" style="color:var(--red)">Delete</button>`:''}</div>`).join('')}
+ <h3 style="margin-top:14px">Add a layout</h3><div class="row"><input id="plName" type="text" enterkeyhint="done" placeholder="e.g. Ceremony, Cocktail hour" autocapitalize="words" style="flex:1;width:auto"></div>
+ <div class="chips"><button class="chip on" id="plCopy">Copy this layout</button><button class="chip" id="plBlank">Empty room</button>${['Ceremony','Cocktail hour','Reception','Flip'].filter(n=>!P.some(p=>p.name===n)).map(n=>`<button class="chip" data-plq="${n}">+ ${n}</button>`).join('')}</div>`);
+ const nm=()=>$('#plName').value.trim().slice(0,40)||`Layout ${P.length+1}`;
+ $('#plCopy').onclick=()=>{if(needPro('plans'))return;newPlan(nm(),true);closeM();toast('New layout made from a copy. Rearrange it for the flip.')};
+ $('#plBlank').onclick=()=>{if(needPro('plans'))return;newPlan(nm(),false);closeM();toast('New layout with the same room. Add tables or tap ✨ AI.')};
+ MC.querySelectorAll('[data-plq]').forEach(b=>b.onclick=()=>{if(needPro('plans'))return;newPlan(b.dataset.plq,b.dataset.plq==='Reception'||b.dataset.plq==='Flip');closeM();toast(`${b.dataset.plq} layout added.`)});
+ MC.querySelectorAll('[data-plgo]').forEach(b=>b.onclick=()=>{switchPlan(+b.dataset.plgo);closeM()});
+ MC.querySelectorAll('[data-plren]').forEach(b=>b.onclick=()=>{const p=P.find(x=>x.id==b.dataset.plren);const row=b.parentElement;row.innerHTML=`<input type="text" value="${esc(p.name)}" enterkeyhint="done" style="flex:1;height:42px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink)"><button class="chip on">Save</button>`;const i=row.querySelector('input');i.focus();i.select();const sv=()=>{p.name=i.value.trim().slice(0,40)||p.name;persist();planPill();plansUI()};row.querySelector('button').onclick=sv;i.onkeydown=e=>{if(e.key==='Enter')sv()}});
+ MC.querySelectorAll('[data-pldel]').forEach(b=>b.onclick=()=>{if(!confirmDel(b,''))return;const id=+b.dataset.pldel;snapshot();if(id===S.pi){const other=P.find(p=>p.id!==id);switchPlan(other.id)}S.plans=S.plans.filter(p=>p.id!==id);persist();planPill();plansUI('Layout deleted.')})}
+function planPill(){let el=$('#planpill');if(!el){el=document.createElement('button');el.id='planpill';el.onclick=()=>{if(VIEW)return viewPlans();plansUI()};$('#stage').appendChild(el)}
+ const P=ensurePlans(),p=curPlan();el.hidden=(VIEW&&P.length<2)||editing||!!mode||SEATM;el.innerHTML=`<span>▦</span> ${esc(p.name)}${P.length>1?` <b>${P.findIndex(x=>x.id===p.id)+1}/${P.length}</b>`:''} <span class="caret">▾</span>`;document.body.classList.toggle('pplans',!el.hidden)}
+function viewPlans(){const P=ensurePlans();openM(`<h2>Layouts</h2>${P.map(p=>`<button class="planrow glink ${p.id===S.pi?'on':''}" data-plgo="${p.id}" style="width:100%"><b>${esc(p.name)}</b></button>`).join('')}`);MC.querySelectorAll('[data-plgo]').forEach(b=>b.onclick=()=>{switchPlan(+b.dataset.plgo);closeM()})}
+// saved rooms: reuse a venue's room shape (with its doors and columns) for any event
+function roomLib(){try{return JSON.parse(localStorage.getItem('rls-rooms')||'[]')}catch(e){return[]}}
+function saveRoomLib(a){try{localStorage.setItem('rls-rooms',JSON.stringify(a.slice(0,60)))}catch(e){toast('Could not save: storage is full.')}}
+function saveRoomTemplate(name){const r=JSON.parse(JSON.stringify(S.room));const fixed=JSON.parse(JSON.stringify(S.items.filter(i=>CAT[i.t]&&(CAT[i.t].door||CAT[i.t].fixed))));const L=roomLib().filter(x=>x.name!==name);L.unshift({name,room:r,fixed,at:Date.now()});saveRoomLib(L)}
+function useRoomTemplate(k){const t=roomLib()[k];if(!t)return;snapshot();S.room=JSON.parse(JSON.stringify(t.room));S.room.name=t.name;S.items=S.items.filter(i=>!(CAT[i.t]&&(CAT[i.t].door||CAT[i.t].fixed))).concat((t.fixed||[]).map(i=>({...i,id:uid++})));ensureRoom(S);computeGeo();S.items=S.items.filter(i=>CAT[i.t].door||CAT[i.t].fixed||inRoom(reach(i),.2));render();fit()}
+
+// ---------- setup & rental sheet ----------
+function linenFor(it){const c=CAT[it.t],d=dims(it);if(c.kind==='round'){const inch=Math.round(d.w*12);return it.t==='hb'?'120" round (highboy)':`${inch+60}" round`}if(c.kind==='rect'){return`${Math.round(d.l*12)+60}" × ${Math.round(d.w*12)+60}"`}return''}
+function countItems(items){const tables={},feats={},linens={};let chairs=0,seatedTables=0;
+ items.forEach(it=>{const c=CAT[it.t];if(!c)return;if(c.kind==='feature'){if(c.door||c.text)return;if(c.row){chairs+=rowSeats(it);return}const k=c.name+(c.resize?` (${fmtPair(dims(it).w,dims(it).l)})`:'');feats[k]=(feats[k]||0)+1;return}
+  const k=c.name+(c.custom?` (${c.kind==='round'?fmtLen(dims(it).w)+' round':fmtPair(dims(it).w,dims(it).l)})`:'');tables[k]=(tables[k]||0)+1;chairs+=it.seats||0;if(it.seats)seatedTables++;const ln=linenFor(it);if(ln)linens[ln]=(linens[ln]||0)+1});
+ return{tables,feats,linens,chairs,seatedTables}}
+function setupData(){const P=ensurePlans(),per=P.map(p=>({name:p.name,...countItems(p.id===S.pi?S.items:(p.items||[]))}));
+ const mx=k=>{const o={};per.forEach(x=>Object.entries(x[k]).forEach(([n,v])=>o[n]=Math.max(o[n]||0,v)));return o};
+ const need={tables:mx('tables'),feats:mx('feats'),linens:mx('linens'),chairs:Math.max(...per.map(x=>x.chairs))};need.napkins=need.chairs;return{per,need}}
+function setupUI(){const{per,need}=setupData(),multi=per.length>1,spare=n=>Math.ceil(n*.05);
+ const tbl=(o,unit='')=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="srow"><span>${esc(k)}</span><b>${v}${unit}</b></div>`).join('')||'<p class="note">None</p>';
+ const meals=mealTotals(gl().filter(g=>g.t&&g.rsvp!=='no')),al=gl().filter(g=>g.t&&g.al);
+ openM(`<h2>Setup & rentals</h2><p class="note">${multi?`Totals are the most you need at any one time across your ${per.length} layouts, so flips reuse the same pieces.`:'Everything to order and set for this layout.'} Spares are a suggested 5%.</p>
+ <div class="gstats" style="grid-template-columns:repeat(3,1fr)!important"><div><b>${Object.values(need.tables).reduce((a,b)=>a+b,0)}</b><span>tables</span></div><div><b>${need.chairs}</b><span>chairs + ${spare(need.chairs)} spare</span></div><div><b>${need.napkins}</b><span>napkins + ${spare(need.napkins)} spare</span></div></div>
+ <h3 class="gh">Tables</h3>${tbl(need.tables)}<h3 class="gh">Linens <span>floor length</span></h3>${tbl(need.linens)}<h3 class="gh">Room features</h3>${tbl(need.feats)}
+ ${Object.keys(meals).length?`<h3 class="gh">Kitchen</h3>${tbl(meals)}${al.length?`<div class="srow"><span style="color:var(--red)">⚠ Allergies</span><b>${al.length}</b></div><p class="note">${al.map(g=>`${esc(g.n)} (${esc(tName(S.items.find(i=>i.id===g.t)||{t:'r60'}))}): ${esc(g.al)}`).join('<br>')}</p>`:''}`:''}
+ ${multi?per.map(x=>`<details class="sdet"><summary>${esc(x.name)} · ${Object.values(x.tables).reduce((a,b)=>a+b,0)} tables, ${x.chairs} chairs</summary>${tbl(x.tables)}${tbl(x.feats)}</details>`).join(''):''}
+ <div class="chips" style="margin-top:14px"><button class="chip on" id="suPrev">👁 Preview & print</button><button class="chip" id="suCsv">CSV for the rental company</button></div>`);
+ $('#suPrev').onclick=()=>sheetPreview([{u:setupPNG(),name:'Setup & rentals',file:fileBase()+'-setup.png'}],0);
+ $('#suCsv').onclick=()=>{const rows=[['Section','Item','Quantity','Suggested spare']];Object.entries(need.tables).forEach(([k,v])=>rows.push(['Tables',k,v,'']));rows.push(['Chairs','Chairs',need.chairs,spare(need.chairs)]);Object.entries(need.linens).forEach(([k,v])=>rows.push(['Linens',k,v,'']));rows.push(['Linens','Napkins',need.napkins,spare(need.napkins)]);Object.entries(need.feats).forEach(([k,v])=>rows.push(['Features',k,v,'']));
+  const c=s=>/[",\n]/.test(s)?`"${String(s).replace(/"/g,'""')}"`:s;saveImg(new Blob([rows.map(r=>r.map(x=>c(String(x))).join(',')).join('\n')],{type:'text/csv'}),fileBase()+'-rentals.csv')}}
+function setupPNG(){const{per,need}=setupData(),W=1275,PH=1650,pad=60,spare=n=>Math.ceil(n*.05);const meals=mealTotals(gl().filter(g=>g.t&&g.rsvp!=='no')),al=gl().filter(g=>g.t&&g.al);
+ return sheetCanvas(W,PH,x=>{let y=84;x.fillStyle='#17222f';x.font='700 44px Outfit,Arial';x.fillText(fitText(x,S.name||'Event',W-pad*2),pad,y);y+=40;x.fillStyle='#5d6a79';x.font='24px Inter,Arial';x.fillText(fitText(x,['Setup & rentals',S.client,S.date,per.length>1?per.map(p=>p.name).join(' → '):''].filter(Boolean).join('  ·  '),W-pad*2),pad,y);y+=50;
+  const sec=(t,o,extra=[])=>{if(y>PH-140)return;x.fillStyle='#1f3a5f';x.font='700 28px Outfit,Arial';x.fillText(t,pad,y);y+=12;x.strokeStyle='#c9a227';x.lineWidth=3;x.beginPath();x.moveTo(pad,y);x.lineTo(W-pad,y);x.stroke();y+=36;
+   [...Object.entries(o).sort((a,b)=>b[1]-a[1]),...extra].forEach(([k,v,s2])=>{if(y>PH-100)return;x.fillStyle='#17222f';x.font='24px Inter,Arial';x.fillText(fitText(x,k,W-pad*2-260),pad+10,y);x.font='700 26px Inter,Arial';x.textAlign='right';x.fillText(String(v),W-pad-140,y);if(s2){x.font='20px Inter,Arial';x.fillStyle='#8a97a8';x.fillText(s2,W-pad,y)}x.textAlign='left';x.strokeStyle='#e9edf3';x.lineWidth=1;x.beginPath();x.moveTo(pad,y+12);x.lineTo(W-pad,y+12);x.stroke();y+=40});y+=20};
+  sec('Tables & chairs',need.tables,[['Chairs',need.chairs,`+${spare(need.chairs)} spare`]]);sec('Linens (floor length)',need.linens,[['Napkins',need.napkins,`+${spare(need.napkins)} spare`]]);sec('Room features',need.feats);
+  if(Object.keys(meals).length)sec('Kitchen',meals,al.length?[['Allergies (see guest list)',al.length]]:[]);
+  x.fillStyle='#9aa7b6';x.font='18px Inter,Arial';x.fillText(BRAND.name||'Made with Room Layout Studio',pad,PH-40)})}
+
+// ---------- run of show ----------
+const tl=()=>S.timeline||(S.timeline=[]);
+const fmtT=t=>{if(!/^\d\d:\d\d$/.test(t||''))return t||'';const[h,m]=t.split(':').map(Number);return`${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+const tlSorted=()=>tl().slice().sort((a,b)=>String(a.t).localeCompare(String(b.t)));
+let TLE=null;
+function tlHTML(ro){const P=ensurePlans(),L=tlSorted();
+ return`<h2>Run of show</h2>${L.length?`<div class="tl">${L.map(r=>TLE===r.id&&!ro?tlForm(r):`<${ro?'div':'button'} class="tlrow" ${ro?'':`data-tle="${r.id}"`}><b>${esc(fmtT(r.t))}</b><span>${esc(r.x)}${r.pi&&P.length>1&&P.find(p=>p.id===r.pi)?` <em>${esc(P.find(p=>p.id===r.pi).name)}</em>`:''}</span></${ro?'div':'button'}>`).join('')}</div>`:`<p class="note">${ro?'No timeline yet.':'Add the moments of the night: doors, dinner, toasts, first dance, the flip. Your team and client see them too.'}</p>`}
+ ${ro?'':TLE==='new'?tlForm({id:'new',t:'',x:'',pi:0}):'<div class="chips"><button class="chip" id="tlAdd">+ Add a moment</button></div>'}`}
+function tlForm(r){const P=ensurePlans();return`<div class="tlform"><input id="tlT" type="time" value="${esc(r.t||'')}" aria-label="Time"><input id="tlX" type="text" enterkeyhint="done" maxlength="60" placeholder="e.g. Doors open" value="${esc(r.x||'')}" aria-label="What happens">${P.length>1?`<select id="tlP" aria-label="Layout"><option value="0">Any layout</option>${P.map(p=>`<option value="${p.id}" ${r.pi===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>`:''}<div class="chips"><button class="chip on" id="tlSave">Save</button>${r.id!=='new'?'<button class="chip" id="tlDel" style="color:var(--red)">Delete</button>':''}<button class="chip" id="tlCancel">Cancel</button></div></div>`}
+function tlBind(root){const q=s=>root.querySelector(s);
+ if(q('#tlAdd'))q('#tlAdd').onclick=()=>{TLE='new';side();const x=$('#tlT');if(x)x.focus()};
+ root.querySelectorAll('[data-tle]').forEach(b=>b.onclick=()=>{TLE=+b.dataset.tle;side()});
+ if(q('#tlSave')){const save=()=>{const t=q('#tlT').value,x=q('#tlX').value.trim();if(!x){q('#tlX').focus();return}snapshot();const pi=q('#tlP')?+q('#tlP').value:0;if(TLE==='new'){const id=Math.max(0,...tl().map(r=>r.id))+1;tl().push({id,t,x,pi})}else{const r=tl().find(r=>r.id===TLE);if(r)Object.assign(r,{t,x,pi})}TLE=null;persist();side()};
+  q('#tlSave').onclick=save;q('#tlX').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}};q('#tlCancel').onclick=()=>{TLE=null;side()};
+  if(q('#tlDel'))q('#tlDel').onclick=()=>{snapshot();S.timeline=tl().filter(r=>r.id!==TLE);TLE=null;persist();side()}}}
+
 // ---------- AI layout builder (Pro) ----------
-const AI_TYPES={'dance':'dance','dance floor':'dance','bar':'bar','buffet':'buf','buf':'buf','stage':'stg','stg':'stg','dj':'dj','band':'dj','cake':'cake','gift':'gift','gifts':'gift','lounge':'lounge','sofa':'lounge','podium':'pod','pod':'pod','column':'colm','colm':'colm','door':'door','entrance':'door','r60':'r60','r72':'r72','b6':'b6','b8':'b8','sq':'sq','sw':'sw','sweetheart':'sw','hb':'hb','highboy':'hb','cocktail table':'hb'};
+const AI_TYPES={'chair row':'row','chairs':'row','row':'row','crescent':'cr60','cr60':'cr60','cr72':'cr72','classroom table':'cls','cls':'cls','pipe and drape':'drape','drape':'drape','screen':'scr','scr':'scr','photo booth':'pb','pb':'pb','check-in':'reg','registration':'reg','reg':'reg','av':'av','sound':'av','coat check':'coat','coat':'coat','plant':'plant','tree':'plant','note':'txt','txt':'txt','dance':'dance','dance floor':'dance','bar':'bar','buffet':'buf','buf':'buf','stage':'stg','stg':'stg','dj':'dj','band':'dj','cake':'cake','gift':'gift','gifts':'gift','lounge':'lounge','sofa':'lounge','podium':'pod','pod':'pod','column':'colm','colm':'colm','door':'door','entrance':'door','r60':'r60','r72':'r72','b6':'b6','b8':'b8','sq':'sq','sw':'sw','sweetheart':'sw','hb':'hb','highboy':'hb','cocktail table':'hb'};
 const WALLS={top:'top',north:'top',back:'top',far:'top',bottom:'bottom',south:'bottom',front:'bottom',near:'bottom',left:'left',west:'left',right:'right',east:'right',center:'center',middle:'center',centre:'center'};
 function aiFind(t){if(!t)return null;t=String(t).toLowerCase().trim();const k=AI_TYPES[t]||t;const byLabel=S.items.find(i=>String(labelOf(i)).toLowerCase()===t.replace(/^table\s*/,'')||(i.label||'').toLowerCase()===t||tName(i).toLowerCase()===t);return byLabel||S.items.find(i=>i.t===k)||S.items.find(i=>(CAT[i.t].name||'').toLowerCase().includes(t))}
 function aiSpot(it,o){const W=S.room.w,L=S.room.l,c=CAT[it.t];let wall=WALLS[String(o.wall||'').toLowerCase()]||null,x=W/2,y=L/2;
@@ -1170,8 +1463,8 @@ function aiFree(it,x,y,g){const ok=(px,py)=>{const t={...it,x:px,y:py},R=reach(t
  let best=null,bd=1e9;for(let py=.5;py<S.room.l;py+=.5)for(let px=.5;px<S.room.w;px+=.5){const d=Math.hypot(px-x,py-y);if(d<bd&&ok(px,py)){bd=d;best=[px,py]}}
  if(best){it.x=best[0];it.y=best[1];return true}it.x=sn(x);it.y=sn(y);return false}
 function aiApply(ops){const notes=[];let filled=false;ops=Array.isArray(ops)?ops:[];
- const order={event:0,room:1,guests:2,clear:3,menu:3,add:4,custom:4,move:5,remove:5,seats:6,fill:7,guest_list:8,autoseat:9};
- ops=ops.map((o,i)=>({...o,_i:i})).sort((a,b)=>((order[a.op]??5)-(order[b.op]??5))||a._i-b._i);
+ const order={layout:-1,timeline:0,event:0,room:1,guests:2,clear:3,menu:3,add:4,custom:4,move:5,remove:5,seats:6,fill:7,guest_list:8,autoseat:9};
+ {let seg=0;ops=ops.map((o,i)=>{if(o.op==='layout')seg++;return{...o,_i:i,_s:seg}}).sort((a,b)=>(a._s-b._s)||((a.op==='layout'?-9:order[a.op]??5)-(b.op==='layout'?-9:order[b.op]??5))||a._i-b._i)}
  for(const o of ops){try{switch(o.op){
   case'event':if(o.name){S.name=String(o.name).slice(0,80);$('#evname').value=S.name}if(o.client)S.client=String(o.client).slice(0,80);if(o.date&&/^\d{4}-\d\d-\d\d$/.test(o.date))S.date=o.date;break;
   case'room':{const k=SHAPES[o.shape]?o.shape:'rect',w=Math.max(10,Math.min(300,+o.w||S.room.w)),l=Math.max(10,Math.min(300,+o.l||S.room.l));S.room.parts=[shapePart(k,w,l)];S.room.name='';afterRoomEdit();computeGeo();S.items.filter(i=>CAT[i.t].door).forEach(i=>wallFor(i,i.x,i.y));S.items=S.items.filter(i=>CAT[i.t].door||inRoom(reach(i),0));break}
@@ -1187,9 +1480,11 @@ function aiApply(ops){const notes=[];let filled=false;ops=Array.isArray(ops)?ops
   case'move':{const it=aiFind(o.target);if(!it){notes.push(`Couldn't find "${o.target}" to move.`);break}const spot=aiSpot(it,o);aiFree(it,spot[0],spot[1],CAT[it.t].kind==='feature'?1:AISLE);break}
   case'remove':{const t=String(o.target||'');if(/^all /i.test(t)){const k=AI_TYPES[t.slice(4).toLowerCase()]||t.slice(4);S.items=S.items.filter(i=>i.t!==k)}else{const it=aiFind(t);if(it)S.items=S.items.filter(i=>i!==it)}break}
   case'seats':{const ts=o.target?S.items.filter(i=>i===aiFind(o.target)||i.t===(AI_TYPES[String(o.target).toLowerCase()]||o.target)):S.items.filter(i=>CAT[i.t].kind!=='feature');ts.forEach(i=>i.seats=Math.max(0,Math.min(CAT[i.t].max,Math.round(+o.n||i.seats))));break}
-  case'fill':{const st=['rounds','rounds10','family','banquet','cocktail'].includes(o.style)?o.style:'rounds';if(o.guests)S.guests=Math.round(+o.guests);gen(st);filled=true;break}
-  case'guest_list':(o.guests||[]).slice(0,2000).forEach(g=>{if(!g||!g.n)return;ensureMeal(g.m);const mm=mealOf(g.m);gl().push({id:gidNext(),t:0,n:String(g.n).slice(0,60),p:String(g.p||'').slice(0,60),m:mm?mm.n:''})});if(S.guests<gl().length)S.guests=gl().length;break;
-  case'autoseat':autoSeat(true);break}}catch(e){console.warn('ai op',o,e)}}
+  case'fill':{const st=['rounds','rounds10','family','banquet','cocktail','crescent','classroom','ceremony'].includes(o.style)?o.style:'rounds';if(o.guests)S.guests=Math.round(+o.guests);gen(st);filled=true;break}
+  case'guest_list':(o.guests||[]).slice(0,2000).forEach(g=>{if(!g||!g.n)return;ensureMeal(g.m);const mm=mealOf(g.m);gl().push({id:gidNext(),t:0,n:String(g.n).slice(0,60),p:String(g.p||'').slice(0,60),m:mm?mm.n:'',rsvp:normRsvp(g.rsvp),al:String(g.al||'').slice(0,120)})});if(S.guests<gl().length)S.guests=gl().length;break;
+  case'autoseat':autoSeat(true);break;
+  case'timeline':(o.items||[]).slice(0,40).forEach(r=>{if(!r||!r.x)return;const m=String(r.t||'').match(/(\d{1,2})(?::(\d\d))?\s*(am|pm)?/i);let t='';if(m){let h=+m[1];const mi=+(m[2]||0);if(m[3]){const pm=/pm/i.test(m[3]);if(pm&&h<12)h+=12;if(!pm&&h===12)h=0}t=String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')}const lay=r.layout?ensurePlans().find(p=>p.name.toLowerCase()===String(r.layout).toLowerCase()):null;tl().push({id:Math.max(0,...tl().map(x=>x.id))+1,t,x:String(r.x).slice(0,60),pi:lay?lay.id:0})});break;
+  case'layout':{const nm=String(o.name||'Layout').slice(0,40);const ex=ensurePlans().find(p=>p.name.toLowerCase()===nm.toLowerCase());if(ex)switchPlan(ex.id);else newPlan(nm,!!o.copy);break}}}catch(e){console.warn('ai op',o,e)}}
  S.items.forEach(i=>{if(i.pin&&CAT[i.t].kind==='feature')delete i.pin});sel=null;return notes}
 // plain-language fallback when the AI service isn't reachable
 function aiLocal(txt){const t=' '+String(txt||'').toLowerCase().replace(/[×]/g,'x')+' ',ops=[],num=w=>({one:1,two:2,three:3,four:4,a:1,an:1}[w]||+w||1);
@@ -1210,7 +1505,7 @@ function aiLocal(txt){const t=' '+String(txt||'').toLowerCase().replace(/[×]/g,
   const subj=c.replace(/\b(in front of|next to|near|by|beside|facing|behind|across from)\b.*$/,'');
   for(const[k,re]of feats){const m=subj.match(new RegExp('(\\b\\d+|\\btwo|\\bthree|\\ba|\\ban)?\\s*(?:'+re+')'));if(m&&!(k==='dance'&&/dance floor/.test(c)&&false)){if(k==='bar'&&/bar[- ]?height|bar stool/.test(c))continue;const near=c.match(/(?:in front of|next to|near|by|beside|facing)\s+(?:the\s+)?(stage|dance floor|bar|dj|band|entrance|door|head table|cake)/);
    const o={op:'add',type:k,count:m[1]?num(m[1].trim()):1};if(near&&near[1]!==(k==='dance'?'dance floor':k)){o.near=near[1]==='door'?'door':near[1]==='band'?'dj':near[1];o.side='front'}else if(wall)o.wall=wall;else o.wall=k==='dance'?'center':k==='bar'?'bottom':k==='stg'||k==='dj'?'top':k==='buf'?'left':'right';ops.push(o);break}}}
- const style=/72|rounds? of 10|tables? of 10|10 per table/.test(t)?'rounds10':/banquet|classroom|theater|theatre|rows/.test(t)?'banquet':/family|long tables?|farm|king/.test(t)?'family':/cocktail|standing|highboy|mingl/.test(t)?'cocktail':/round|rounds|60"/.test(t)||gm?'rounds':null;
+ const style=/ceremony|theater|theatre|chairs? in rows|aisle/.test(t)&&!/dinner|reception/.test(t)?'ceremony':/classroom|training|workshop/.test(t)?'classroom':/crescent/.test(t)?'crescent':/72|rounds? of 10|tables? of 10|10 per table/.test(t)?'rounds10':/banquet|classroom|theater|theatre|rows/.test(t)?'banquet':/family|long tables?|farm|king/.test(t)?'family':/cocktail|standing|highboy|mingl/.test(t)?'cocktail':/round|rounds|60"/.test(t)||gm?'rounds':null;
  if(style)ops.push({op:'fill',style});
  if(dim||(gm&&style&&!/\b(add|more|move|now)\b/.test(t)))ops.unshift({op:'clear',what:'all'});
  const more=t.match(/(\d+)\s*more (?:guests|people)/);if(more)ops.push({op:'guests',n:S.guests+ +more[1]},{op:'fill',style:style||'rounds'});
@@ -1219,24 +1514,37 @@ let AIQ='';
 function aiUI(msg=''){if(needPro('ai'))return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  openM(`<h2>Build it with AI</h2><p class="note">Describe the event in your own words. It sets up the room, tables, features and seating, then you fine-tune. Works on the plan you have open, so you can also ask for changes.</p>${msg?`<p class="okmsg">${esc(msg)}</p>`:''}
  <textarea id="aiTxt" rows="5" enterkeyhint="go" placeholder="Wedding for 150 in a 60 x 80 ballroom. Rounds of 10, head table for 12 on the back wall, dance floor in front of it, 2 bars by the entrance, DJ next to the dance floor." style="width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)">${esc(AIQ)}</textarea>
- <div class="chips"><button class="chip on" id="aiGo">✨ Build it</button>${SR?'<button class="chip" id="aiMic">🎤 Speak</button>':''}</div>
+ <div class="chips"><button class="chip on" id="aiGo">✨ Build it</button>${SR?'<button class="chip" id="aiMic">🎤 Speak</button>':''}<label class="chip" style="cursor:pointer">📄 From a BEO or photo<input type="file" id="aiFile" accept="image/*,application/pdf" hidden></label></div>
+ <p class="note" id="aiFileNote">Upload a BEO, contract, guest list or even a photo of a hand-drawn floor plan. It reads it and builds the event.</p>
  <p class="note" style="margin-top:10px">Try:</p><div class="chips">${['Corporate dinner, 80 guests, banquet rows facing a stage on the left wall','Add a buffet along the right wall and a cake table near the dance floor','We now have 20 more guests','Cocktail party for 120 with 2 bars and a DJ','Move the bar next to the entrance'].map(x=>`<button class="chip" data-aiex="${esc(x)}">${esc(x)}</button>`).join('')}</div><p class="note" id="aiMsg"></p>`);
  const ta=$('#aiTxt');ta.oninput=()=>AIQ=ta.value;ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ta.blur();$('#aiGo').click()}};MC.querySelectorAll('[data-aiex]').forEach(b=>b.onclick=()=>{ta.value=AIQ=b.dataset.aiex;ta.focus()});
  if(SR&&$('#aiMic'))$('#aiMic').onclick=()=>{try{const r=new SR();r.lang=navigator.language||'en-US';r.interimResults=true;const base=ta.value?ta.value+' ':'';$('#aiMic').textContent='🎤 Listening…';r.onresult=e=>{ta.value=AIQ=base+[...e.results].map(x=>x[0].transcript).join('')};r.onend=()=>{if($('#aiMic'))$('#aiMic').textContent='🎤 Speak'};r.start()}catch(e){}};
+ $('#aiFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const b=$('#aiGo');if(b.disabled)return;
+  if(ACC.state!=='ready'){$('#aiMsg').textContent='Sign in to read BEOs and photos: tap your plan button at the top.';return}
+  b.disabled=true;b.textContent='Reading '+(f.type==='application/pdf'?'the PDF':'the photo')+'…';$('#aiMsg').textContent='This takes about 20 seconds.';
+  let file=null;try{file=await aiFilePrep(f)}catch(err){b.disabled=false;b.textContent='✨ Build it';$('#aiMsg').textContent=String(err.message||err);return}
+  let res=null;try{res=await aiRemote(ta.value.trim()||'Build this event from the attached document.',file)}catch(err){res=null}
+  b.disabled=false;b.textContent='✨ Build it';
+  if(!res||!res.ops||!res.ops.length){$('#aiMsg').textContent=res&&res.say?res.say:"I couldn't read that file. Try a clearer photo, or a PDF under 4 MB.";return}
+  snapshot();const notes=aiApply(res.ops);computeGeo();render();fit();closeM();AIQ='';toast([res.say||'Built from your file.',...notes].join(' ')+'  Tap ↶ to undo.',8000)};
  $('#aiGo').onclick=async()=>{const b=$('#aiGo');if(b.disabled)return;const q=ta.value.trim();if(!q){ta.focus();return}b.disabled=true;b.textContent='Thinking…';$('#aiMsg').textContent='';
   let res=null;try{res=await aiRemote(q)}catch(e){res=null}
   if(!res||!res.ops)res=aiLocal(q);
   if(!res.ops.length){b.disabled=false;b.textContent='✨ Build it';$('#aiMsg').textContent=res.say||"I couldn't tell what to change. Try naming the guest count, room size or what to add.";return}
   snapshot();const notes=aiApply(res.ops);computeGeo();render();fit();closeM();AIQ='';toast([res.say||'Done.',...notes].join(' ')+'  Tap ↶ to undo.',6500)}}
-async function aiRemote(q){if(!sb||ACC.state!=='ready')return null;const{data:{session}}=await sb.auth.getSession();if(!session)return null;
+// photos are shrunk on the phone before upload; PDFs go as they are (up to 4 MB)
+async function aiFilePrep(f){if(f.type==='application/pdf'){if(f.size>4.2e6)throw new Error('That PDF is over 4 MB. Try a photo of the page instead.');const b=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});return{type:'application/pdf',data:b}}
+ if(!/^image\//.test(f.type))throw new Error('Pick a photo or a PDF.');const url=URL.createObjectURL(f);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error("Couldn't open that photo. Try a screenshot or a PDF."));i.src=url});
+  const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);return{type:'image/jpeg',data:cv.toDataURL('image/jpeg',.85).split(',')[1]}}finally{URL.revokeObjectURL(url)}}
+async function aiRemote(q,file){if(!sb||ACC.state!=='ready')return null;const{data:{session}}=await sb.auth.getSession();if(!session)return null;
  const sum={room:{w:S.room.w,l:S.room.l,shape:S.room.parts.length>1?'joined':'',parts:S.room.parts.length},guests:S.guests,name:S.name,items:S.items.map(i=>({type:i.t,name:CAT[i.t].name,label:labelOf(i)||undefined,x:+i.x.toFixed(1),y:+i.y.toFixed(1),seats:i.seats||undefined})),guestList:gl().length,menu:menu().map(m=>m.n),customTables:(S.custom||[]).map(c=>c.name)};
- const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),45000);
- const r=await fetch(SB_URL+'/functions/v1/ai-layout',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:SB_KEY},body:JSON.stringify({prompt:q,state:sum})});clearTimeout(tm);
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),file?90000:45000);
+ const r=await fetch(SB_URL+'/functions/v1/ai-layout',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:SB_KEY},body:JSON.stringify({prompt:q,state:sum,file:file||undefined})});clearTimeout(tm);
  const j=await r.json().catch(()=>null);if(!r.ok||!j||j.error){if(j&&j.error==='limit')toast('You have used today\'s AI builds. The basic builder is doing this one.',5000);return null}return j}
 $('#aiBtn').onclick=()=>aiUI();
 
 // ---------- Pro-only features ----------
-const PRO_MSG={draw:'Drawing any room shape by hand is a Pro feature.',corner:'Adding corners to a wall is a Pro feature.',curve:'Curved walls are a Pro feature.',meas:'Building a room from wall measurements is a Pro feature.',shape:'Round rooms, curves, U and T shapes and the other room shapes are Pro features. On the free plan you can use rectangles, L-shapes and angled corners.',join:'Joining shapes into one room is a Pro feature.',custom:'Custom tables are a Pro feature.',guests:'Guest lists, auto-seating and seating charts are Pro features.',share:'Live share links with client approval are a Pro feature.',"3d":'The 3D walkthrough is a Pro feature.',ai:'Building a layout from a description is a Pro feature.',quick:'One-tap layouts for your guest count are a Pro feature.'};
+const PRO_MSG={draw:'Drawing any room shape by hand is a Pro feature.',corner:'Adding corners to a wall is a Pro feature.',curve:'Curved walls are a Pro feature.',meas:'Building a room from wall measurements is a Pro feature.',shape:'Round rooms, curves, U and T shapes and the other room shapes are Pro features. On the free plan you can use rectangles, L-shapes and angled corners.',join:'Joining shapes into one room is a Pro feature.',custom:'Custom tables are a Pro feature.',guests:'Guest lists, auto-seating and seating charts are Pro features.',share:'Live share links with client approval are a Pro feature.',"3d":'The 3D walkthrough is a Pro feature.',ai:'Building a layout from a description is a Pro feature.',plans:'Several layouts per event are a Pro feature.',rooms:'Saving rooms to reuse is a Pro feature.',quick:'One-tap layouts for your guest count are a Pro feature.'};
 function needPro(k){if(ACC.pro)return false;planUI(PRO_MSG[k]||'That is a Pro feature.');return true}
 // ---------- account, 7-day trial & Pro ----------
 const SB_URL='https://pogdstpqwvopmhwzypmq.supabase.co',SB_KEY='sb_publishable_wKKP_bDWgqHeCan_APX1YA_LM2G3uvV';
@@ -1246,7 +1554,7 @@ let sb=null,waitingPay=false,payPoll=null;const ACC={state:'loading',pro:false,p
 let BRAND={};try{BRAND=JSON.parse(localStorage.getItem('rls-brand')||'{}')}catch(e){}
 function brandImg(){if(!BRAND.logo)return;const im=new Image();im.onload=()=>{BRAND.logoImg={w:im.naturalWidth,h:im.naturalHeight}};im.src=BRAND.logo}brandImg();
 function saveBrand(){try{const{logoImg,...b}=BRAND;localStorage.setItem('rls-brand',JSON.stringify(b))}catch(e){}}
-function toast(t,ms=3800){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms)}
+function toast(t,ms=3800){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms)}
 function trialOn(){return ACC.plan==='free'&&ACC.trial&&new Date(ACC.trial)>Date.now()}
 function daysLeft(){return ACC.trial?Math.max(0,Math.ceil((new Date(ACC.trial)-Date.now())/864e5)):0}
 function acctBadge(){const b=$('#acct');let t,c='';
@@ -1270,6 +1578,7 @@ async function refreshAccess(){if(!sb)return;const{data:{user}}=await sb.auth.ge
  ACC.uid=user.id;ACC.anon=false;ACC.email=user.email||null;
  const{data,error}=await sb.rpc('my_access');if(error||!data){ACC.state='offline';acctBadge();return}
  const wasPaid=ACC.plan!=='free';Object.assign(ACC,{state:'ready',pro:!!data.pro,plan:data.plan,trial:data.trial_ends_at,count:data.layouts,admin:!!data.admin});applyAs();acctBadge();
+ if(INVITE)setTimeout(openInvite,0);
  if(!wasPaid&&ACC.plan!=='free'&&waitingPay){waitingPay=false;clearInterval(payPoll);planUI("You're on Pro. Thank you!")}}
 function payURL(k){const u=new URL(PAY[k]);u.searchParams.set('client_reference_id',ACC.uid);if(ACC.email)u.searchParams.set('prefilled_email',ACC.email);return u.toString()}
 function startPayWatch(){waitingPay=true;clearInterval(payPoll);let n=0;payPoll=setInterval(()=>{if(++n>60||!waitingPay)return clearInterval(payPoll);refreshAccess()},5000)}
@@ -1310,7 +1619,7 @@ function planUI(msg='',ok=/Thank you|saved|Saved|started|signed in/.test(msg)){c
  $('#vlogo').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);BRAND.logo=c.toDataURL('image/png');BRAND.logoImg={w:c.width,h:c.height};saveBrand();URL.revokeObjectURL(u);planUI('Logo saved. It appears on your exports.')};im.src=u}}
 $('#acct').onclick=()=>planUI();
 // cloud autosave for the open event
-let saveT=null;function cloudAutosave(){if(ACC.state!=='ready'||!S.cloudId)return;clearTimeout(saveT);saveT=setTimeout(async()=>{const{error}=await sb.from('layouts').update({name:S.name||'Untitled event',data:S,updated_at:new Date().toISOString()}).eq('id',S.cloudId);if(error)console.warn(error)},2500)}
+let saveT=null;function cloudAutosave(){if(REMOTE||ACC.state!=='ready'||!S.cloudId)return;LASTEDIT=Date.now();clearTimeout(saveT);saveT=setTimeout(async()=>{const{error}=await sb.from('layouts').update({name:S.name||'Untitled event',data:S,updated_at:new Date().toISOString(),last_editor:myEmail()}).eq('id',S.cloudId);if(error)console.warn(error)},1500)}
 window.__rls={get sb(){return sb},ACC,refreshAccess,applyAs,acctBadge,planUI};
 function layouts(){try{return JSON.parse(localStorage.getItem('rls-saved')||'[]')}catch(e){return[]}}
 function setLayouts(a){try{localStorage.setItem('rls-saved',JSON.stringify(a));return true}catch(e){return false}}
@@ -1329,12 +1638,12 @@ function savedUI(msg=''){if(ACC.state==='ready')return cloudUI(msg);const L=layo
  $('#imp').onclick=()=>{try{const j=JSON.parse(decodeURIComponent(escape(atob($('#paste').value.trim()))));if(!j.room||!Array.isArray(j.items))throw 0;snapshot();S=j;ensureRoom(S);uid=Math.max(1,...S.items.map(i=>(+i.id||0)+1));$('#evname').value=S.name||'';sel=null;closeM();render();fit()}catch(e){savedUI('That code could not be read. Check it was copied in full.')}}}
 
 async function cloudUI(msg=''){openM('<h2>Events</h2><p class="note">Loading your events…</p>');
- const{data:L,error}=await sb.from('layouts').select('id,name,updated_at').order('updated_at',{ascending:false});if(error){openM(`<h2>Events</h2><p class="note">Couldn't load your events: ${esc(error.message)}</p><div class="chips"><button class="chip" data-close>Close</button></div>`);return}
- ACC.count=L.length;const cur=L.find(x=>x.id===S.cloudId),cap=!ACC.pro&&L.length>=1&&!cur;
+ const{data:L,error}=await sb.from('layouts').select('id,name,updated_at,user_id').order('updated_at',{ascending:false});if(error){openM(`<h2>Events</h2><p class="note">Couldn't load your events: ${esc(error.message)}</p><div class="chips"><button class="chip" data-close>Close</button></div>`);return}
+ ACC.count=L.filter(x=>x.user_id===ACC.uid).length;const cur=L.find(x=>x.id===S.cloudId),cap=!ACC.pro&&L.length>=1&&!cur;
  openM(`<h2>Events</h2><p class="note">Each event keeps its own room and layout, saved to your account. ${ACC.pro?'':'Free plan: 1 saved event.'}</p>${msg?`<p class="okmsg">${esc(msg)}</p>`:''}
  <div class="row"><input id="lname" type="text" style="flex:1;width:auto" value="${esc(S.name||'')}" aria-label="Event name"><button class="btn pri" id="lsave">${cur?'Save':'Save as new event'}</button></div>
  ${cur?`<p class="note">This event autosaves as you work.</p>`:''}
- <div class="saved">${L.length?L.map(x=>`<div><span>${esc(x.name)}${x.id===S.cloudId?' <span class="note">· open now</span>':''}</span><button class="chip" data-open="${x.id}">Open</button><button class="chip" data-delete="${x.id}">Delete</button></div>`).join(''):'<p class="note">No saved events yet.</p>'}</div>
+ <div class="saved">${L.length?L.map(x=>`<div><span>${esc(x.name)}${x.id===S.cloudId?' <span class="note">· open now</span>':''}</span><button class="chip" data-open="${x.id}">Open</button>${x.user_id===ACC.uid?`<button class="chip" data-delete="${x.id}">Delete</button>`:'<span class="note">shared with you</span>'}</div>`).join(''):'<p class="note">No saved events yet.</p>'}</div>
  <div class="chips"><button class="chip" id="newl">New event</button><button class="chip" id="samp">Load sample event</button><button class="chip" data-close>Close</button></div>`);
  $('#lsave').onclick=async()=>{const n=$('#lname').value.trim()||'Untitled event';S.name=n;$('#evname').value=n;
   if(cur){const{error}=await sb.from('layouts').update({name:n,data:S,updated_at:new Date().toISOString()}).eq('id',S.cloudId);return cloudUI(error?'Could not save: '+error.message:`Saved "${n}".`)}
@@ -1347,7 +1656,7 @@ async function cloudUI(msg=''){openM('<h2>Events</h2><p class="note">Loading you
  MC.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{const x=L.find(y=>y.id===b.dataset.delete);if(!confirmDel(b,x.name))return;await sb.from('layouts').delete().eq('id',x.id);if(S.cloudId===x.id)delete S.cloudId;persist();refreshAccess();cloudUI(`Deleted "${x.name}".`)});
  $('#newl').onclick=()=>{snapshot();S={room:{parts:[rectPart(30,40)],w:30,l:40,name:''},guests:40,client:'',date:'',snap:true,numbers:true,items:[],name:'New event'};ensureRoom(S);$('#evname').value=S.name;sel=null;closeM();render();fit();if(!ACC.pro&&ACC.count>=1)toast('Free plan: this new event can be exported but not saved. Upgrade to save it.',5200)};
  $('#samp').onclick=()=>{snapshot();uid=1;S=sample();ensureRoom(S);$('#evname').value='Kim & Lopez Holiday Dinner';S.name=$('#evname').value;sel=null;closeM();render();fit()}}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&M.classList.contains('on')&&!V3&&!document.querySelector('#pv')){closeM();e.stopPropagation()}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SEATM&&!M.classList.contains('on')){seatMode(false);return}if(e.key==='Escape'&&M.classList.contains('on')&&!V3&&!document.querySelector('#pv')){closeM();e.stopPropagation()}},true);
 function confirmDel(b,n){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='Tap again to delete';b.style.color='var(--red)';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete';b.style.color=''}},4000);return false}
 $('#openSaved').onclick=()=>savedUI();
 S.name=S.name||$('#evname').value;
