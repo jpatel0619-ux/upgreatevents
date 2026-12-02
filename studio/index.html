@@ -107,6 +107,14 @@ header h1 span{color:var(--gold)}
 @media(max-width:520px){.plans{grid-template-columns:1fr}}
 .dim{display:flex;gap:6px;align-items:center}.dim input{width:72px!important}.dim span{font-size:13px;color:var(--mute)}
 .pro-only{}
+.btn.imp{border-color:color-mix(in srgb,var(--gold) 55%,var(--line));background:var(--goldsoft)}
+.itiles{display:grid;gap:10px;margin:12px 0}
+.itile{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);cursor:pointer;font:inherit;width:100%}
+.itile:hover,.itile:focus-within{border-color:var(--gold)}.itile .ic{font-size:26px;line-height:1;width:32px;flex:none;text-align:center}.itile b{display:block;font-size:16px;margin-bottom:2px}.itile b+span{font-size:13px;color:var(--mute);line-height:1.35}
+.itile.busy{opacity:.45;pointer-events:none}.itile .pb{font:800 9px/1 Inter,Arial,sans-serif;font-style:normal;background:var(--gold);color:#17222f;border-radius:5px;padding:3px 5px;margin-left:6px;vertical-align:middle}
+.impcard{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:12px;margin:0 0 12px;border:1.5px dashed color-mix(in srgb,var(--gold) 70%,transparent);border-radius:14px;background:var(--goldsoft);color:var(--ink);font:inherit;cursor:pointer}
+.impcard>span:first-child{font-size:22px}.impcard b{display:block;font-size:14px}.impcard b+span{font-size:12px;color:var(--mute)}
+.stage.dropping::after{content:"Drop to import: BEO, floor plan, photo or guest list";position:absolute;inset:12px;display:flex;align-items:center;justify-content:center;border:3px dashed var(--gold);border-radius:18px;background:color-mix(in srgb,var(--goldsoft) 85%,transparent);font:700 18px Inter,Arial,sans-serif;color:var(--ink);pointer-events:none;z-index:30}
 body.free .pro-only::after{content:"PRO";font:800 9px/1 Inter,Arial,sans-serif;letter-spacing:.04em;background:var(--gold);color:#17222f;border-radius:5px;padding:3px 5px;margin-left:6px;vertical-align:middle}
 body.free .tool.pro-only,body.free .shape.pro-only{position:relative}
 body.free .tool.pro-only::after,body.free .shape.pro-only::after{position:absolute;top:5px;right:5px;margin:0}
@@ -126,7 +134,7 @@ body.free .tool.pro-only::after,body.free .shape.pro-only::after{position:absolu
 .grow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.grow .gn{flex:1;min-width:0}.grow .gn b{display:block;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.grow .gn small{color:var(--mute);font-size:12px}.grow select{max-width:44%;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:14px;padding:0 6px}.gx{border:0;background:none;font-size:22px;color:var(--mute);width:32px;height:38px;cursor:pointer}
 .cmt{overflow-wrap:anywhere;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.cmt .tag{font-weight:700;font-size:12px}
 #shareBtn.dot::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:middle}
-body.viewer .rail,body.viewer #undo,body.viewer #redo,body.viewer #acct,body.viewer #guestsBtn,body.viewer #shareBtn,body.viewer #openSaved,body.viewer #roomBtn,body.viewer .hint,body.viewer .pro-only::after{display:none!important}
+body.viewer .rail,body.viewer #impBtn,body.viewer .impcard,body.viewer #undo,body.viewer #redo,body.viewer #acct,body.viewer #guestsBtn,body.viewer #shareBtn,body.viewer #openSaved,body.viewer #roomBtn,body.viewer .hint,body.viewer .pro-only::after{display:none!important}
 body.viewer .main{grid-template-columns:1fr 340px}
 @media (max-width:820px){body.viewer .main{grid-template-columns:1fr}}
 #v3{position:fixed;inset:0;--dummy:0;z-index:30;background:#ece7dc;display:flex;flex-direction:column}.v3bar{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;align-items:center;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line)}.v3bar b{font:700 18px Outfit,Inter,sans-serif;margin-right:6px}.v3bar select{height:38px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);padding:0 10px;font-size:14px}.v3c{flex:1;min-height:0;position:relative}.v3c canvas{display:block;touch-action:none}.v3bar .mclose{margin:0 0 0 auto;width:40px;height:40px;flex:none;position:sticky;right:0}.v3bar>*{flex:none}.v3seatbar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 8px 24px rgb(0 0 0/.18);max-width:calc(100% - 20px);z-index:2}.v3seatbar[hidden]{display:none}.v3who{display:flex;flex-direction:column;padding:0 6px;font-size:13px;min-width:0}.v3who b{font-size:14px;white-space:nowrap}.v3who span{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v3hint[hidden]{display:none}
@@ -215,6 +223,7 @@ body.pplans #mlegend{top:54px}
   <button class="btn icon" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button>
   <button class="btn acct" id="acct" aria-label="Your plan">…</button>
   <button class="btn pro-only ai" id="aiBtn">✨ AI</button>
+  <button class="btn imp" id="impBtn" title="Import a BEO, floor plan or guest list">📥 Import</button>
   <button class="btn pro-only" id="guestsBtn">Guests</button>
   <button class="btn pro-only" id="shareBtn">Share</button>
   <button class="btn pro-only" id="v3Btn">3D</button>
@@ -531,6 +540,7 @@ function side(){if(VIEW)return viewSide();
  if(it&&CAT[it.t].kind!=='feature'&&it.seats&&it.t!=='hb'){cleanList();const gs=atTable(it.id);
   h+=`<div class="sel" style="margin-top:-4px"><h3>Guests at ${esc(tName(it))} <span class="note">${gs.length}/${it.seats}</span></h3>${gs.map(g=>`<div class="note" style="color:var(--ink)">${dot(mealColor(g.m))}${esc(g.n)}${g.m?` <span style="color:var(--mute)">· ${esc(g.m)}</span>`:''}</div>`).join('')||'<div class="note">Nobody yet.</div>'}<div class="chips" style="margin-top:8px"><button class="chip on pro-only" id="tgOpen">Add guests here</button>${S.list&&S.list.some(g=>!g.t&&g.rsvp!=='no')?'<button class="chip pro-only" id="sbOpen">🪑 Seat on the plan</button>':''}${S.list&&S.list.length?'<button class="chip" id="gopen">Guest list</button>':''}</div></div>`}
  if(S.list&&S.list.some(g=>g.t))h+=`<div class="chips" style="margin:0 0 10px"><button class="chip on pro-only" id="pvSeat">👁 Preview seating chart</button><button class="chip" id="gopen">Guest list</button></div>`;
+ if(!it)h+=`<button class="impcard" id="sideImp"><span>📥</span><span><b>Import a BEO, floor plan or guest list</b><span>PDF, photo or CSV. It builds the layout for you.</span></span></button>`;
  h+=`<h2>Seating</h2><div class="big"><div class="stat hero"><b>${T.seats} <span style="font-size:18px;color:var(--mute)">of ${S.guests} guests</span></b><span>${diff===0?'Exactly seated':diff>0?`${diff} spare seat${diff>1?'s':''}`:`${-diff} guest${diff<-1?'s':''} without a seat`}</span><div class="meter"><i style="width:${pct}%;background:${diff<0?'var(--amber)':'var(--navy)'}"></i></div></div>
  <div class="stat"><b>${T.tables}</b><span>tables</span></div><div class="stat"><b>${S.guests?Math.round(ar/S.guests):0}</b><span>sq ft per guest</span></div></div>`;
  h+=`<ul class="warns">${msgs.length?msgs.map(([k,m])=>`<li><i class="dot" style="background:var(--${k})"></i>${esc(m)}</li>`).join(''):`<li><i class="dot" style="background:var(--ok)"></i>No clashes. Every chair has room.</li>`}</ul>`;
@@ -560,7 +570,7 @@ $('#side').addEventListener('click',e=>{if(VIEW)return;const b=e.target.closest(
  if(b.dataset.unit){setUnit(b.dataset.unit);return}if(b.id==='sideDraw'){startDraw();return}if(b.id==='sideMeas'){if(!needPro('meas'))measureUI();return}
  if(b.id==='bgMove'){showStage();editing=false;mode='movebg';render();return}if(b.id==='bgCal'){showStage();editing=false;mode='calib';CAL=[];render();return}if(b.id==='bgTrace'){startDraw();return}
  if(b.id==='bgDel'){BG=null;saveBG();render();fit();return}
- if(b.id==='sideRoom'){roomUI();return}if(b.id==='sideEdit'){startEdit(true);return}
+ if(b.id==='sideRoom'){roomUI();return}if(b.id==='sideImp'){importUI();return}if(b.id==='sideEdit'){startEdit(true);return}
  if(b.dataset.gen){if(needPro('quick'))return;if(b.dataset.gen==='ceremony'){ceremonyUI();return}snapshot();gen(b.dataset.gen)}
  if(b.dataset.room){snapshot();const[w,l]=ROOMS[b.dataset.room];S.room={parts:[rectPart(w,l)],w,l,name:b.dataset.room};computeGeo();S.items.filter(i=>CAT[i.t].door).forEach(i=>wallFor(i,i.x,i.y));render();fit();return}
  render()});
@@ -1044,6 +1054,11 @@ function tableGuestsUI(id,msg=''){if(needPro('guests'))return;const it=S.items.f
  if($('#tgChair'))$('#tgChair').onclick=()=>{snapshot();it.seats=Math.min(CAT[it.t].max,it.seats+1);render();tableGuestsUI(id,'Chair added.');const f=$('#tgName');if(f)f.focus()};
  $('#tgAll').onclick=()=>guestsUI();$('#tg3d').onclick=()=>{closeM();view3D(id)}}
 const GFILT={all:['Everyone',()=>true],un:['Not seated',g=>!g.t&&g.rsvp!=='no'],reply:['No reply',g=>!g.rsvp],no:['Not coming',g=>g.rsvp==='no'],al:['Allergies',g=>!!g.al]};
+function addGuestTxt(t){const a=parseGuests(t);if(!a.length)return guestsUI('Nothing to add. Put one guest per line.');snapshot();let placed=0;
+  a.forEach(g=>{ensureMeal(g.m);const mm=mealOf(g.m),tb=g.tb;delete g.tb;const ng={id:gidNext(),t:0,...g,m:mm?mm.n:g.m};gl().push(ng);
+   if(tb){const want=String(tb).toLowerCase().replace(/^table\s*/,'');const it=seatTables().find(i=>String(labelOf(i)).toLowerCase()===want||(i.label||'').toLowerCase()===want||tName(i).toLowerCase()===String(tb).toLowerCase());if(it&&seatGuest(ng,it))placed++}});
+  if(S.guests<gl().filter(g=>g.rsvp!=='no').length)S.guests=gl().filter(g=>g.rsvp!=='no').length;GADD=false;render();
+  guestsUI(`Added ${a.length} guest${a.length>1?'s':''}.${placed?` ${placed} already had a table.`:''}${seatTables().length?' Tap Auto-seat, or Seat on the plan to drag them to tables.':''}`)}
 function guestsUI(msg=''){if(needPro('guests'))return;cleanList();gl().forEach(g=>ensureMeal(g.m));const L=gl(),T=seatTables(),seated=L.filter(g=>g.t).length,cap=T.reduce((t,i)=>t+i.seats,0),coming=L.filter(g=>g.rsvp==='yes').length;
  if(!GFILT[GF])GF='all';const q=GQ.toLowerCase(),match=g=>GFILT[GF][1](g)&&(!q||(g.n+' '+g.p+' '+g.m+' '+(g.al||'')).toLowerCase().includes(q));
  const opts=sel0=>`<option value="0">Not seated</option>`+T.map(i=>{const n=atTable(i.id).length;return`<option value="${i.id}" ${sel0===i.id?'selected':''}>${esc(tName(i))} (${n}/${i.seats})</option>`}).join('');
@@ -1065,11 +1080,7 @@ function guestsUI(msg=''){if(needPro('guests'))return;cleanList();gl().forEach(g
  ${L.length?`<div class="chips gfilt">${Object.entries(GFILT).map(([k,[t]])=>{const n=cnt(k);return k!=='all'&&!n&&GF!==k?'':`<button class="chip ${GF===k?'on':''}" data-gf="${k}">${t} <b>${n}</b></button>`}).join('')}</div>`:''}
  ${L.length>6?`<input id="gSearch" type="search" enterkeyhint="search" placeholder="Find a guest" value="${esc(GQ)}" style="width:100%;margin:8px 0;height:42px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink)">`:''}
  <div id="gBody">${body}</div>`,{keepScroll:true});
- const addTxt=t=>{const a=parseGuests(t);if(!a.length)return guestsUI('Nothing to add. Put one guest per line.');snapshot();let placed=0;
-  a.forEach(g=>{ensureMeal(g.m);const mm=mealOf(g.m),tb=g.tb;delete g.tb;const ng={id:gidNext(),t:0,...g,m:mm?mm.n:g.m};gl().push(ng);
-   if(tb){const want=String(tb).toLowerCase().replace(/^table\s*/,'');const it=seatTables().find(i=>String(labelOf(i)).toLowerCase()===want||(i.label||'').toLowerCase()===want||tName(i).toLowerCase()===String(tb).toLowerCase());if(it&&seatGuest(ng,it))placed++}});
-  if(S.guests<gl().filter(g=>g.rsvp!=='no').length)S.guests=gl().filter(g=>g.rsvp!=='no').length;GADD=false;render();
-  guestsUI(`Added ${a.length} guest${a.length>1?'s':''}.${placed?` ${placed} already had a table.`:''}${seatTables().length?' Tap Auto-seat, or Seat on the plan to drag them to tables.':''}`)};
+ const addTxt=addGuestTxt;
  $('#gAdd').onclick=()=>{GADD=!GADD;guestsUI()};
  $('#gPasteGo')&&($('#gPasteGo').onclick=()=>addTxt($('#gPaste').value));
  $('#gFile')&&($('#gFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>addTxt(r.result);r.readAsText(f)});
@@ -1574,26 +1585,55 @@ function aiUI(msg=''){if(needPro('ai'))return;const SR=window.SpeechRecognition|
  $('#aiFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const b=$('#aiGo');if(b.disabled)return;
   if(ACC.state!=='ready'){$('#aiMsg').textContent='Sign in to read BEOs and photos: tap your plan button at the top.';return}
   b.disabled=true;b.textContent='Reading '+(f.type==='application/pdf'?'the PDF':'the photo')+'…';$('#aiMsg').textContent='This takes about 20 seconds.';
-  let file=null;try{file=await aiFilePrep(f)}catch(err){b.disabled=false;b.textContent='✨ Build it';$('#aiMsg').textContent=String(err.message||err);return}
-  let res=null;try{res=await aiRemote(ta.value.trim()||'Build this event from the attached document.',file)}catch(err){res=null}
-  b.disabled=false;b.textContent='✨ Build it';
-  if(!res||!res.ops||!res.ops.length){$('#aiMsg').textContent=res&&res.say?res.say:"I couldn't read that file. Try a clearer photo, or a PDF under 4 MB.";return}
-  snapshot();const notes=aiApply(res.ops);computeGeo();render();fit();closeM();AIQ='';toast([res.say||'Built from your file.',...notes].join(' ')+'  Tap ↶ to undo.',8000)};
+  const err=await buildFromFile(f,ta.value.trim());b.disabled=false;b.textContent='✨ Build it';if(err){$('#aiMsg').textContent=err;return}AIQ=''};
  $('#aiGo').onclick=async()=>{const b=$('#aiGo');if(b.disabled)return;const q=ta.value.trim();if(!q){ta.focus();return}b.disabled=true;b.textContent='Thinking…';$('#aiMsg').textContent='';
   let res=null;try{res=await aiRemote(q)}catch(e){res=null}
   if(!res||!res.ops)res=aiLocal(q);
   if(!res.ops.length){b.disabled=false;b.textContent='✨ Build it';$('#aiMsg').textContent=res.say||"I couldn't tell what to change. Try naming the guest count, room size or what to add.";return}
   snapshot();const notes=aiApply(res.ops);computeGeo();render();fit();closeM();AIQ='';toast([res.say||'Done.',...notes].join(' ')+'  Tap ↶ to undo.',6500)}}
+// one place that turns a BEO, contract, sketch or floor plan into a layout; returns an error message or ''
+async function buildFromFile(f,q){let file=null;try{file=await aiFilePrep(f)}catch(err){return String(err.message||err)}
+ let res=null;try{res=await aiRemote(q||'Build this event from the attached document.',file)}catch(err){res=null}
+ if(!res||!res.ops||!res.ops.length)return res&&res.say?res.say:"I couldn't read that file. Try a clearer photo, or a PDF under 4 MB.";
+ snapshot();const notes=aiApply(res.ops);computeGeo();render();fit();closeM();toast([res.say||'Built from your file.',...notes].join(' ')+'  Tap ↶ to undo.',8000);return''}
+const IMP_PLAN='Build the room and layout from this floor plan or sketch. Match the wall sizes, doors and windows, and place the tables, bars, stage and other pieces where they are drawn.';
+function importUI(msg=''){const pro=ACC.pro,ready=ACC.state==='ready';
+ const tile=(id,ic,t,d,acc,need)=>{const lock=need&&!pro;const inner=`<span class="ic">${ic}</span><span><b>${t}${lock?' <i class="pb">PRO</i>':''}</b><span>${d}</span></span>`;
+  return lock?`<button class="itile" data-ilock="${need}">${inner}</button>`:`<label class="itile" id="${id}L">${inner}<input type="file" id="${id}" accept="${acc}" hidden></label>`};
+ openM(`<h2>Import</h2><p class="note">Pick what you have. Photos straight from your camera work too.</p>${msg?`<p class="okmsg">${esc(msg)}</p>`:''}
+ <div class="itiles">${tile('impBeo','📄','BEO, contract or order','PDF or photo. Builds the room, tables, features and guest count.','image/*,application/pdf','ai')}
+ ${tile('impPlan','🗺️','Floor plan or sketch','A venue floor plan or a hand drawing. Builds the room and places what is drawn.','image/*,application/pdf','ai')}
+ ${tile('impGuests','👥','Guest list','CSV from Excel, Google Sheets, The Knot or Zola. Names, parties, meals and tables.','.csv,.txt,.tsv,text/csv,text/plain','guests')}
+ ${tile('impTrace','🖼️','Trace over a picture','Puts a floor plan image under your layout so you can line things up by hand.','image/*','')}</div>
+ ${pro?'<div class="chips"><button class="chip" id="impPaste">Or paste a guest list</button></div>':''}
+ <p class="note" id="impMsg">${!ready&&pro?'':''}</p>${matchMedia('(pointer:fine)').matches?'<p class="note">You can also drop a file anywhere on the plan.</p>':''}`);
+ MC.querySelectorAll('[data-ilock]').forEach(b=>b.onclick=()=>needPro(b.dataset.ilock));
+ const busy=(on,t)=>{MC.querySelectorAll('.itile').forEach(x=>x.classList.toggle('busy',on));$('#impMsg').textContent=t||''};
+ const ai=(id,q)=>{const el=$('#'+id);if(!el)return;el.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(ACC.state!=='ready'){$('#impMsg').textContent='Sign in to read files: tap your plan button at the top.';return}
+  busy(true,'Reading '+(f.type==='application/pdf'?'the PDF':'the photo')+'… about 20 seconds.');const err=await buildFromFile(f,q);if(err&&$('#impMsg'))busy(false,err)}};
+ ai('impBeo','');ai('impPlan',IMP_PLAN);
+ $('#impGuests')&&($('#impGuests').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importGuestFile(f)});
+ $('#impTrace')&&($('#impTrace').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f){closeM();loadPicture(f)}});
+ $('#impPaste')&&($('#impPaste').onclick=()=>{GADD=true;guestsUI()})}
+function importGuestFile(f){if(needPro('guests'))return;if(/\.xlsx?$/i.test(f.name)){importUI('Save the spreadsheet as CSV first (File › Download › CSV), or copy the rows and use Paste a guest list.');return}
+ const r=new FileReader();r.onload=()=>{guestsUI();addGuestTxt(String(r.result))};r.readAsText(f)}
+// drop a file anywhere on the plan
+function dropImport(f){if(!f)return;if(/csv|text|tab-separated/.test(f.type)||/\.(csv|tsv|txt|xlsx?)$/i.test(f.name))return importGuestFile(f);
+ if(!/^image\/|pdf/.test(f.type))return toast('Drop a PDF, a photo or a CSV guest list.');if(needPro('ai'))return;
+ if(ACC.state!=='ready')return toast('Sign in to read files: tap your plan button at the top.');toast('Reading your file… about 20 seconds.',20000);buildFromFile(f,'').then(e=>{if(e)toast(e,6000)})}
 // photos are shrunk on the phone before upload; PDFs go as they are (up to 4 MB)
 async function aiFilePrep(f){if(f.type==='application/pdf'){if(f.size>4.2e6)throw new Error('That PDF is over 4 MB. Try a photo of the page instead.');const b=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});return{type:'application/pdf',data:b}}
  if(!/^image\//.test(f.type))throw new Error('Pick a photo or a PDF.');const url=URL.createObjectURL(f);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error("Couldn't open that photo. Try a screenshot or a PDF."));i.src=url});
   const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);return{type:'image/jpeg',data:cv.toDataURL('image/jpeg',.85).split(',')[1]}}finally{URL.revokeObjectURL(url)}}
-async function aiRemote(q,file){if(!sb||ACC.state!=='ready')return null;const{data:{session}}=await sb.auth.getSession();if(!session)return null;
+async function aiRemote(q,file){if(window.__aiMock)return window.__aiMock(q,file);if(!sb||ACC.state!=='ready')return null;const{data:{session}}=await sb.auth.getSession();if(!session)return null;
  const sum={room:{w:S.room.w,l:S.room.l,shape:S.room.parts.length>1?'joined':'',parts:S.room.parts.length},guests:S.guests,name:S.name,items:S.items.map(i=>({type:i.t,name:CAT[i.t].name,label:labelOf(i)||undefined,x:+i.x.toFixed(1),y:+i.y.toFixed(1),seats:i.seats||undefined})),guestList:gl().length,menu:menu().map(m=>m.n),customTables:(S.custom||[]).map(c=>c.name)};
  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),file?90000:45000);
  const r=await fetch(SB_URL+'/functions/v1/ai-layout',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:SB_KEY},body:JSON.stringify({prompt:q,state:sum,file:file||undefined})});clearTimeout(tm);
  const j=await r.json().catch(()=>null);if(!r.ok||!j||j.error){if(j&&j.error==='limit')toast('You have used today\'s AI builds. The basic builder is doing this one.',5000);return null}return j}
-$('#aiBtn').onclick=()=>aiUI();
+$('#aiBtn').onclick=()=>aiUI();$('#impBtn').onclick=()=>importUI();
+(()=>{const st=$('#stage');st.addEventListener('dragover',e=>{if([...(e.dataTransfer.types||[])].includes('Files')){e.preventDefault();st.classList.add('dropping')}});
+ st.addEventListener('dragleave',e=>{if(e.target===st)st.classList.remove('dropping')});st.addEventListener('drop',e=>{if(!e.dataTransfer.files.length)return;e.preventDefault();st.classList.remove('dropping');dropImport(e.dataTransfer.files[0])})})();
 
 // ---------- Pro-only features ----------
 const PRO_MSG={draw:'Drawing any room shape by hand is a Pro feature.',corner:'Adding corners to a wall is a Pro feature.',curve:'Curved walls are a Pro feature.',meas:'Building a room from wall measurements is a Pro feature.',shape:'Round rooms, curves, U and T shapes and the other room shapes are Pro features. On the free plan you can use rectangles, L-shapes and angled corners.',join:'Joining shapes into one room is a Pro feature.',custom:'Custom tables are a Pro feature.',guests:'Guest lists, auto-seating and seating charts are Pro features.',share:'Live share links with client approval are a Pro feature.',"3d":'The 3D walkthrough is a Pro feature.',ai:'Building a layout from a description is a Pro feature.',plans:'Several layouts per event are a Pro feature.',rooms:'Saving rooms to reuse is a Pro feature.',quick:'One-tap layouts for your guest count are a Pro feature.'};
@@ -1713,7 +1753,7 @@ function confirmDel(b,n){if(b.dataset.sure)return true;b.dataset.sure=1;b.textCo
 $('#openSaved').onclick=()=>savedUI();
 S.name=S.name||$('#evname').value;
 let lastW=0,lastH=0;const ro=new ResizeObserver(en=>{const r=en[0].contentRect;if(Math.abs(r.width-lastW)>40||Math.abs(r.height-lastH)>120||!lastW){lastW=r.width;lastH=r.height;fit()}else draw()});ro.observe($('#stage'));
-window.__t={get S(){return S},set S(v){S=v},render,fit,draw,gen,autoSeat,check,totals,guestsUI,tableGuestsUI,view3D,aiApply,aiLocal,closeM,seatingSheets,previewSeating,get sel(){return sel},set sel(v){sel=v}};
+window.__t={get S(){return S},get BG(){return BG},set S(v){S=v},render,fit,draw,gen,autoSeat,check,totals,guestsUI,tableGuestsUI,view3D,aiApply,aiLocal,closeM,seatingSheets,previewSeating,get sel(){return sel},set sel(v){sel=v}};
 if(VIEW)viewInit();else{ensureRoom(S);buildPalette();render();btns();sbInit().then(()=>shareDot())}
 }
 </script>
