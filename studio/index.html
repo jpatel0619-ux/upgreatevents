@@ -1070,7 +1070,7 @@ async function view3D(fromId){if(!VIEW&&needPro('3d'))return;if(V3)V3.close();
  const setMode=m=>{mode3=m;const seat=m==='seat';ctl.enableZoom=!seat;ctl.enablePan=!seat;ctl.rotateSpeed=seat?-.42:1;ctl.minPolarAngle=seat?.35:0;ctl.maxPolarAngle=seat?2.75:1.5;ctl.minDistance=seat?0:3;ctl.maxDistance=seat?1:size*3;
   ov.querySelector('.v3seatbar').hidden=!seat;ov.querySelectorAll('.v3bar [data-v3=over]').forEach(b=>b.classList.toggle('on',!seat));
   GR.forEach(g=>g.children.forEach(o=>{if(o.userData.label)o.visible=!seat}));
-  setHint(seat?'Drag to look around 360° · tap any chair to sit there':VIEW?'Drag to turn · pinch to zoom · tap a chair to sit':'Drag a table to move it · drag the floor to turn · tap a chair to sit');needs=true};
+  setHint(seat?'Drag to look around 360° · tap any chair to sit there':VIEW?'Drag to turn · pinch to zoom · tap a chair to sit':'Hold and drag to move items · drag to turn · tap a chair to sit');needs=true};
  const over=()=>{cur=null;ctl.autoRotate=false;wallsUp=false;setWalls();setMode('over');selEl.value='';const k=cam.aspect<1?Math.pow(1/cam.aspect,.75):1;go(new THREE.Vector3(cx+size*.15*k,size*.95*k,cz+size*1.05*k),new THREE.Vector3(cx,0,cz))};
  const sit=(it,k)=>{const n=chairSpots(it).length;if(!n)return;k=((k%n)+n)%n;const w=seatWorld(it,k),f=focusV();cur={it,k};
   const eye=new THREE.Vector3(w.x+w.dx*.15,3.95,w.z+w.dz*.15);
@@ -1090,16 +1090,18 @@ async function view3D(fromId){if(!VIEW&&needPro('3d'))return;if(V3)V3.close();
  const rc=new THREE.Raycaster(),ndc=new THREE.Vector2(),floor=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitP=new THREE.Vector3();
  const ray=e=>{const r=R.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(ndc,cam)};
  let dn=null;const canEdit=!VIEW;
- box.addEventListener('pointerdown',e=>{if(dn&&dn.id!==e.pointerId){if(dn.drag){dn.g.position.set(dn.it.x,0,dn.it.y);needs=true}dn=null;return}ray(e);const h=rc.intersectObjects(picks,false)[0];if(!h)return;const it=h.object.userData.it,seat=h.object.userData.seat;
+ box.addEventListener('pointerdown',e=>{if(dn&&dn.id!==e.pointerId){clearTimeout(dn.timer);if(dn.drag){ctl.enabled=true;dn.g.position.set(dn.it.x,0,dn.it.y);needs=true}dn=null;return}ray(e);const h=rc.intersectObjects(picks,false)[0];if(!h)return;const it=h.object.userData.it,seat=h.object.userData.seat;
   dn={id:e.pointerId,x:e.clientX,y:e.clientY,it,seat,moved:false,g:GR.get(it.id)};
   const movable=canEdit&&mode3==='over'&&seat===undefined&&!CAT[it.t].door&&!CAT[it.t].fixed;
-  if(movable){rc.ray.intersectPlane(floor,hitP);dn.drag=true;dn.off=[hitP.x-dn.g.position.x,hitP.z-dn.g.position.z];e.stopPropagation();R.domElement.setPointerCapture?.(e.pointerId)}},true);
- box.addEventListener('pointermove',e=>{if(!dn||dn.id!==e.pointerId)return;if(Math.hypot(e.clientX-dn.x,e.clientY-dn.y)>6)dn.moved=true;if(!dn.drag||!dn.moved)return;ray(e);if(rc.ray.intersectPlane(floor,hitP)){dn.g.position.x=hitP.x-dn.off[0];dn.g.position.z=hitP.z-dn.off[1];dn.g.position.y=.25;needs=true}},true);
- const upH=e=>{if(!dn||dn.id!==e.pointerId)return;const d=dn;dn=null;
-  if(d.drag&&d.moved){d.g.position.y=0;snapshot();d.it.x=sn(d.g.position.x);d.it.y=sn(d.g.position.z);if(CAT[d.it.t].door)wallFor(d.it,d.it.x,d.it.y);d.g.position.set(d.it.x,0,d.it.y);needs=true;render();
+  if(movable){rc.ray.intersectPlane(floor,hitP);dn.off=[hitP.x-dn.g.position.x,hitP.z-dn.g.position.z];const d0=dn;
+   // hold to pick it up: a quick drag still turns the view
+   d0.timer=setTimeout(()=>{if(dn!==d0||d0.moved)return;d0.drag=true;d0.moved=true;ctl.enabled=false;d0.g.position.y=.35;needs=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}setHint('Drag to move it, then let go')},320)}},true);
+ box.addEventListener('pointermove',e=>{if(!dn||dn.id!==e.pointerId)return;if(!dn.drag&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)>6){dn.moved=true;clearTimeout(dn.timer)}if(!dn.drag)return;e.stopPropagation();ray(e);if(rc.ray.intersectPlane(floor,hitP)){dn.g.position.x=hitP.x-dn.off[0];dn.g.position.z=hitP.z-dn.off[1];dn.g.position.y=.25;needs=true}},true);
+ const upH=e=>{if(!dn||dn.id!==e.pointerId)return;const d=dn;dn=null;clearTimeout(d.timer);if(d.drag){ctl.enabled=true;setMode(mode3)}
+  if(d.drag){d.g.position.y=0;snapshot();d.it.x=sn(d.g.position.x);d.it.y=sn(d.g.position.z);if(CAT[d.it.t].door)wallFor(d.it,d.it.x,d.it.y);d.g.position.set(d.it.x,0,d.it.y);needs=true;render();
    const f=check().flag,fl=f instanceof Map?f.get(d.it.id):f&&f[d.it.id];if(fl==='red')toast(`${tName(d.it)} is touching something or outside the walls.`,2600);else if(fl==='amber')toast(`Tight spot: less than ${fmtLen(AISLE)} between chair backs.`,2600);return}
   if(d.moved)return;if(d.seat!==undefined)return sit(d.it,d.seat);const c=CAT[d.it.t];if(c.kind!=='feature'&&d.it.seats&&d.it.t!=='hb')sitTable(d.it)};
- box.addEventListener('pointerup',upH,true);box.addEventListener('pointercancel',e=>{if(dn&&dn.drag){dn.g.position.set(dn.it.x,0,dn.it.y);needs=true}dn=null},true);
+ box.addEventListener('pointerup',upH,true);box.addEventListener('pointercancel',e=>{if(dn){clearTimeout(dn.timer);if(dn.drag){ctl.enabled=true;dn.g.position.set(dn.it.x,0,dn.it.y);needs=true}}dn=null},true);
  const close=()=>{cancelAnimationFrame(raf);ro.disconnect();R.dispose();ov.remove();document.body.style.overflow='';V3=null;document.removeEventListener('keydown',k3)};
  const k3=e=>{if(e.key==='Escape')close();if(mode3==='seat'&&cur&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))sit(cur.it,cur.k+(e.key==='ArrowRight'?1:-1))};document.addEventListener('keydown',k3);
  V3={close};
