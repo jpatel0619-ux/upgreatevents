@@ -109,6 +109,8 @@ header h1 span{color:var(--gold)}
 .pro-only{}
 .chk{display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 2px;cursor:pointer}.chk input{width:22px;height:22px;accent-color:var(--gold)}
 .btn.clr{font-size:14px}
+.editbar .propbtn{flex:none;font-size:13px;padding:8px 10px;white-space:nowrap}.editbar .propbtn.on{background:var(--gold);border-color:var(--gold);color:#17222f}
+@media(max-width:600px){.editbar{flex-wrap:wrap}.editbar .st{flex:1 1 100%}}
 .editbar,.stage{-webkit-user-select:none;user-select:none}
 body.viewer #clrBtn{display:none}
 .btn.imp{border-color:color-mix(in srgb,var(--gold) 55%,var(--line));background:var(--goldsoft)}
@@ -251,7 +253,7 @@ body.pplans #mlegend{top:54px}
    <input type="file" id="bgfile" accept="image/*" hidden>
    <div class="hint" id="hint">Drag tables to move · drag empty space to pan · scroll or pinch to zoom</div>
    <div class="ctx" id="ctx" hidden></div>
-   <div class="editbar" id="editbar" hidden><span class="lt"><b>Editing walls.</b> Drag corners, tap <b>+</b> to add one, tap a wall's length to type it or curve it, drag ✛ to move a shape, drag the gold ⤡ corner to make the whole room bigger or smaller.</span><span class="st"><b>Editing walls.</b> Gold ⤡ corner resizes the whole room</span><button class="btn pri" id="editDone">Done</button></div>
+   <div class="editbar" id="editbar" hidden><span class="lt"><b>Editing walls.</b> Drag corners, tap <b>+</b> to add one, tap a wall's length to type it or curve it, drag ✛ to move a shape, drag the gold ⤡ corner to make the whole room bigger or smaller (turn off Keep proportions to stretch it).</span><span class="st"><b>Editing walls.</b> Drag the gold ⤡ corner to resize the room</span><button class="btn propbtn" id="propBtn" aria-pressed="true" title="Keep the room's proportions when dragging the gold corner">🔒 Keep proportions</button><button class="btn pri" id="editDone">Done</button></div>
    <div class="zoom">
     <button class="btn" id="roomBtn">Room shape</button>
     <button class="btn icon" id="zout" aria-label="Zoom out">−</button>
@@ -345,8 +347,8 @@ function load(){try{const j=JSON.parse(localStorage.getItem('rls-current')||'nul
 function persist(){if(VIEW)return;if(S.list&&S.list.length&&typeof cleanList==='function')cleanList();try{localStorage.setItem('rls-current',JSON.stringify(S))}catch(e){}if(typeof cloudAutosave==='function')cloudAutosave()}
 function snapshot(){hist.push(JSON.stringify(S));if(hist.length>80)hist.shift();fut=[];btns()}
 function btns(){$('#undo').disabled=!hist.length;$('#redo').disabled=!fut.length}
-function undo(){if(!hist.length)return;fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());ensureRoom(S);sel=null;render();btns()}
-function redo(){if(!fut.length)return;hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());ensureRoom(S);sel=null;render();btns()}
+function undo(){if(!hist.length)return;const rw=JSON.stringify(S.room);fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());ensureRoom(S);sel=null;render();if(JSON.stringify(S.room)!==rw)fit();btns()}
+function redo(){if(!fut.length)return;const rw=JSON.stringify(S.room);hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());ensureRoom(S);sel=null;render();if(JSON.stringify(S.room)!==rw)fit();btns()}
 
 // ---------- geometry ----------
 const dims=it=>{const c=CAT[it.t];return c.kind==='round'?{w:c.d,l:c.d}:{w:it.w??c.w,l:it.l??c.l}};
@@ -448,7 +450,7 @@ function totals(){let seats=0,tables=0;const by={};for(const it of S.items){cons
 
 // ---------- view ----------
 let V={s:12,x:40,y:40}; // pixels per foot, offset
-function fit(){computeGeo();const r=svg.getBoundingClientRect(),pad=44,bot=SEATM?(($('#seatbar')||{}).offsetHeight||120)+24:editing?(r.width<600?160:190):pad;const s=Math.min((r.width-pad*2)/S.room.w,(r.height-pad-bot)/S.room.l);V.s=Math.max(2,s);V.x=(r.width-S.room.w*V.s)/2;V.y=pad+(r.height-pad-bot-S.room.l*V.s)/2;draw()}
+function fit(){computeGeo();const r=svg.getBoundingClientRect(),pad=44,bot=SEATM?(($('#seatbar')||{}).offsetHeight||120)+24:editing?Math.max(r.width<600?160:190,((($('#editbar')||{}).offsetHeight)||70)+(r.width<600?60:64)+58):pad;const s=Math.min((r.width-pad*2)/S.room.w,(r.height-pad-bot)/S.room.l);V.s=Math.max(2,s);V.x=(r.width-S.room.w*V.s)/2;V.y=pad+(r.height-pad-bot-S.room.l*V.s)/2;draw()}
 const toFt=(px,py)=>{const r=svg.getBoundingClientRect();return{x:(px-r.left-V.x)/V.s,y:(py-r.top-V.y)/V.s}};
 const sn=v=>S.snap?Math.round(v*2)/2:Math.round(v*10)/10;
 
@@ -708,7 +710,7 @@ svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptrs.s
  if(mode){act={tool:mode,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y,fx:p.x,fy:p.y,bx:BG?.x,by:BG?.y,moved:false};if(e.pointerType!=='mouse'&&mode==='draw'){hover=p;draw()}return}
  if(editing){const q=k=>{const el=e.target.closest(`[data-${k}]`);return el?el.dataset[k].split(':').map(Number):null};
   const v=q('v'),ad=q('add'),ed=q('edge'),bg=q('bulge'),pt=q('part');
-  if(e.target.closest&&e.target.closest('[data-scale]')){snapshot();selP=selV=selE=-1;const B=GEO.box;act={scale:true,x0:B.x0,y0:B.y0,w0:B.x1-B.x0,l0:B.y1-B.y0,orig:JSON.stringify(S.room.parts),items:JSON.stringify(S.items),free:e.shiftKey};draw();return}
+  if(e.target.closest&&e.target.closest('[data-scale]')){snapshot();selP=selV=selE=-1;const B=GEO.box,gp=toFt(e.clientX,e.clientY);act={scale:true,gx:gp.x-B.x1,gy:gp.y-B.y1,x0:B.x0,y0:B.y0,w0:B.x1-B.x0,l0:B.y1-B.y0,orig:JSON.stringify(S.room.parts),items:JSON.stringify(S.items),free:!KEEPPROP!==!!e.shiftKey};draw();return}
   if(v){snapshot();[selP,selV]=v;selE=-1;act={vert:v,moved:false};draw();return}
   if(bg){if(needPro('curve'))return;snapshot();[selP,selE]=bg;selV=-1;act={bulge:bg};draw();return}
   if(ad){if(needPro('corner'))return;snapshot();const[pi,i]=ad,pp=S.room.parts[pi],P=pp.pts,a=P[i],b=P[(i+1)%P.length];P.splice(i+1,0,[sn((a[0]+b[0])/2),sn((a[1]+b[1])/2)]);pp.b.splice(i+1,0,0);selP=pi;selV=i+1;selE=-1;act={vert:[pi,i+1],moved:true};draw();return}
@@ -749,9 +751,9 @@ svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set
   P[i]=[x,y];act.moved=true;S.room.name='';computeGeo();draw();return}
  if(act.bulge){const[pi,i]=act.bulge,pp=S.room.parts[pi],P=pp.pts,a=P[i],b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;
   let s=(p.x-(a[0]+b[0])/2)*nx+(p.y-(a[1]+b[1])/2)*ny;s=Math.max(-L/2,Math.min(L/2,Math.round(s*2)/2));if(Math.abs(Math.abs(s)-L/2)<.6)s=Math.sign(s)*L/2;pp.b[i]=s;computeGeo();draw();return}
- if(act.scale){const{x0,y0,w0,l0}=act,dx=p.x-x0,dy=p.y-y0;let kx,ky;
-  if(act.free||e.shiftKey){kx=dx/w0;ky=dy/l0}else{kx=ky=(dx*w0+dy*l0)/(w0*w0+l0*l0)}
-  const lim=(k,d)=>{k=Math.max(8/d,Math.min(400/d,k));return Math.round(d*k*2)/2/d};kx=lim(kx,w0);ky=lim(ky,l0);if(!(act.free||e.shiftKey)){const m=Math.min(w0,l0);kx=ky=Math.round(m*kx*2)/2/m}
+ if(act.scale){const{x0,y0,w0,l0}=act,dx=p.x-act.gx-x0,dy=p.y-act.gy-y0;let kx,ky;
+  if(act.free){kx=dx/w0;ky=dy/l0}else{kx=ky=(dx*w0+dy*l0)/(w0*w0+l0*l0)}
+  const lim=(k,d)=>{k=Math.max(8/d,Math.min(400/d,k));return Math.round(d*k*2)/2/d};kx=lim(kx,w0);ky=lim(ky,l0);if(!act.free){const m=Math.min(w0,l0);kx=ky=Math.round(m*kx*2)/2/m}
   const o=JSON.parse(act.orig),k=Math.sqrt(kx*ky);S.room.parts=o.map(pp=>({...pp,pts:pp.pts.map(([x,y])=>[Math.round((x0+(x-x0)*kx)*12)/12,Math.round((y0+(y-y0)*ky)*12)/12]),b:pp.b.map(v=>Math.round(v*k*12)/12)}));
   S.items=JSON.parse(act.items);act.k=[kx,ky];if(SCALEROOM){S.items.forEach(it=>{it.x-=x0;it.y-=y0});scaleItems(kx,ky);S.items.forEach(it=>{it.x+=x0;it.y+=y0})}
   S.room.name='';computeGeo();draw();return}
@@ -962,6 +964,9 @@ function measureUI(){const g=mwGeom(),k=MW.unit==='steps';
   if(g.area<16){st.innerHTML='<span style="color:var(--red)">Those walls don\'t enclose a space. Check the turns: going around one way, most turns are the same direction.</span>';return}
   snapshot();S.room.parts=[{pts:g.pts.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]),b:g.pts.map(()=>0)}];S.room.name='';afterRoomEdit();closeM();startEdit()}}
 function startEdit(fromUser){showStage();mode=null;editing=true;sel=null;selP=selV=selE=-1;render();fit()}
+let KEEPPROP=(()=>{try{return localStorage.getItem('rls-prop')!=='0'}catch(e){return true}})();
+function propBtn(){const b=$('#propBtn');if(!b)return;b.setAttribute('aria-pressed',KEEPPROP);b.classList.toggle('on',KEEPPROP);b.textContent=KEEPPROP?'🔒 Keep proportions':'🔓 Stretch freely'}propBtn();
+$('#propBtn').onclick=()=>{KEEPPROP=!KEEPPROP;try{localStorage.setItem('rls-prop',KEEPPROP?'1':'0')}catch(e){}propBtn();toast(KEEPPROP?'Dragging the gold corner keeps the room\'s shape.':'Dragging the gold corner now stretches width and length separately.',3000)};
 $('#editDone').onclick=()=>{editing=false;selP=selV=selE=-1;render();fit()};
 $('#roomBtn').onclick=roomUI;
 
