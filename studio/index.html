@@ -761,7 +761,8 @@ svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set
  if(act.rot){const it=act.rot;let a=Math.atan2(p.y-it.y,p.x-it.x)*180/Math.PI+90;it.r=((Math.round(a/15)*15)%360+360)%360;draw()}});
 const up=e=>{ptrs.delete(e.pointerId);const was=act;if(ptrs.size<2&&act?.pinch)act=null;if(!ptrs.size)act=null;
  if(was?.tool){if(was.tool==='movebg'){saveBG();return}if(!was.moved||(was.tool==='draw'&&e.pointerType!=='mouse')){tapTool(toFt(e.clientX,e.clientY));if(e.pointerType!=='mouse'){hover=null;draw()}}return}
- if(was&&was.scale){afterRoomEdit();fit();if(was.k&&(was.k[0]<1||was.k[1]<1)&&SCALEROOM){const red=check().msgs.find(x=>x[0]==='red');if(red)toast(red[1]+' The room is now smaller than the layout. Tap ↶ to undo.',5000)}return}
+ if(was&&was.scale){afterRoomEdit();{const r=svg.getBoundingClientRect(),B=GEO.box,bot=((($('#editbar')||{}).offsetHeight)||70)+64+40;// keep the zoom unless the room no longer fits, so pieces don't look like they changed size
+  const x0=V.x+B.x0*V.s,y0=V.y+B.y0*V.s,x1=V.x+B.x1*V.s,y1=V.y+B.y1*V.s;if(x0<8||y0<8||x1>r.width-30||y1>r.height-bot)fit();else draw()}if(was.k&&(was.k[0]<1||was.k[1]<1)&&SCALEROOM){const red=check().msgs.find(x=>x[0]==='red');if(red)toast(red[1]+' The room is now smaller than the layout. Tap ↶ to undo.',5000)}return}
  if(was&&(was.vert||was.bulge||was.part!==undefined)){afterRoomEdit();return}
  clearTimeout(LP);
  if(was?.mtap&&!was.snap&&Math.hypot(e.clientX-was.x,e.clientY-was.y)<6){const it=was.mtap;MSEL.has(it.id)?MSEL.delete(it.id):MSEL.add(it.id);if(!MSEL.size){MMODE=false;sel=null}else sel=[...MSEL].pop();render();return}
@@ -894,7 +895,7 @@ function roomUI(){const r=S.room;const ic=k=>{const pp=shapePart(k,60,40);return
  <div class="chips" style="margin-bottom:10px"><button class="chip on pro-only" id="goMeas">Type wall measurements</button><button class="chip on pro-only" id="goDraw">Draw it yourself</button></div>
  <div class="chips" role="radiogroup" aria-label="Replace or add"><button class="chip ${addMode?'':'on'}" data-mode="0">Replace the room</button><button class="chip pro-only ${addMode?'on':''}" data-mode="1">Add & join to the room</button></div>
  <div class="shapes">${Object.entries(SHAPES).map(([k,n])=>`<button class="shape${['rect','L','angled'].includes(k)?'':' pro-only'}" data-shape="${k}">${ic(k)}${n}</button>`).join('')}</div>
- ${addMode?'':`<label class="chk" style="margin-top:6px"><input id="scRoom" type="checkbox" ${SCALEROOM?'checked':''}><span><b>Scale the layout with the room</b><br><span class="note">Tables and features spread out or move closer as the room grows or shrinks. Tables keep their real size.</span></span></label>`}
+ ${addMode?'':`<label class="chk" style="margin-top:6px"><input id="scRoom" type="checkbox" ${SCALEROOM?'checked':''}><span><b>Scale the layout with the room</b><br><span class="note">Everything spreads out or moves closer as the room grows or shrinks. Nothing changes size.</span></span></label>`}
  ${unitChips()}${dimField('mw',addMode?'New shape width':'Overall width',addMode?(r._aw||16):r.w,4,400)}${dimField('ml',addMode?'New shape length':'Overall length',addMode?(r._al||16):r.l,4,400)}
  <p class="note">${addMode?'The new shape is placed against the right side; drag its centre handle to position it. Overlap shapes to join them.':'Changing the overall size stretches the whole room. On the plan, tap Edit walls and drag the gold ⤡ corner to resize it by hand.'} <span id="rsq">${Math.round(area()).toLocaleString()}</span> sq ft now.</p>
  <h2 style="font-size:17px;margin-top:12px">Your saved rooms</h2><div class="chips">${roomLib().map((t,k)=>`<span class="mchip"><button class="glink" data-rlib="${k}" style="padding:6px 4px">${esc(t.name)}</button><button data-rldel="${k}" aria-label="Remove ${esc(t.name)}">×</button></span>`).join('')}<button class="chip pro-only" id="rlSave">+ Save this room</button></div><div id="rlBox"></div>
@@ -1673,9 +1674,8 @@ function clearPlan(all){snapshot();S.items=all?[]:S.items.filter(i=>CAT[i.t].doo
 // ---------- scale the layout with the room ----------
 let SCALEROOM=(()=>{try{return localStorage.getItem('rls-scale')!=='0'}catch(e){return true}})();
 function scaleItems(kx,ky){if(!SCALEROOM||(Math.abs(kx-1)<1e-6&&Math.abs(ky-1)<1e-6))return;
- for(const it of S.items){const c=CAT[it.t];it.x=Math.round(it.x*kx*12)/12;it.y=Math.round(it.y*ky*12)/12;
-  // stretchy pieces (dance floor, stage, runner, drape...) stretch with the room; tables and chairs keep their real size
-  if(c.kind==='feature'&&c.resize&&!c.door&&!c.row&&!c.text&&!c.altar){const d=dims(it),sw=(it.r||0)%180===90,fx=sw?ky:kx,fy=sw?kx:ky;it.w=Math.max(1,Math.round(d.w*fx*4)/4);it.l=Math.max(.5,Math.round(d.l*fy*4)/4)}}}
+ // only positions move: every table, stage, bar and dance floor keeps the size you gave it
+ for(const it of S.items){it.x=Math.round(it.x*kx*12)/12;it.y=Math.round(it.y*ky*12)/12}}
 // one place that turns a BEO, contract, sketch or floor plan into a layout; returns an error message or ''
 async function buildFromFile(f,q){let file=null;try{file=await aiFilePrep(f)}catch(err){return String(err.message||err)}
  let res=null;try{res=await aiRemote(q||'Build this event from the attached document.',file)}catch(err){res=null}
