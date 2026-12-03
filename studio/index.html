@@ -109,6 +109,10 @@ header h1 span{color:var(--gold)}
 .pro-only{}
 .chk{display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 2px;cursor:pointer}.chk input{width:22px;height:22px;accent-color:var(--gold)}
 .btn.clr{font-size:14px}
+.evlist{display:grid;gap:10px;margin:10px 0}.evrow{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.evrow .mini{width:86px;height:86px;flex:none;border-radius:10px;background:var(--panel,#f4f1ea)}.evinfo{flex:1;min-width:0}.evinfo b{display:block;font-size:15px}.evinfo small{display:block;color:var(--mute);font-size:12.5px;margin:2px 0 6px}
+.evinfo .chips{margin:0}.evsp{margin:6px 0 2px}
+.beobox{margin-top:10px;padding:12px;border-radius:14px;background:var(--goldsoft);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}.beobox b{display:block;font-size:14px}.beobox>span{display:block;font-size:13px;color:var(--mute);margin:2px 0 6px}
 .editbar .propbtn{flex:none;font-size:13px;padding:8px 10px;white-space:nowrap}.editbar .propbtn.on{background:var(--gold);border-color:var(--gold);color:#17222f}
 @media(max-width:600px){.editbar{flex-wrap:wrap}.editbar .st{flex:1 1 100%}}
 .editbar,.stage{-webkit-user-select:none;user-select:none}
@@ -490,7 +494,7 @@ function shapeSVG(it,flag,isSel,prev){ // returns inner SVG for one item in feet
  if(lab&&show&&!c.door&&!c.row&&!c.mark){const col=c.deco?'var(--ink)':c.kind==='feature'&&!c.pattern&&!c.text&&!c.round?'#fff':c.round&&c.kind==='feature'&&it.t==='plant'?'var(--ink)':c.text?'var(--ink)':c.kind==='feature'&&!c.pattern?'#fff':'var(--ink)';s+=`<text transform="rotate(${tr})" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-family="Outfit,Arial,sans-serif" font-weight="600" fill="${col}">${esc(lab)}</text>`}
  if(it.lock)s+=`<text transform="rotate(${-it.r})" x="0" y="${-Math.min(d.l,d.w)/2-.3}" text-anchor="middle" font-size=".9">🔒</text>`;
  if(isSel){const R=reach(it);s=`<g>${s}</g>`;s+=`<rect transform="rotate(${-it.r})" x="${R.x0-it.x-.35}" y="${R.y0-it.y-.35}" width="${R.x1-R.x0+.7}" height="${R.y1-R.y0+.7}" rx=".5" fill="none" stroke="var(--gold)" stroke-width=".12" stroke-dasharray=".5 .3"/>`;
-  if(!c.fixed&&!(c.kind==='round'))s+=`<g transform="rotate(${-it.r})"><line x1="0" y1="${R.y0-it.y-.35}" x2="0" y2="${R.y0-it.y-1.6}" stroke="var(--gold)" stroke-width=".1"/><circle data-rot="1" cy="${R.y0-it.y-1.9}" r=".55" fill="var(--gold)" stroke="var(--paper)" stroke-width=".12" style="cursor:grab"/></g>`}
+  if(!c.fixed&&!(c.kind==='round'&&!c.crescent))s+=`<g transform="rotate(${-it.r})"><line x1="0" y1="${R.y0-it.y-.35}" x2="0" y2="${R.y0-it.y-1.6}" stroke="var(--gold)" stroke-width=".1"/><circle data-rot="1" cy="${R.y0-it.y-1.9}" r=".55" fill="var(--gold)" stroke="var(--paper)" stroke-width=".12" style="cursor:grab"/></g>`}
  return s}
 function labelOf(it){const c=CAT[it.t];if(it.label)return it.label;if(c.altar||c.floor)return c.short||'';if(c.text)return'Note';if(c.row)return'';if(c.kind==='feature')return c.door||c.fixed?'':(c.short||c.name);if(!S.numbers||it.t==='hb')return '';
  const n=S.items.filter(i=>CAT[i.t].kind!=='feature'&&i.t!=='hb'&&i.t!=='sw');const k=n.findIndex(i=>i.id===it.id);return it.t==='sw'?'♥':k>=0?String(k+1):''}
@@ -499,6 +503,28 @@ let mode=null,DR={pts:[],square:true},hover=null,CAL=[],BG=null;
 try{localStorage.removeItem('rls-bg')}catch(e){}
 function saveBG(){try{BG?localStorage.setItem('rls-bg',JSON.stringify(BG)):localStorage.removeItem('rls-bg')}catch(e){}}
 let handles=true,editing=false,selP=-1,selV=-1,selE=-1,selB=false;
+// crescents: the open side points up at 0°, so turn it toward whatever the guests are watching
+const FACE_TYPES=['stg','scr','pod','dj','arch','archsq','chup','altar','dance'];
+function faceTarget(it){let best=null,bd=1e9;for(const o of S.items){if(!FACE_TYPES.includes(o.t))continue;const d=Math.hypot(o.x-it.x,o.y-it.y);const w=o.t==='dance'?1.6:1;if(d*w<bd){bd=d*w;best=o}}return best}
+function faceAngle(it,o){const a=Math.atan2(o.y-it.y,o.x-it.x)*180/Math.PI+90;return((Math.round(a/5)*5)%360+360)%360}
+// ---------- magnetic alignment while dragging: flush edges, matching ends, matching centres ----------
+let GUIDES=[];
+function bodyBox(it,x=it.x,y=it.y){const d=dims(it),sw=Math.abs(((it.r||0)%180+180)%180-90)<1e-6,w=sw?d.l:d.w,l=sw?d.w:d.l;return{x0:x-w/2,x1:x+w/2,y0:y-l/2,y1:y+l/2,w,l,cx:x,cy:y}}
+function square(it){return CAT[it.t].kind==='round'||((it.r||0)%90+90)%90<1e-6}
+function magnet(it,rx,ry){GUIDES=[];const gx=sn(rx),gy=sn(ry);if(!square(it)||CAT[it.t].row||CAT[it.t].text){it.x=gx;it.y=gy;return}
+ const tol=10/V.s,m=bodyBox(it,rx,ry),hw=m.w/2,hl=m.l/2,round=CAT[it.t].kind==='round';let bx=null,by=null;
+ for(const o of S.items){if(o===it||CAT[o.t].door||CAT[o.t].text||CAT[o.t].row||CAT[o.t].floor||!square(o)||MSEL.has(o.id))continue;
+  const b=bodyBox(o),dist=Math.hypot(Math.max(0,b.x0-m.x1,m.x0-b.x1),Math.max(0,b.y0-m.y1,m.y0-b.y1));if(dist>6)continue;const ob=CAT[o.t].kind==='round';
+  const vOver=Math.min(m.y1,b.y1)-Math.max(m.y0,b.y0)>-tol,hOver=Math.min(m.x1,b.x1)-Math.max(m.x0,b.x0)>-tol;
+  const cx=[[b.cx,b.cx,'c']];if(!round&&!ob){cx.push([b.x0+hw,b.x0,'e'],[b.x1-hw,b.x1,'e']);if(vOver)cx.push([b.x1+hw,b.x1,'f'],[b.x0-hw,b.x0,'f'])}
+  const cy=[[b.cy,b.cy,'c']];if(!round&&!ob){cy.push([b.y0+hl,b.y0,'e'],[b.y1-hl,b.y1,'e']);if(hOver)cy.push([b.y1+hl,b.y1,'f'],[b.y0-hl,b.y0,'f'])}
+  for(const[v,line,k]of cx){const dd=Math.abs(v-rx)-(k==='f'?.2*tol:0)+dist*.04;if(dd<tol&&(!bx||dd<bx.d))bx={d:dd,v,line,b}}
+  for(const[v,line,k]of cy){const dd=Math.abs(v-ry)-(k==='f'?.2*tol:0)+dist*.04;if(dd<tol&&(!by||dd<by.d))by={d:dd,v,line,b}}}
+ it.x=bx?Math.round(bx.v*100)/100:gx;it.y=by?Math.round(by.v*100)/100:gy;const me=bodyBox(it);
+ if(bx)GUIDES.push({x:bx.line,a:Math.min(me.y0,bx.b.y0)-1.2,b:Math.max(me.y1,bx.b.y1)+1.2});
+ if(by)GUIDES.push({y:by.line,a:Math.min(me.x0,by.b.x0)-1.2,b:Math.max(me.x1,by.b.x1)+1.2})}
+function guidesSVG(){if(!GUIDES.length||!act||!act.move)return'';const sw=Math.max(.05,1.6/V.s);
+ return GUIDES.map(gd=>gd.x!=null?`<line x1="${gd.x}" y1="${gd.a}" x2="${gd.x}" y2="${gd.b}" stroke="var(--gold)" stroke-width="${sw}" stroke-dasharray="${sw*4} ${sw*3}"/>`:`<line x1="${gd.a}" y1="${gd.y}" x2="${gd.b}" y2="${gd.y}" stroke="var(--gold)" stroke-width="${sw}" stroke-dasharray="${sw*4} ${sw*3}"/>`).join('')}
 function draw(){
  const W=svg.clientWidth,H=svg.clientHeight,{flag}=check();
  const g=[],B=GEO.box||{x0:0,y0:0,x1:S.room.w,y1:S.room.l},w=B.x1,l=B.y1,parts=S.room.parts;
@@ -546,7 +572,7 @@ function draw(){
  svg.innerHTML=`<defs><pattern id="chk" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="var(--gold)"/><rect x="1" y="1" width="1" height="1" fill="var(--gold)"/></pattern><clipPath id="rc">${paths.map(d=>`<path d="${d}"/>`).join('')}</clipPath></defs>
  <g transform="translate(${V.x} ${V.y}) scale(${V.s})">
  ${paths.map(d=>`<path d="${d}" fill="none" stroke="var(--wall)" stroke-width=".8" stroke-linejoin="round"/>`).join('')}
- ${paths.map(d=>`<path d="${d}" fill="var(--paper)"${see}/>`).join('')}<g clip-path="url(#rc)"${BG&&handles?' opacity=".5"':''}>${g.join('')}</g>${editing&&parts.length>1?paths.map(d=>`<path d="${d}" fill="none" stroke="var(--gold)" stroke-width=".08" stroke-dasharray=".4 .3"/>`).join(''):''}${items}${dimTxt}${V.s>5&&!editing&&!mode?scaleBar:''}${vh}${tool}</g>`;
+ ${paths.map(d=>`<path d="${d}" fill="var(--paper)"${see}/>`).join('')}<g clip-path="url(#rc)"${BG&&handles?' opacity=".5"':''}>${g.join('')}</g>${editing&&parts.length>1?paths.map(d=>`<path d="${d}" fill="none" stroke="var(--gold)" stroke-width=".08" stroke-dasharray=".4 .3"/>`).join(''):''}${items}${guidesSVG()}${dimTxt}${V.s>5&&!editing&&!mode?scaleBar:''}${vh}${tool}</g>`;
  placeBG();modeBar();
  $('#editbar').hidden=!editing;
  ctxBar();
@@ -574,7 +600,7 @@ function side(){if(VIEW)return viewSide();
  h+=`<h2>Seating</h2><div class="big"><div class="stat hero"><b>${T.seats} <span style="font-size:18px;color:var(--mute)">of ${S.guests} guests</span></b><span>${diff===0?'Exactly seated':diff>0?`${diff} spare seat${diff>1?'s':''}`:`${-diff} guest${diff<-1?'s':''} without a seat`}</span><div class="meter"><i style="width:${pct}%;background:${diff<0?'var(--amber)':'var(--navy)'}"></i></div></div>
  <div class="stat"><b>${T.tables}</b><span>tables</span></div><div class="stat"><b>${S.guests?Math.round(ar/S.guests):0}</b><span>sq ft per guest</span></div></div>`;
  h+=`<ul class="warns">${msgs.length?msgs.map(([k,m])=>`<li><i class="dot" style="background:var(--${k})"></i>${esc(m)}</li>`).join(''):`<li><i class="dot" style="background:var(--ok)"></i>No clashes. Every chair has room.</li>`}</ul>`;
- h+=`<h2>Event</h2><div class="row"><label for="fguests">Guest count</label><input id="fguests" type="number" min="0" value="${S.guests}"></div><div class="row"><label for="fclient">Client</label><input id="fclient" type="text" value="${esc(S.client||'')}"></div><div class="row"><label for="fdate">Date</label><input id="fdate" type="date" value="${esc(S.date||'')}" style="width:150px"></div>`;
+ h+=`<h2>Event</h2><div class="row"><label for="fguests">Guest count</label><input id="fguests" type="number" min="0" value="${S.guests}"></div><div class="row"><label for="fclient">Client</label><input id="fclient" type="text" value="${esc(S.client||'')}"></div><div class="row"><label for="fspace">Space</label><input id="fspace" type="text" list="spaceList" placeholder="e.g. Garden Room" value="${esc(S.space||'')}"></div><datalist id="spaceList">${knownSpaces().map(n=>`<option value="${esc(n)}">`).join('')}</datalist><div class="row"><label for="fdate">Date</label><input id="fdate" type="date" value="${esc(S.date||'')}" style="width:150px"></div>`;
  h+=tlHTML(false);
  h+=`<h2>Quick layouts for ${S.guests} guests</h2><div class="chips">${[['rounds','Rounds of 8'],['rounds10','Rounds of 10'],['family','Long tables'],['banquet','Banquet rows'],['crescent','Crescents'],['classroom','Classroom'],['ceremony','Ceremony rows'],['cocktail','Cocktail']].map(([k,n])=>`<button class="chip pro-only" data-gen="${k}">${n}</button>`).join('')}</div><p class="note"><button class="glink" id="sideClr" style="float:right">Clear the floor</button>Replaces the tables and keeps your bar, dance floor and other features.</p>`;
  h+=`<h2>Room</h2><div class="chips"><button class="chip on" id="sideEdit">Edit walls</button><button class="chip" id="sideRoom">Shapes & sizes</button><button class="chip pro-only" id="sideMeas">Measurements</button><button class="chip pro-only" id="sideDraw">Draw room</button></div>${unitChips()}
@@ -588,7 +614,7 @@ $('#side').addEventListener('input',e=>{if(VIEW)return;if(e.target.closest('.tlf
  if(!t.dataset.live){snapshot();t.dataset.live=1}
  if(it&&CAT[it.t].row){if(t.id==='frn')setRowN(it,parseInt(v)||1);if(t.id==='frb'){it.bend=+v;if(!it.bend){delete it.bend;delete it.sk}t.previousElementSibling.textContent=`Curve ${it.bend||0}°`}if(t.id==='frk')it.sk=+v}
  if(it){const c=CAT[it.t];if(t.id==='fseats')it.seats=Math.max(0,Math.min(c.max,parseInt(v)||0));if(t.dataset.dim==='fw'){it.w=Math.max(1,readDim('fw')||1);if(c.door)wallFor(it,it.x,it.y)}if(t.dataset.dim==='fl')it.l=Math.max(.5,readDim('fl')||1);if(t.id==='frot'){it.r=+v;t.previousElementSibling.textContent=`Rotate ${it.r}°`}if(t.id==='flab')it.label=v}
- if(t.id==='fguests')S.guests=Math.max(0,parseInt(v)||0);if(t.id==='fclient')S.client=v;if(t.id==='fdate')S.date=v;if(t.id==='rw')S.room.w=Math.max(8,Math.min(300,+v||8));if(t.id==='rl')S.room.l=Math.max(8,Math.min(300,+v||8));if(t.id==='rw'||t.id==='rl')S.items.filter(i=>CAT[i.t].door).forEach(i=>wallFor(i,i.x,i.y));if(t.id==='fsnap')S.snap=v;if(t.id==='bgop'&&BG){BG.op=+v;saveBG();placeBG();return}if(t.id==='fnum')S.numbers=v;
+ if(t.id==='fguests')S.guests=Math.max(0,parseInt(v)||0);if(t.id==='fclient')S.client=v;if(t.id==='fspace'){S.space=v.trim();rememberSpace(S.space)}if(t.id==='fdate')S.date=v;if(t.id==='rw')S.room.w=Math.max(8,Math.min(300,+v||8));if(t.id==='rl')S.room.l=Math.max(8,Math.min(300,+v||8));if(t.id==='rw'||t.id==='rl')S.items.filter(i=>CAT[i.t].door).forEach(i=>wallFor(i,i.x,i.y));if(t.id==='fsnap')S.snap=v;if(t.id==='bgop'&&BG){BG.op=+v;saveBG();placeBG();return}if(t.id==='fnum')S.numbers=v;
  draw();persist();if(t.type==='checkbox'||t.type==='range')side();});
 $('#side').addEventListener('change',e=>{if(VIEW)return;if(e.target.closest('.tlform'))return;delete e.target.dataset.live;side();if(['rw','rl'].includes(e.target.id))fit()});
 $('#side').addEventListener('click',e=>{if(VIEW)return;const b=e.target.closest('button');if(!b)return;const it=S.items.find(i=>i.id===sel);
@@ -726,7 +752,7 @@ svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptrs.s
   const wl=wallAt(p.x,p.y);if(wl){[selP,selE]=wl;selV=-1;act=null;draw();ctxBar();return}
   selP=selV=selE=-1;draw();act={pan:true,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y};return}
  if(SEATM){const it=g?S.items.find(i=>i.id===+g.dataset.id):tableAt(e.clientX,e.clientY);act={pan:true,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y,seatTap:it||null};return}
- if(e.target.dataset.rot&&sel){const it=S.items.find(i=>i.id===sel);snapshot();act={rot:it};return}
+ if(e.target.dataset.rot&&sel){const it=S.items.find(i=>i.id===sel),q=toFt(e.clientX,e.clientY);snapshot();act={rot:it,off:(it.r||0)-(Math.atan2(q.y-it.y,q.x-it.x)*180/Math.PI+90)};return}
  if(g){const it=S.items.find(i=>i.id===+g.dataset.id);
   if(e.shiftKey||e.metaKey||e.ctrlKey){MMODE=true;if(sel&&sel!==it.id)MSEL.add(sel);MSEL.has(it.id)?MSEL.delete(it.id):MSEL.add(it.id);sel=MSEL.size?[...MSEL].pop():null;render();act={pan:true,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y,quiet:true};return}
   if(MMODE){act={mtap:it,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y,p0:p};if(MSEL.has(it.id)&&!it.lock){const grp=S.items.filter(i=>MSEL.has(i.id)&&!i.lock);act.move=it;act.group=grp.map(i=>[i,i.x,i.y]);act.dx=p.x-it.x;act.dy=p.y-it.y;act.snap=false;act.x0=it.x;act.y0=it.y}return}
@@ -751,7 +777,7 @@ svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set
  const p=toFt(e.clientX,e.clientY);
  if(act.move){if(Math.hypot(e.clientX-(act.x??e.clientX),e.clientY-(act.y??e.clientY))>6||!act.mtap)clearTimeout(LP);if(act.mtap&&Math.hypot(e.clientX-act.x,e.clientY-act.y)<6)return;if(!act.snap){snapshot();act.snap=true;clearTimeout(LP)}const it=act.move;
   if(act.group){const dx=sn(p.x-act.dx)-act.x0,dy=sn(p.y-act.dy)-act.y0;act.group.forEach(([o,x,y])=>{o.x=x+dx;o.y=y+dy;if(CAT[o.t].door)wallFor(o,o.x,o.y)});draw();return}
-  it.x=sn(p.x-act.dx);it.y=sn(p.y-act.dy);if(CAT[it.t].door)wallFor(it,p.x-act.dx,p.y-act.dy);draw();return}
+  if(CAT[it.t].door){it.x=sn(p.x-act.dx);it.y=sn(p.y-act.dy);wallFor(it,p.x-act.dx,p.y-act.dy)}else magnet(it,p.x-act.dx,p.y-act.dy);draw();return}
  if(act.mtap)return;
  if(act.vert){const[pi,i]=act.vert,P=S.room.parts[pi].pts,n=P.length,pr=P[(i-1+n)%n],nx=P[(i+1)%n];let x=sn(p.x),y=sn(p.y);
   for(const q of[pr,nx]){if(Math.abs(x-q[0])<.8)x=q[0];if(Math.abs(y-q[1])<.8)y=q[1]}   // line up with neighbouring corners
@@ -765,7 +791,7 @@ svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set
   S.items=JSON.parse(act.items);act.k=[kx,ky];if(SCALEROOM){S.items.forEach(it=>{it.x-=x0;it.y-=y0});scaleItems(kx,ky);S.items.forEach(it=>{it.x+=x0;it.y+=y0})}
   S.room.name='';computeGeo();draw();return}
  if(act.part!==undefined){const o=JSON.parse(act.orig),dx=sn(p.x-act.x),dy=sn(p.y-act.y);S.room.parts[act.part].pts=o.map(([x,y])=>[x+dx,y+dy]);computeGeo();draw();return}
- if(act.rot){const it=act.rot;let a=Math.atan2(p.y-it.y,p.x-it.x)*180/Math.PI+90;it.r=((Math.round(a/15)*15)%360+360)%360;draw()}});
+ if(act.rot){const it=act.rot;let a=Math.atan2(p.y-it.y,p.x-it.x)*180/Math.PI+90+(act.off||0);it.r=((Math.round(a/15)*15)%360+360)%360;draw()}});
 const up=e=>{ptrs.delete(e.pointerId);const was=act;if(ptrs.size<2&&act?.pinch)act=null;if(!ptrs.size)act=null;
  if(was?.tool){if(was.tool==='movebg'){saveBG();return}if(!was.moved||(was.tool==='draw'&&e.pointerType!=='mouse')){tapTool(toFt(e.clientX,e.clientY));if(e.pointerType!=='mouse'){hover=null;draw()}}return}
  if(was&&was.scale){afterRoomEdit();{const r=svg.getBoundingClientRect(),B=GEO.box,bot=((($('#editbar')||{}).offsetHeight)||70)+64+40;// keep the zoom unless the room no longer fits, so pieces don't look like they changed size
@@ -856,11 +882,13 @@ function ctxBar(){if(VIEW){CTX.hidden=true;return}
  const it=S.items.find(i=>i.id===sel);if(!it||act?.move||act?.rot){CTX.hidden=true;return}const c=CAT[it.t],R=reach(it);
  let h='';if(c.kind!=='feature')h+=`<button data-a="minus" aria-label="Remove a chair">−</button><span class="n">${it.seats}<small>chair${it.seats==1?'':'s'}</small></span><button data-a="plus" aria-label="Add a chair">+</button>${it.seats&&it.t!=='hb'?'<button data-a="guest" class="pro-only">+ Guest</button>':''}`;
  if(c.row){const n=rowN(it);h+=`<button data-a="rminus" aria-label="One less chair">−</button><span class="n">${n}<small>chairs</small></span><button data-a="rplus" aria-label="One more chair">+</button><button data-a="curve">⌒ ${it.bend?Math.round(it.bend)+'°':'Curve'}</button><button data-a="mirror">⇋ Mirror</button><button data-a="tl" aria-label="Turn left">↺</button><button data-a="tr" aria-label="Turn right">↻</button>`}
+ else if(c.crescent)h+=`<button data-a="ctl" aria-label="Turn left">↺</button><button data-a="ctr" aria-label="Turn right">↻</button>${faceTarget(it)?'<button data-a="face">Face stage</button>':''}`;
  else if(c.kind==='rect'||(c.kind==='feature'&&!c.round&&!c.door&&!c.fixed))h+=`<button data-a="rot">Rotate</button>`;
  if(c.door)h+=`<button data-a="dbl">${dims(it).w>=6?'Single':'Double'}</button>`;
  h+=`<button data-a="dup">Copy</button><button data-a="lock">${it.lock?'🔓 Unlock':'🔒'}</button><button data-a="more" title="Select more items">Select</button><button data-a="del" class="x" aria-label="Delete">Delete</button>`;
  CTX.innerHTML=h;CTX.hidden=false;const st=$('#stage').getBoundingClientRect(),bw=CTX.offsetWidth,bh=CTX.offsetHeight;
- let x=V.x+((R.x0+R.x1)/2)*V.s-bw/2,y=V.y+R.y0*V.s-bh-14;if(y<8)y=V.y+R.y1*V.s+14;x=Math.max(8,Math.min(st.width-bw-8,x));y=Math.max(8,Math.min(st.height-bh-8,y));CTX.style.left=x+'px';CTX.style.top=y+'px'}
+ const hd=!c.fixed&&!(c.kind==='round'&&!c.crescent)?2.6*V.s:0;// keep the rotate handle visible above the item
+ let x=V.x+((R.x0+R.x1)/2)*V.s-bw/2,y=V.y+R.y0*V.s-hd-bh-12;if(y<8)y=V.y+R.y1*V.s+14;x=Math.max(8,Math.min(st.width-bw-8,x));y=Math.max(8,Math.min(st.height-bh-8,y));CTX.style.left=x+'px';CTX.style.top=y+'px'}
 CTX.addEventListener('pointerdown',e=>e.stopPropagation());
 CTX.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='elen'){e.preventDefault();CTX.querySelector('[data-a=eset]').click()}});
 CTX.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -890,7 +918,7 @@ CTX.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  if(b.dataset.a==='rplus')setRowN(it,rowN(it)+1);if(b.dataset.a==='rminus')setRowN(it,rowN(it)-1);if(b.dataset.a==='curve'){const st=[0,20,40,60,90],i2=st.findIndex(v=>v>=(+it.bend||0)+1);it.bend=i2<0?0:st[i2];if(!it.bend){delete it.bend;delete it.sk}}
  if(b.dataset.a==='tl')it.r=((it.r||0)+355)%360;if(b.dataset.a==='tr')it.r=((it.r||0)+5)%360;if(b.dataset.a==='mirror'){const n=mirrorItems([it]);sel=n[0].id;render();const rp=mirrorItems.replaced;toast(rp?`Mirrored. It replaced the ${rp>1?rp+' pieces':CAT[it.t].row?'row':'piece'} that was there. Tap ↶ to undo.`:'Mirrored to the other side of the aisle.',2600);return}
  if(b.dataset.a==='plus')it.seats=Math.min(c.max,it.seats+1);if(b.dataset.a==='minus')it.seats=Math.max(0,it.seats-1);
- if(b.dataset.a==='rot')it.r=(it.r+90)%360;if(b.dataset.a==='dbl'){it.w=dims(it).w>=6?3:6;wallFor(it,it.x,it.y)}
+ if(b.dataset.a==='rot')it.r=(it.r+90)%360;if(b.dataset.a==='ctl')it.r=(((it.r||0)-15)%360+360)%360;if(b.dataset.a==='ctr')it.r=((it.r||0)+15)%360;if(b.dataset.a==='face'){const f=faceTarget(it);if(f)it.r=faceAngle(it,f)}if(b.dataset.a==='dbl'){it.w=dims(it).w>=6?3:6;wallFor(it,it.x,it.y)}
  if(b.dataset.a==='dup'){const n={...it,id:uid++,x:it.x+3,y:it.y+3};if(c.door)wallFor(n,n.x,n.y);S.items.push(n);sel=n.id}
  if(b.dataset.a==='del'){S.items=S.items.filter(i=>i!==it);sel=null}render()});
 
@@ -1268,6 +1296,7 @@ async function shareUI(msg=''){if(ACC.state!=='ready'){if(needPro('share'))retur
  ${owner?`<h3 class="gh" style="margin-top:16px">Client link <span>view only, no account needed</span></h3>
  ${on?`<div class="row"><input id="shUrl" readonly value="${esc(url)}" style="flex:1;width:auto;font-size:14px"><button class="btn pri" id="shCopy">Copy</button></div>
  <div class="chips">${navigator.share?'<button class="chip on" id="shSend">Send…</button>':''}<a class="chip" href="${esc(url)}" target="_blank" rel="noopener">Preview</a><button class="chip" id="shOff">Turn off link</button></div>
+ <div class="beobox"><b>For your BEO</b><span>Paste this on the BEO. It always opens the latest version of the diagram, no login needed.</span><div class="chips"><button class="chip on" id="shBeo">Copy "See diagram" link</button><button class="chip" id="shQR">QR code for printed BEOs</button></div><div id="qrOut"></div></div>
  <div class="row"><label for="shG">Show guest names and seats</label><input id="shG" type="checkbox" ${row.share_guests?'checked':''} style="width:22px;height:22px"></div>`
  :`<p class="note">Your client sees the plan on any phone, finds their seat, and can approve it or ask for changes.</p><div class="row"><label for="shG">Show guest names and seats</label><input id="shG" type="checkbox" style="width:22px;height:22px"></div><div class="chips"><button class="chip on" id="shOn">Create client link</button></div>`}`:''}
  <h3 class="gh" style="margin-top:16px">Comments</h3>
@@ -1291,6 +1320,9 @@ async function shareUI(msg=''){if(ACC.state!=='ready'){if(needPro('share'))retur
  $('#shOn')&&($('#shOn').onclick=()=>{if(needPro('share'))return;set(true,$('#shG').checked,'Your client link is ready.')});
  $('#shOff')&&($('#shOff').onclick=()=>set(false,$('#shG').checked,'Link turned off. Anyone who has it now sees nothing.'));
  if(on)$('#shG').onchange=()=>set(true,$('#shG').checked,$('#shG').checked?'Guest names are now visible on the link.':'Guest names are hidden on the link.');
+ $('#shBeo')&&($('#shBeo').onclick=async()=>{const t=`See diagram: ${url}`;try{await navigator.clipboard.writeText(t);toast('Copied: "See diagram" link. Paste it into your BEO.',3500)}catch(e){prompt('Copy this into your BEO:',t)}});
+ $('#shQR')&&($('#shQR').onclick=async()=>{const o=$('#qrOut');o.innerHTML='<p class="note">Making the QR code…</p>';try{const Q=(await import('https://esm.sh/qrcode@1.5.4')).default;const png=await Q.toDataURL(url,{width:600,margin:2,color:{dark:'#17222f',light:'#ffffff'}});
+  o.innerHTML=`<img src="${png}" alt="QR code that opens the diagram" style="width:160px;height:160px;border-radius:10px;border:1px solid var(--line);margin-top:8px"><div class="chips"><a class="chip on" href="${png}" download="${esc((S.name||'diagram').replace(/[^\w -]+/g,''))} QR.png">Download QR code</a></div>`}catch(e){o.innerHTML='<p class="note">Could not make the QR code right now. The link above works the same way.</p>'}});
  $('#shCopy')&&($('#shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('#shCopy').textContent='Copied'}catch(e){$('#shUrl').select()}});
  $('#shSend')&&($('#shSend').onclick=()=>navigator.share({title:S.name||'Floor plan',text:`Here's the floor plan for ${S.name||'your event'}. You can approve it or ask for changes right on the page.`,url}).catch(()=>{}))}
 // opening an invite link: ?event=<id>
@@ -1479,7 +1511,7 @@ function viewPlans(){const P=ensurePlans();openM(`<h2>Layouts</h2>${P.map(p=>`<b
 function roomLib(){try{return JSON.parse(localStorage.getItem('rls-rooms')||'[]')}catch(e){return[]}}
 function saveRoomLib(a){try{localStorage.setItem('rls-rooms',JSON.stringify(a.slice(0,60)))}catch(e){toast('Could not save: storage is full.')}}
 function saveRoomTemplate(name){const r=JSON.parse(JSON.stringify(S.room));const fixed=JSON.parse(JSON.stringify(S.items.filter(i=>CAT[i.t]&&(CAT[i.t].door||CAT[i.t].fixed))));const L=roomLib().filter(x=>x.name!==name);L.unshift({name,room:r,fixed,at:Date.now()});saveRoomLib(L)}
-function useRoomTemplate(k){const t=roomLib()[k];if(!t)return;snapshot();S.room=JSON.parse(JSON.stringify(t.room));S.room.name=t.name;S.items=S.items.filter(i=>!(CAT[i.t]&&(CAT[i.t].door||CAT[i.t].fixed))).concat((t.fixed||[]).map(i=>({...i,id:uid++})));ensureRoom(S);computeGeo();S.items=S.items.filter(i=>CAT[i.t].door||CAT[i.t].fixed||inRoom(reach(i),.2));render();fit()}
+function useRoomTemplate(k){const t=roomLib()[k];if(!t)return;snapshot();S.room=JSON.parse(JSON.stringify(t.room));S.room.name=t.name;if(!S.space){S.space=t.name;rememberSpace(t.name)}S.items=S.items.filter(i=>!(CAT[i.t]&&(CAT[i.t].door||CAT[i.t].fixed))).concat((t.fixed||[]).map(i=>({...i,id:uid++})));ensureRoom(S);computeGeo();S.items=S.items.filter(i=>CAT[i.t].door||CAT[i.t].fixed||inRoom(reach(i),.2));render();fit()}
 
 // ---------- setup & rental sheet ----------
 function linenFor(it){const c=CAT[it.t],d=dims(it);if(c.kind==='round'){const inch=Math.round(d.w*12);return it.t==='hb'?'120" round (highboy)':`${inch+60}" round`}if(c.kind==='rect'){return`${Math.round(d.l*12)+60}" × ${Math.round(d.w*12)+60}"`}return''}
@@ -1811,16 +1843,43 @@ $('#acct').onclick=()=>planUI();
 // cloud autosave for the open event
 let saveT=null;function cloudAutosave(){if(REMOTE||ACC.state!=='ready'||!S.cloudId)return;LASTEDIT=Date.now();clearTimeout(saveT);saveT=setTimeout(async()=>{const{error}=await sb.from('layouts').update({name:S.name||'Untitled event',data:S,updated_at:new Date().toISOString(),last_editor:myEmail()}).eq('id',S.cloudId);if(error)console.warn(error)},1500)}
 window.__rls={get sb(){return sb},ACC,refreshAccess,applyAs,acctBadge,planUI};
+// ---------- spaces, previews and copying a past diagram ----------
+function knownSpaces(){let a=[];try{a=JSON.parse(localStorage.getItem('rls-spaces')||'[]')}catch(e){}roomLib().forEach(r=>a.push(r.name));return[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y))}
+function rememberSpace(n){if(!n)return;try{const a=JSON.parse(localStorage.getItem('rls-spaces')||'[]').filter(x=>x!==n);a.unshift(n);localStorage.setItem('rls-spaces',JSON.stringify(a.slice(0,80)))}catch(e){}}
+function spaceOf(d){return(d&&(d.space||(d.room&&d.room.name)))||''}
+function miniPlan(d){try{const P=d.room.parts||[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;P.forEach(p=>p.pts.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}));if(!(x1>x0))return'';
+ const pad=1.5,vb=`${x0-pad} ${y0-pad} ${x1-x0+pad*2} ${y1-y0+pad*2}`,sw=(x1-x0)/90;
+ const walls=P.map(p=>`<polygon points="${p.pts.map(q=>q.join(',')).join(' ')}" fill="var(--paper)" stroke="var(--wall)" stroke-width="${sw*2}" stroke-linejoin="round"/>`).join('');
+ const its=(d.items||[]).filter(i=>CAT[i.t]&&!CAT[i.t].text).map(i=>{const c=CAT[i.t];if(c.door)return'';if(c.row){const n=rowN(i),w=n*1.75;return`<rect x="${i.x-w/2}" y="${i.y-.9}" width="${w}" height="1.8" fill="var(--chair)" transform="rotate(${i.r||0} ${i.x} ${i.y})"/>`}
+  const dm=dims(i),col=c.kind==='feature'?(c.col||'#888'):'var(--chair)';if(c.kind==='round')return`<circle cx="${i.x}" cy="${i.y}" r="${dm.w/2+.9}" fill="${col}" opacity=".85"/>`;
+  return`<rect x="${i.x-dm.w/2}" y="${i.y-dm.l/2}" width="${dm.w}" height="${dm.l}" fill="${col}" opacity=".85" transform="rotate(${i.r||0} ${i.x} ${i.y})"/>`}).join('');
+ return`<svg class="mini" viewBox="${vb}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${walls}${its}</svg>`}catch(e){return''}}
+// a past event becomes the start of a new one: same room and layout, fresh client, date and guest list
+function copyAsNew(d,name){const n=JSON.parse(JSON.stringify(d));delete n.cloudId;n.name=(name||n.name||'Event')+' (copy)';n.client='';n.date='';n.list=[];n.timeline=[];
+ if(Array.isArray(n.plans))n.plans.forEach(pl=>{if(pl.data){pl.data.list=[]}});return n}
+function openCopy(d,name){snapshot();S=copyAsNew(d,name);ensureRoom(S);uid=Math.max(1,...S.items.map(i=>(+i.id||0)+1));$('#evname').value=S.name;sel=null;closeM();render();fit();
+ toast('Copied as a new event. Same room and layout, fresh client, date and guest list. Rename it, then save from Events.',6000)}
 function layouts(){try{return JSON.parse(localStorage.getItem('rls-saved')||'[]')}catch(e){return[]}}
 function setLayouts(a){try{localStorage.setItem('rls-saved',JSON.stringify(a));return true}catch(e){return false}}
+let EVSPACE='';
+function evList(L,mode){L.forEach(x=>{const d=mode==='cloud'?x.data:x.data;if(d&&spaceOf(d))rememberSpace(spaceOf(d))});
+ const sp=[...new Set(L.map(x=>spaceOf(x.data)).filter(Boolean))].sort();if(EVSPACE&&!sp.includes(EVSPACE))EVSPACE='';
+ const show=L.map((x,i)=>({x,i})).filter(o=>!EVSPACE||spaceOf(o.x.data)===EVSPACE);
+ return`${sp.length?`<div class="chips evsp"><button class="chip ${EVSPACE?'':'on'}" data-evsp="">All spaces</button>${sp.map(n=>`<button class="chip ${EVSPACE===n?'on':''}" data-evsp="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
+ <div class="evlist">${show.length?show.map(({x,i})=>{const d=x.data||{},id=mode==='cloud'?x.id:i,mine=mode!=='cloud'||x.user_id===ACC.uid;
+  return`<div class="evrow">${miniPlan(d)}<div class="evinfo"><b>${esc(x.name||d.name||'Untitled')}</b><small>${[spaceOf(d),d.date,(d.guests?d.guests+' guests':'')].filter(Boolean).map(esc).join(' · ')}${mode==='cloud'&&x.id===S.cloudId?' · <span style="color:var(--ok)">open now</span>':''}${mine?'':' · shared with you'}</small>
+  <div class="chips"><button class="chip on" data-open="${id}">Open</button><button class="chip" data-copyev="${id}">Copy to new event</button>${mine?`<button class="chip" data-delete="${id}">Delete</button>`:''}</div></div></div>`}).join(''):'<p class="note">No saved events yet.</p>'}</div>`}
+function evBind(L,mode){MC.querySelectorAll('[data-evsp]').forEach(b=>b.onclick=()=>{EVSPACE=b.dataset.evsp;mode==='cloud'?cloudUI():savedUI()});
+ MC.querySelectorAll('[data-copyev]').forEach(b=>b.onclick=()=>{const x=mode==='cloud'?L.find(y=>y.id===b.dataset.copyev):L[+b.dataset.copyev];if(x)openCopy(x.data,x.name)})}
 function savedUI(msg=''){if(ACC.state==='ready')return cloudUI(msg);const L=layouts();
  openM(`<h2>Layouts</h2><p class="note">Save a layout for each room or event and switch between them. They're stored in this browser; use Copy layout code to move one to another computer.</p>
  <div class="row"><input id="lname" type="text" style="flex:1;width:auto" value="${esc(S.name||'')}" aria-label="Layout name"><button class="btn pri" id="lsave">Save current</button></div>
- <div class="saved">${L.length?L.map((x,i)=>`<div><span>${esc(x.name)}</span><button class="chip" data-open="${i}">Open</button><button class="chip" data-delete="${i}">Delete</button></div>`).join(''):'<p class="note">No saved layouts yet.</p>'}</div>
+ ${evList(L,'local')}
  <div class="chips"><button class="chip" id="newl">Start blank room</button><button class="chip" id="samp">Load sample event</button><button class="chip" id="copyc">Copy layout code</button><button class="chip" data-close>Close</button></div>
  <h2 style="font-size:17px;margin-top:14px">Paste layout code</h2><textarea id="paste" placeholder="Paste a layout code here"></textarea><div class="chips"><button class="chip" id="imp">Load pasted layout</button></div><p class="note">${esc(msg)}</p>`);
  $('#lsave').onclick=()=>{const n=$('#lname').value.trim()||'Untitled layout';S.name=n;$('#evname').value=n;const L=layouts().filter(x=>x.name!==n);if(!ACC.pro&&L.length>=1)return planUI(ACC.state==='guest'?'The free plan saves 1 event. Start your free 7-day Pro trial to save as many as you like.':'The free plan saves 1 event. Upgrade to Pro to save as many as you like.');L.unshift({name:n,data:S});savedUI(setLayouts(L)?`Saved "${n}".`:'Saving is not available in this browser.')};
  MC.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{snapshot();S=JSON.parse(JSON.stringify(layouts()[+b.dataset.open].data));ensureRoom(S);uid=Math.max(1,...S.items.map(i=>i.id+1));$('#evname').value=S.name||'';sel=null;closeM();render();fit()});
+ evBind(L,'local');
  MC.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{const L=layouts();L.splice(+b.dataset.delete,1);setLayouts(L);savedUI('Deleted.')});
  $('#newl').onclick=()=>{snapshot();S={room:{parts:[rectPart(30,40)],w:30,l:40,name:''},guests:40,client:'',date:'',snap:true,numbers:true,items:[],name:'New layout'};ensureRoom(S);$('#evname').value=S.name;sel=null;closeM();render();fit()};
  $('#samp').onclick=()=>{snapshot();uid=1;S=sample();ensureRoom(S);$('#evname').value='Kim & Lopez Holiday Dinner';S.name=$('#evname').value;sel=null;closeM();render();fit()};
@@ -1828,12 +1887,12 @@ function savedUI(msg=''){if(ACC.state==='ready')return cloudUI(msg);const L=layo
  $('#imp').onclick=()=>{try{const j=JSON.parse(decodeURIComponent(escape(atob($('#paste').value.trim()))));if(!j.room||!Array.isArray(j.items))throw 0;snapshot();S=j;ensureRoom(S);uid=Math.max(1,...S.items.map(i=>(+i.id||0)+1));$('#evname').value=S.name||'';sel=null;closeM();render();fit()}catch(e){savedUI('That code could not be read. Check it was copied in full.')}}}
 
 async function cloudUI(msg=''){openM('<h2>Events</h2><p class="note">Loading your events…</p>');
- const{data:L,error}=await sb.from('layouts').select('id,name,updated_at,user_id').order('updated_at',{ascending:false});if(error){openM(`<h2>Events</h2><p class="note">Couldn't load your events: ${esc(error.message)}</p><div class="chips"><button class="chip" data-close>Close</button></div>`);return}
+ const{data:L,error}=await sb.from('layouts').select('id,name,updated_at,user_id,data').order('updated_at',{ascending:false});if(error){openM(`<h2>Events</h2><p class="note">Couldn't load your events: ${esc(error.message)}</p><div class="chips"><button class="chip" data-close>Close</button></div>`);return}
  ACC.count=L.filter(x=>x.user_id===ACC.uid).length;const cur=L.find(x=>x.id===S.cloudId),cap=!ACC.pro&&L.length>=1&&!cur;
  openM(`<h2>Events</h2><p class="note">Each event keeps its own room and layout, saved to your account. ${ACC.pro?'':'Free plan: 1 saved event.'}</p>${msg?`<p class="okmsg">${esc(msg)}</p>`:''}
  <div class="row"><input id="lname" type="text" style="flex:1;width:auto" value="${esc(S.name||'')}" aria-label="Event name"><button class="btn pri" id="lsave">${cur?'Save':'Save as new event'}</button></div>
  ${cur?`<p class="note">This event autosaves as you work.</p>`:''}
- <div class="saved">${L.length?L.map(x=>`<div><span>${esc(x.name)}${x.id===S.cloudId?' <span class="note">· open now</span>':''}</span><button class="chip" data-open="${x.id}">Open</button>${x.user_id===ACC.uid?`<button class="chip" data-delete="${x.id}">Delete</button>`:'<span class="note">shared with you</span>'}</div>`).join(''):'<p class="note">No saved events yet.</p>'}</div>
+ ${evList(L,'cloud')}
  <div class="chips"><button class="chip" id="newl">New event</button><button class="chip" id="samp">Load sample event</button><button class="chip" data-close>Close</button></div>`);
  $('#lsave').onclick=async()=>{const n=$('#lname').value.trim()||'Untitled event';S.name=n;$('#evname').value=n;
   if(cur){const{error}=await sb.from('layouts').update({name:n,data:S,updated_at:new Date().toISOString()}).eq('id',S.cloudId);return cloudUI(error?'Could not save: '+error.message:`Saved "${n}".`)}
@@ -1843,8 +1902,9 @@ async function cloudUI(msg=''){openM('<h2>Events</h2><p class="note">Loading you
   S.cloudId=data.id;persist();await sb.from('layouts').update({data:S}).eq('id',data.id);refreshAccess();cloudUI(`Saved "${n}".`)};
  MC.querySelectorAll('[data-open]').forEach(b=>b.onclick=async()=>{const{data,error}=await sb.from('layouts').select('id,name,data').eq('id',b.dataset.open).single();if(error)return cloudUI('Could not open it: '+error.message);
   snapshot();S=data.data;S.cloudId=data.id;S.name=data.name;ensureRoom(S);uid=Math.max(1,...S.items.map(i=>(+i.id||0)+1));$('#evname').value=S.name||'';sel=null;closeM();render();fit()});
+ evBind(L,'cloud');
  MC.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{const x=L.find(y=>y.id===b.dataset.delete);if(!confirmDel(b,x.name))return;await sb.from('layouts').delete().eq('id',x.id);if(S.cloudId===x.id)delete S.cloudId;persist();refreshAccess();cloudUI(`Deleted "${x.name}".`)});
- $('#newl').onclick=()=>{snapshot();S={room:{parts:[rectPart(30,40)],w:30,l:40,name:''},guests:40,client:'',date:'',snap:true,numbers:true,items:[],name:'New event'};ensureRoom(S);$('#evname').value=S.name;sel=null;closeM();render();fit();if(!ACC.pro&&ACC.count>=1)toast('Free plan: this new event can be exported but not saved. Upgrade to save it.',5200)};
+ $('#newl').onclick=()=>{snapshot();S={room:{parts:[rectPart(30,40)],w:30,l:40,name:''},guests:40,client:'',date:'',space:'',snap:true,numbers:true,items:[],name:'New event'};ensureRoom(S);$('#evname').value=S.name;sel=null;closeM();render();fit();if(!ACC.pro&&ACC.count>=1)toast('Free plan: this new event can be exported but not saved. Upgrade to save it.',5200)};
  $('#samp').onclick=()=>{snapshot();uid=1;S=sample();ensureRoom(S);$('#evname').value='Kim & Lopez Holiday Dinner';S.name=$('#evname').value;sel=null;closeM();render();fit()}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SEATM&&!M.classList.contains('on')){seatMode(false);return}if(e.key==='Escape'&&M.classList.contains('on')&&!V3&&!document.querySelector('#pv')){closeM();e.stopPropagation()}},true);
 function confirmDel(b,n){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='Tap again to delete';b.style.color='var(--red)';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete';b.style.color=''}},4000);return false}
