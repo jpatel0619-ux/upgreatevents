@@ -333,7 +333,7 @@ function lenVal(f){if(CU==='in')return Math.round(f*12);if(CU==='ftin'){const[a,
 function parseLenU(v){v=String(v||'').trim();if(!v)return NaN;if(/['’′"″]|ft|in/i.test(v))return parseLen(v);const n=parseFloat(v);if(isNaN(n))return NaN;return CU==='in'?n/12:n}
 const rAng=(c,k,n)=>c.crescent?(-Math.PI/6+(k+.5)/n*(4*Math.PI/3)):k/n*Math.PI*2-Math.PI/2;
 const rowSeats=it=>rowN(it);
-const CHAIR=1.5, AISLE=2; // chair depth and minimum walkway between chair backs (ft)
+const CHAIR=1.5, AISLE=2, WALLGAP=1.5; // chair depth and minimum walkway between chair backs (ft)
 const $=s=>document.querySelector(s), svg=$('#plan'), NS='http://www.w3.org/2000/svg';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let uid=1, sel=null, hist=[], fut=[];const MSEL=new Set();let MMODE=false,LP=null,MEAS=[];
@@ -431,10 +431,16 @@ function gap(a,b){const A=reach(a),B=reach(b);
 function joined(a,b){ // banquet tables placed end to end in one line (family style)
  if(CAT[a.t].kind!=='rect'||CAT[b.t].kind!=='rect'||a.r%180!==b.r%180)return false;const rad=a.r*Math.PI/180,dx=b.x-a.x,dy=b.y-a.y;
  const along=Math.abs(dx*Math.cos(rad)+dy*Math.sin(rad)),perp=Math.abs(-dx*Math.sin(rad)+dy*Math.cos(rad));return perp<.3&&Math.abs(along-(dims(a).w+dims(b).w)/2)<.3}
+function whyFlag(it){const f=check().flag[it.id];if(!f)return'';const c=CAT[it.t],nm=c.kind==='feature'?(c.short||c.name):tName(it),R=reach(it);
+ if(S.items.some(d=>CAT[d.t].door&&!c.floor&&gap(d,it)<0))return`${nm} is blocking a door. Guests and staff need that way clear.`;
+ if(!inRoom(R))return`${nm} is past the wall.`;
+ for(const q of S.items){if(q===it||CAT[q.t].door||CAT[q.t].floor||c.floor||joined(it,q))continue;const g=gap(it,q);if(g<-0.05)return`${nm} is overlapping ${CAT[q.t].kind==='feature'?(CAT[q.t].short||CAT[q.t].name).toLowerCase():tName(q)}.`}
+ if(c.kind!=='feature'&&it.seats&&!inRoom(R,WALLGAP))return`${nm} is too close to the wall. Guests can't pull their chairs out.`;
+ return`Tight spot: less than ${fmtLen(AISLE)} between chair backs. Servers need room to pass.`}
 function check(){ // returns map id -> 'red'|'amber' and messages
  const flag={},msgs=[];let over=0,tight=0,out=0,door=0;const its=S.items.filter(i=>!CAT[i.t].door);
  for(const d of S.items.filter(i=>CAT[i.t].door))for(const it of its)if(!CAT[it.t].floor&&gap(d,it)<0){flag[it.id]='red';door++}
- for(const it of S.items){const R=reach(it);if(CAT[it.t].door)continue;if(!inRoom(R)){flag[it.id]='red';out++}}
+ let wall=0;for(const it of S.items){const R=reach(it);if(CAT[it.t].door)continue;if(!inRoom(R)){flag[it.id]='red';out++}else if(CAT[it.t].kind!=='feature'&&it.seats&&!inRoom(R,WALLGAP)){flag[it.id]=flag[it.id]||'amber';wall++}}
  for(let i=0;i<its.length;i++)for(let j=i+1;j<its.length;j++){const a=its[i],b=its[j];
   if(CAT[a.t].floor||CAT[b.t].floor)continue;
   if(a.t==='dance'||b.t==='dance'){if(gap(a,b)<-0.05){flag[a.id]=flag[b.id]='red';over++}continue}
@@ -444,6 +450,7 @@ function check(){ // returns map id -> 'red'|'amber' and messages
  if(over)msgs.push(['red',`${over} overlap${over>1?'s':''}: tables or features are touching.`]);
  if(door)msgs.push(['red',`${door} item${door>1?'s':''} blocking a door swing.`]);
  if(out)msgs.push(['red',`${out} item${out>1?'s':''} outside the room walls.`]);
+ if(wall)msgs.push(['amber',`${wall} table${wall>1?'s':''} too close to a wall: leave ${fmtLen(WALLGAP)} behind the chairs so guests can pull them out.`]);
  if(tight)msgs.push(['amber',`${tight} tight spot${tight>1?'s':''}: less than ${fmtLen(AISLE)} between chair backs. Servers need room to pass.`]);
  return{flag,msgs}}
 function totals(){let seats=0,tables=0;const by={};for(const it of S.items){const c=CAT[it.t];if(c.text)continue;by[it.t]=(by[it.t]||0)+1;if(c.kind!=='feature'){tables++;seats+=+it.seats||0}else if(c.row)seats+=rowSeats(it)}return{seats,tables,by}}
@@ -601,7 +608,7 @@ $('#side').addEventListener('click',e=>{if(VIEW)return;const b=e.target.closest(
 // ---------- quick layouts ----------
 function gen(kind){
  const keep=S.items.filter(i=>(CAT[i.t].kind==='feature'&&!CAT[i.t].row)||i.pin);S.items=keep;const g=S.guests;const add=(t,x,y,r=0,seats)=>S.items.push({id:uid++,t,x,y,r,seats:seats??CAT[t].seats});
- const free=it=>{const R=reach(it);if(!inRoom(R,.5))return false;return S.items.every(o=>gap(it,o)>=(CAT[o.t].door?.5:AISLE))};
+ const free=it=>{const R=reach(it);if(!inRoom(R,it.seats?WALLGAP:.5))return false;return S.items.every(o=>gap(it,o)>=(CAT[o.t].door?.5:AISLE))};
  const fill=(t,seats,stepX,stepY,r=0,offset=false)=>{const need=seats?Math.ceil(g/seats):Math.ceil(g/4),base=S.items.length;
   // try several grid origins and keep the one that fits the most tables, then top up anywhere it fits
   let best=null;for(let ox=0;ox<stepX;ox+=1)for(let oy=0;oy<stepY;oy+=1){const got=[];S.items.length=base;
@@ -618,7 +625,7 @@ function gen(kind){
  if(kind==='classroom')fill('cls',3,8,5);
  if(kind==='ceremony')ceremonyGen({style:'straight',aisle:5,front:true,altar:'arch'});
  if(kind==='family'){let left=g;const per=Math.max(1,Math.floor((S.room.l-4)/8));
-  const clear=it=>{const R=reach(it);return inRoom(R,.5)&&S.items.filter(o=>!(o.t==='b8'&&o.r===90&&Math.abs(o.x-it.x)<.3)).every(o=>gap(it,o)>=(CAT[o.t].door?.5:AISLE))};
+  const clear=it=>{const R=reach(it);return inRoom(R,it.seats?WALLGAP:.5)&&S.items.filter(o=>!(o.t==='b8'&&o.r===90&&Math.abs(o.x-it.x)<.3)).every(o=>gap(it,o)>=(CAT[o.t].door?.5:AISLE))};
   const xs=[];for(let x=4.5;x<=S.room.w-4.5;x+=9)xs.push(x);const mid=S.room.w/2;xs.sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid));
   for(const x of xs){for(let k=0;k<per&&left>0;k++){const it={id:-1,t:'b8',x,y:2+4+k*8,r:90,seats:Math.min(8,left)};if(clear(it)){add('b8',x,it.y,90,it.seats);left-=it.seats}}if(left<=0)break}}
  sel=null}
@@ -726,7 +733,7 @@ svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptrs.s
   if(sel!==it.id){sel=it.id;render()}
   clearTimeout(LP);const sx=e.clientX,sy=e.clientY;LP=setTimeout(()=>{if(act&&act.move===it&&!act.snap&&!VIEW){MMODE=true;MSEL.clear();MSEL.add(it.id);act=null;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}render();toast('Select more: tap other items, then move, align or lock them together.',3200)}},550);
   if(it.lock){act={pan:true,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y,locked:it};return}
-  act={move:it,dx:p.x-it.x,dy:p.y-it.y,snap:false};return}
+  act={move:it,dx:p.x-it.x,dy:p.y-it.y,snap:false,sx:it.x,sy:it.y};return}
  const wt=mode?null:wallAt(p.x,p.y);
  if(MMODE&&!e.shiftKey){MMODE=false;MSEL.clear();sel=null;render()}
  if(sel){sel=null;render()}act={pan:true,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y,wall:wt}});
@@ -768,7 +775,7 @@ const up=e=>{ptrs.delete(e.pointerId);const was=act;if(ptrs.size<2&&act?.pinch)a
  if(was?.mtap&&!was.snap&&Math.hypot(e.clientX-was.x,e.clientY-was.y)<6){const it=was.mtap;MSEL.has(it.id)?MSEL.delete(it.id):MSEL.add(it.id);if(!MSEL.size){MMODE=false;sel=null}else sel=[...MSEL].pop();render();return}
  if(was?.locked&&Math.hypot(e.clientX-was.x,e.clientY-was.y)>8)toast('That item is locked. Tap it, then 🔓 Unlock to move it.',2600);
  if(was?.pan&&'seatTap' in was&&Math.hypot(e.clientX-was.x,e.clientY-was.y)<8){const it=was.seatTap;if(it&&CAT[it.t].kind!=='feature'&&it.seats){if(SPICK)dropGuests(SPICK.ids,it,toFt(e.clientX,e.clientY));else tableGuestsUI(it.id)}return}
- if(was?.pan&&was.wall&&!editing&&Math.hypot(e.clientX-was.x,e.clientY-was.y)<6){const[pi,i]=was.wall;startEdit();selP=pi;selE=i;selV=-1;draw();ctxBar();return}if(was&&(was.move||was.rot))render();else ctxBar()};
+ if(was?.pan&&was.wall&&!editing&&Math.hypot(e.clientX-was.x,e.clientY-was.y)<6){const[pi,i]=was.wall;startEdit();selP=pi;selE=i;selV=-1;draw();ctxBar();return}if(was&&(was.move||was.rot)){render();const m=was.move;if(m&&!MSEL.size&&(m.x!==was.sx||m.y!==was.sy)){const w=whyFlag(m);if(w)toast('⚠️ '+w,3200)}}else ctxBar()};
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 function zoomAt(cx,cy,s,b){const r=svg.getBoundingClientRect();s=Math.max(2,Math.min(60,s));const bs=b?b.s:V.s,bx=b?b.vx:V.x,by=b?b.vy:V.y;const fx=(cx-r.left-bx)/bs,fy=(cy-r.top-by)/bs;V.s=s;V.x=cx-r.left-fx*s;V.y=cy-r.top-fy*s;draw()}
 svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,V.s*Math.exp(-e.deltaY*.0015))},{passive:false});
