@@ -585,7 +585,7 @@ $('#side').addEventListener('input',e=>{if(VIEW)return;if(e.target.closest('.tlf
  draw();persist();if(t.type==='checkbox'||t.type==='range')side();});
 $('#side').addEventListener('change',e=>{if(VIEW)return;if(e.target.closest('.tlform'))return;delete e.target.dataset.live;side();if(['rw','rl'].includes(e.target.id))fit()});
 $('#side').addEventListener('click',e=>{if(VIEW)return;const b=e.target.closest('button');if(!b)return;const it=S.items.find(i=>i.id===sel);
- if(b.dataset.rstep&&it){snapshot();setRowN(it,rowN(it)+ +b.dataset.rstep)}if(b.id==='rmir'&&it){snapshot();const n=mirrorItems([it]);sel=n[0].id;render();return}
+ if(b.dataset.rstep&&it){snapshot();setRowN(it,rowN(it)+ +b.dataset.rstep)}if(b.id==='rmir'&&it){snapshot();const n=mirrorItems([it]);sel=n[0].id;render();if(mirrorItems.replaced)toast('Mirrored. It replaced the row that was there. Tap ↶ to undo.',2600);return}
  if(b.dataset.step&&it){snapshot();it.seats=Math.max(0,Math.min(CAT[it.t].max,it.seats+ +b.dataset.step))}
  if(b.id==='del'&&it){snapshot();S.items=S.items.filter(i=>i!==it);sel=null}
  if(b.id==='dup'&&it){snapshot();const n={...it,id:uid++,x:it.x+3,y:it.y+3};if(CAT[n.t].door)wallFor(n,n.x,n.y);S.items.push(n);sel=n.id}
@@ -871,7 +871,7 @@ CTX.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
   if(a==='al'){CTX.dataset.al=CTX.dataset.al?'':'1';ctxBar();return}if(a==='gdone'){MMODE=false;MSEL.clear();sel=null;render();return}
   snapshot();if(a==='gdel'){S.items=S.items.filter(i=>!MSEL.has(i.id));MSEL.clear();MMODE=false;sel=null}
   if(a==='glock'){const lk=G.every(i=>i.lock);G.forEach(i=>{if(lk)delete i.lock;else i.lock=true})}
-  if(a==='gmir'){const n=mirrorItems(G);MSEL.clear();n.forEach(i=>MSEL.add(i.id));toast('Mirrored across the room. The copies are selected.',2400)}
+  if(a==='gmir'){const n=mirrorItems(G);MSEL.clear();n.forEach(i=>MSEL.add(i.id));{const rp=mirrorItems.replaced;toast(rp?`Mirrored across the room, replacing ${rp} piece${rp>1?'s':''} that were in the way. Tap ↶ to undo.`:'Mirrored across the room. The copies are selected.',2600)}}
   if(a==='gdup'){const n=G.map(i=>({...i,id:uid++,x:i.x+3,y:i.y+3}));n.forEach(i=>{delete i.lock;if(CAT[i.t].door)wallFor(i,i.x,i.y)});S.items.push(...n);MSEL.clear();n.forEach(i=>MSEL.add(i.id))}
   const al=b.dataset.al;if(al){const Rs=G.map(reach),x0=Math.min(...Rs.map(r=>r.x0)),x1=Math.max(...Rs.map(r=>r.x1)),y0=Math.min(...Rs.map(r=>r.y0)),y1=Math.max(...Rs.map(r=>r.y1));
    G.forEach((i,k)=>{if(i.lock)return;const R=Rs[k];if(al==='l')i.x+=x0-R.x0;if(al==='r')i.x+=x1-R.x1;if(al==='cx')i.x+=(x0+x1)/2-(R.x0+R.x1)/2;if(al==='t')i.y+=y0-R.y0;if(al==='b')i.y+=y1-R.y1;if(al==='cy')i.y+=(y0+y1)/2-(R.y0+R.y1)/2;i.x=sn(i.x);i.y=sn(i.y)});
@@ -881,7 +881,7 @@ CTX.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  if(b.dataset.a==='more'){MMODE=true;MSEL.clear();MSEL.add(it.id);render();toast('Tap other items to add them. Then move, align or lock them together.',3200);return}
  snapshot();if(b.dataset.a==='lock'){if(it.lock)delete it.lock;else it.lock=true;render();return}
  if(b.dataset.a==='rplus')setRowN(it,rowN(it)+1);if(b.dataset.a==='rminus')setRowN(it,rowN(it)-1);if(b.dataset.a==='curve'){const st=[0,20,40,60,90],i2=st.findIndex(v=>v>=(+it.bend||0)+1);it.bend=i2<0?0:st[i2];if(!it.bend){delete it.bend;delete it.sk}}
- if(b.dataset.a==='tl')it.r=((it.r||0)+355)%360;if(b.dataset.a==='tr')it.r=((it.r||0)+5)%360;if(b.dataset.a==='mirror'){const n=mirrorItems([it]);sel=n[0].id;render();toast('Mirrored to the other side of the aisle.',2200);return}
+ if(b.dataset.a==='tl')it.r=((it.r||0)+355)%360;if(b.dataset.a==='tr')it.r=((it.r||0)+5)%360;if(b.dataset.a==='mirror'){const n=mirrorItems([it]);sel=n[0].id;render();const rp=mirrorItems.replaced;toast(rp?`Mirrored. It replaced the ${rp>1?rp+' pieces':CAT[it.t].row?'row':'piece'} that was there. Tap ↶ to undo.`:'Mirrored to the other side of the aisle.',2600);return}
  if(b.dataset.a==='plus')it.seats=Math.min(c.max,it.seats+1);if(b.dataset.a==='minus')it.seats=Math.max(0,it.seats-1);
  if(b.dataset.a==='rot')it.r=(it.r+90)%360;if(b.dataset.a==='dbl'){it.w=dims(it).w>=6?3:6;wallFor(it,it.x,it.y)}
  if(b.dataset.a==='dup'){const n={...it,id:uid++,x:it.x+3,y:it.y+3};if(c.door)wallFor(n,n.x,n.y);S.items.push(n);sel=n.id}
@@ -1529,7 +1529,13 @@ function rowGeo(it){const n=rowN(it),b=(+it.bend||0)*Math.PI/180,o=[];
  cx/=n;cy/=n;return raw.map(p=>[p[0]-cx,p[1]-cy,p[2],p[3]])}
 function rowBox(it){const g=rowGeo(it),a=it.r*Math.PI/180,C=Math.cos(a),Sn=Math.sin(a);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;g.forEach(([x,y])=>{const X=it.x+x*C-y*Sn,Y=it.y+x*Sn+y*C;x0=Math.min(x0,X-.85);x1=Math.max(x1,X+.85);y0=Math.min(y0,Y-.85);y1=Math.max(y1,Y+.85)});return{x0,x1,y0,y1}}
 function setRowN(it,n){it.n=Math.max(1,Math.min(60,n));it.w=+(it.n*SP).toFixed(2)}
-function mirrorItems(list){const ax=S.room.w/2,out=[];list.forEach(it=>{const n={...JSON.parse(JSON.stringify(it)),id:uid++,x:sn(2*ax-it.x),r:(360-(it.r||0))%360};if(n.sk)n.sk=-n.sk;delete n.lock;if(CAT[n.t].door)wallFor(n,n.x,n.y);out.push(n)});S.items.push(...out);return out}
+function boxOverlap(a,b){const A=reach(a),B=reach(b),w=Math.min(A.x1,B.x1)-Math.max(A.x0,B.x0),h=Math.min(A.y1,B.y1)-Math.max(A.y0,B.y0);if(w<=0||h<=0)return 0;return w*h/Math.max(1e-6,Math.min((A.x1-A.x0)*(A.y1-A.y0),(B.x1-B.x0)*(B.y1-B.y0)))}
+function mirrorItems(list){const ax=S.room.w/2,out=[];list.forEach(it=>{const n={...JSON.parse(JSON.stringify(it)),id:uid++,x:sn(2*ax-it.x),r:(360-(it.r||0))%360};if(n.sk)n.sk=-n.sk;delete n.lock;if(CAT[n.t].door)wallFor(n,n.x,n.y);out.push(n)});
+ // a copy that lands on something already there replaces it (e.g. a row mirrored onto the row across the aisle)
+ const src=new Set(list.map(i=>i.id)),gone=new Set();
+ for(const n of out){const cn=CAT[n.t];if(cn.door||cn.floor)continue;for(const q of S.items){const cq=CAT[q.t];if(src.has(q.id)||gone.has(q.id)||q.lock||cq.door||cq.fixed||cq.floor)continue;if(gap(n,q)<0.1||boxOverlap(n,q)>0.3)gone.add(q.id)}}
+ if(gone.size){S.items=S.items.filter(i=>!gone.has(i.id));gl().forEach(g=>{if(gone.has(g.t)){g.t=undefined;g.s=undefined}})}
+ S.items.push(...out);mirrorItems.replaced=gone.size;return out}
 let CER={style:'straight',aisle:5,front:true,altar:'arch',runner:true,marks:true};
 const CER_ALT=[['arch','Arch'],['archsq','Square arch'],['chup','Canopy'],['altar','Altar table'],['space','Empty space'],['none','Nothing up front']];
 function ceremonyUI(){const g=S.guests||100;
