@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UpGreat Events · Tools for restaurant private events</title>
-<meta name="description" content="Room Layout Studio: plan any event room to scale in minutes, on your phone. Plus ready-to-use templates for restaurant private dining sales, BEOs, menus and agreements.">
+<meta name="description" content="Room Layout Studio: plan any event room to scale in minutes, on your phone. Plus ready-to-use templates for restaurant private dining sales, BEOs, menus and agreements, and simple budget, debt and no spend trackers.">
 <meta property="og:title" content="Room Layout Studio by UpGreat Events">
 <meta property="og:description" content="Plan any event room to scale in minutes. Free 7-day Pro trial, no card needed.">
 <meta property="og:image" content="https://upgreatevents.com/img/app-desk.jpg">
@@ -95,6 +95,18 @@ section{padding:88px 0}
 .card.wide .body{padding:30px}
 .card.wide h3{font-size:26px}
 .badge{display:inline-block;background:var(--goldsoft);color:#7a5f0c;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;align-self:flex-start;letter-spacing:.03em}
+/* budget */
+.bar{display:block;background:var(--gold);color:var(--ink);text-align:center;text-decoration:none;font-weight:600;font-size:15px;padding:11px 12px}
+.bar:hover{text-decoration:underline}
+.bar:focus-visible{outline:3px solid var(--navy);outline-offset:-3px}
+#budget,#templates,#studio,#pricing{scroll-margin-top:66px}
+#budget .grid{grid-template-columns:1fr 1fr}
+#budget .card img{aspect-ratio:4/3}
+#budget .card.wide{grid-column:span 2}
+#budget .card.wide img{width:46%}
+.budget-more{margin-top:22px}
+.budget-more a{font-weight:600;color:var(--navy)}
+#templates{background:var(--white);border-top:1px solid var(--line)}
 /* about + cta */
 .about{display:grid;grid-template-columns:1fr 1.3fr;gap:48px;align-items:center}
 .about blockquote{margin:0;font-family:Outfit;font-size:clamp(24px,2.6vw,32px);line-height:1.3;color:var(--navy)}
@@ -104,12 +116,13 @@ section{padding:88px 0}
 .final p{color:#c9d3e3;font-size:18px;margin:0 auto 26px;max-width:560px}
 footer{padding:48px 0;color:var(--mute);font-size:14px}
 footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
-footer .sp{margin-left:auto;display:flex;gap:18px}
+footer .sp{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
 @media(max-width:900px){
  .hero .wrap{grid-template-columns:1fr;padding-top:48px;padding-bottom:96px}
  .shot{margin-right:8%}
  .feats,.steps,.grid{grid-template-columns:1fr}
  .card.wide{grid-column:auto;flex-direction:column}.card.wide img{width:100%;aspect-ratio:5/4}.card.wide .body{padding:20px}
+ #budget .grid{grid-template-columns:1fr}#budget .card.wide{grid-column:auto}#budget .card.wide img{width:100%}
  .plans,.about{grid-template-columns:1fr}
  nav .links a.hide-s{display:none}
  section{padding:64px 0}
@@ -119,12 +132,14 @@ footer .sp{margin-left:auto;display:flex;gap:18px}
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
+<a class="bar" href="#budget">New: budget, debt + no spend trackers →</a>
 <nav aria-label="Main">
  <div class="wrap">
   <a class="brand" href="./"><img src="img/mark.png" alt="">UpGreat <span>Events</span></a>
   <div class="links">
    <a class="hide-s" href="#studio">Room Layout Studio</a>
    <a class="hide-s" href="#pricing">Pricing</a>
+   <a class="hide-s" href="#budget">Budget trackers</a>
    <a class="hide-s" href="#templates">Templates</a>
    <a class="btn gold" href="studio/">Try it free</a>
   </div>
@@ -182,9 +197,23 @@ footer .sp{margin-left:auto;display:flex;gap:18px}
  </div>
 </section>
 
+<section id="budget">
+ <div class="wrap">
+  <div class="sec-head"><span class="kicker">Budget &amp; money trackers</span><h2>Know where your money is going.</h2><p>Simple spreadsheets for bills, debt and saving. They work in Excel and Google Sheets, and each one comes with a filled-in sample and a blank copy.</p></div>
+  <div class="grid">
+   <a class="card" href="https://www.etsy.com/listing/4639789397" target="_blank" rel="noopener"><img src="img/debt.jpg" alt="Debt Payoff Planner spreadsheet comparing snowball and avalanche" loading="lazy"><div class="body"><h3>Debt Payoff Planner</h3><p>See your debt-free date, compare snowball and avalanche side by side, and find out how much interest you could save.</p><div class="row"><b>$2.99</b><span>View on Etsy →</span></div></div></a>
+   <a class="card" href="https://www.etsy.com/listing/4639781642" target="_blank" rel="noopener"><img src="img/paycheck.jpg" alt="Paycheck Budget Planner spreadsheet showing bills by paycheck" loading="lazy"><div class="body"><h3>Paycheck Budget Planner 2027</h3><p>See which bills each paycheck covers and what is safe to spend until the next one.</p><div class="row"><b>$3.99</b><span>View on Etsy →</span></div></div></a>
+   <a class="card" href="https://www.etsy.com/listing/4646152116" target="_blank" rel="noopener"><img src="img/no-spend.jpg" alt="No Spend Challenge Tracker printable and spreadsheet" loading="lazy"><div class="body"><span class="badge">NEW</span><h3>No Spend Challenge Tracker 2027</h3><p>A printable PDF and a spreadsheet. Mark each day, track your streak, and add up what you skipped buying.</p><div class="row"><b>$3.99</b><span>View on Etsy →</span></div></div></a>
+   <a class="card" href="https://www.etsy.com/listing/4639780850" target="_blank" rel="noopener"><img src="img/annual.jpg" alt="Annual Budget Planner spreadsheet with a monthly dashboard" loading="lazy"><div class="body"><h3>Annual Budget Planner 2027</h3><p>Your whole year in one file: monthly dashboard, bill tracker, sinking funds, 50/30/20 and net worth.</p><div class="row"><b>$4.99</b><span>View on Etsy →</span></div></div></a>
+   <a class="card wide" href="https://www.etsy.com/listing/4643481071" target="_blank" rel="noopener"><img src="img/budget-bundle.jpg" alt="Budget Spreadsheet Bundle 2027 with three planners" loading="lazy"><div class="body"><span class="badge">3 IN 1</span><h3>Budget Spreadsheet Bundle 2027</h3><p>The annual, paycheck and debt planners together, for less than buying them one at a time.</p><div class="row"><b>$7.99</b><span>View on Etsy →</span></div></div></a>
+  </div>
+  <p class="budget-more">Instant download through Etsy, and Etsy shows any sale price. <a href="https://www.etsy.com/shop/UpGreatEvents" target="_blank" rel="noopener">See the whole shop →</a></p>
+ </div>
+</section>
+
 <section id="templates">
  <div class="wrap">
-  <div class="sec-head"><span class="kicker">Templates &amp; kits</span><h2>Sell and run private events like a pro.</h2><p>Ready-to-use files for restaurant event teams. Edit in Excel, Word or Google, and instant download on Etsy.</p></div>
+  <div class="sec-head"><span class="kicker">Restaurant event templates</span><h2>Sell and run private events like a pro.</h2><p>Ready-to-use files for restaurant event teams. Edit in Excel, Word or Google, and instant download on Etsy.</p></div>
   <div class="grid">
    <a class="card wide" href="https://www.etsy.com/listing/4628596135" target="_blank" rel="noopener"><img src="img/system.jpg" alt="Private Room Playbook sales system cover"><div class="body"><span class="badge">THE FULL SYSTEM</span><h3>Private Room Playbook: Private Events Sales System</h3><p>An inquiry tracker, proposals, deposits and payments, follow-up scripts, BEO and rentals, all in one spreadsheet built for restaurant event managers.</p><div class="row"><b>$39</b><span>View on Etsy →</span></div></div></a>
    <a class="card" href="https://www.etsy.com/listing/4628798834" target="_blank" rel="noopener"><img src="img/bundle.jpg" alt="Restaurant private events bundle"><div class="body"><span class="badge">BEST VALUE</span><h3>Private Events Bundle</h3><p>Sales system, BEO, private dining menu and event agreement together.</p><div class="row"><b>$49</b><span>View on Etsy →</span></div></div></a>
@@ -195,7 +224,7 @@ footer .sp{margin-left:auto;display:flex;gap:18px}
  </div>
 </section>
 
-<section style="padding-top:0">
+<section>
  <div class="wrap about">
   <blockquote>Built by someone who has worked the event desk.</blockquote>
   <div><p>UpGreat Events was started by a restaurant event manager who sells, plans and runs private events. Every tool here comes from real walkthroughs, real BEOs and real client questions.</p><p>Questions or ideas for a feature? Email <a href="mailto:upgreateventshq@gmail.com">upgreateventshq@gmail.com</a>.</p></div>
@@ -211,7 +240,7 @@ footer .sp{margin-left:auto;display:flex;gap:18px}
 <footer>
  <div class="wrap">
   <span>© <span id="yr">2026</span> UpGreat Events</span>
-  <div class="sp"><a href="studio/">Room Layout Studio</a><a href="https://www.etsy.com/shop/UpGreatEvents" target="_blank" rel="noopener">Etsy shop</a><a href="privacy/">Privacy</a><a href="terms/">Terms</a><a href="mailto:upgreateventshq@gmail.com">Contact</a></div>
+  <div class="sp"><a href="studio/">Room Layout Studio</a><a href="#budget">Budget trackers</a><a href="https://www.etsy.com/shop/UpGreatEvents" target="_blank" rel="noopener">Etsy shop</a><a href="privacy/">Privacy</a><a href="terms/">Terms</a><a href="mailto:upgreateventshq@gmail.com">Contact</a></div>
  </div>
 </footer>
 <script>document.getElementById('yr').textContent=new Date().getFullYear()</script>
