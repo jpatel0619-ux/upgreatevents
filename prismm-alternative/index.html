@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Switching from Prismm? Dates and next steps · UpGreat Events</title>
+<meta name="description" content="Prismm (formerly AllSeated) access ends in June 2027. What to export, what to check in a new floor plan tool, and how Room Layout Studio compares.">
+<link rel="canonical" href="https://upgreatevents.com/prismm-alternative/">
+<link rel="icon" href="../img/mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1f3a5f;--navy2:#162b47;--gold:#c9a227;--goldsoft:#f6ecc9;--cream:#f6f4ef;--ink:#17222f;--mute:#5d6a79;--line:#e2ddd2;--white:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--cream);line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.12;margin:0 0 .4em;letter-spacing:-.01em}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;font-weight:600;text-decoration:none;font-size:16px;border:1.5px solid transparent;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.gold{background:var(--gold);color:var(--ink);box-shadow:0 6px 18px rgb(201 162 39/.35)}
+.btn.line{border-color:currentColor}
+.btn.navy{background:var(--navy);color:#fff}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:rgb(246 244 239/.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:22px;height:66px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:Outfit;font-weight:700;font-size:20px;color:var(--navy)}
+.brand img{width:34px;height:34px;border-radius:9px}
+.brand span{color:var(--gold)}
+nav .links{margin-left:auto;display:flex;gap:22px;align-items:center;font-weight:500;font-size:15px}
+nav .links a{text-decoration:none;color:var(--mute)}
+nav .links a:hover{color:var(--ink)}
+nav .btn{min-height:40px;padding:0 16px;font-size:14px}
+/* hero */
+.hero{background:radial-gradient(1200px 500px at 80% -10%,#2b4f7e 0%,transparent 60%),var(--navy);color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.02fr 1fr;gap:48px;align-items:center;padding-top:72px;padding-bottom:84px}
+.kicker{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.hero h1{font-size:clamp(38px,5.4vw,62px);font-weight:700}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p.lead{font-size:19px;color:#d4dceb;max-width:520px;margin:0 0 28px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
+.hero .fine{font-size:14px;color:#aebbd0;margin-top:14px}
+.shot{position:relative}
+.shot .desk{width:100%;height:auto;border-radius:14px;box-shadow:0 30px 80px rgb(0 0 0/.45);border:1px solid rgb(255 255 255/.12);display:block}
+.shot .phone{position:absolute;width:30%;height:auto;right:-4%;bottom:-12%;border-radius:28px;border:6px solid #0d1726;box-shadow:0 24px 60px rgb(0 0 0/.5)}
+/* sections */
+section{padding:88px 0}
+.sec-head{max-width:680px;margin-bottom:42px}
+.sec-head h2{font-size:clamp(30px,3.6vw,42px)}
+.sec-head p{color:var(--mute);font-size:18px;margin:0}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feat{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:24px}
+.feat .ic{width:44px;height:44px;border-radius:12px;background:var(--goldsoft);display:grid;place-items:center;margin-bottom:14px}
+.feat h3{font-size:20px}
+.feat p{margin:0;color:var(--mute);font-size:15.5px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s;margin-top:40px}
+.step{padding:22px;border-left:3px solid var(--gold);background:linear-gradient(90deg,var(--goldsoft),transparent)}
+.step::before{counter-increment:s;content:"0" counter(s);font-family:Outfit;font-weight:700;color:var(--gold);font-size:14px;letter-spacing:.06em}
+.step h3{font-size:19px;margin-top:6px}
+.step p{margin:0;color:var(--mute);font-size:15px}
+/* pricing */
+.pricing{background:var(--white);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.plans{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:20px;align-items:start}
+.plan{border:1px solid var(--line);border-radius:20px;padding:28px;background:var(--cream)}
+.plan.pro{border:2px solid var(--gold);background:linear-gradient(180deg,#fffaf0,var(--white));position:relative}
+.plan .tag{position:absolute;top:-13px;left:24px;background:var(--gold);color:var(--ink);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;letter-spacing:.04em}
+.plan h3{font-size:22px}
+.price{font-family:Outfit;font-size:44px;font-weight:700;color:var(--navy)}
+.price small{font-size:16px;color:var(--mute);font-weight:500}
+.plan ul{list-style:none;padding:0;margin:18px 0 24px}
+.plan li{padding:7px 0 7px 28px;position:relative;font-size:15.5px}
+.plan li::before{content:"";position:absolute;left:0;top:11px;width:16px;height:16px;border-radius:50%;background:var(--goldsoft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.8' fill='none' stroke='%231f3a5f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px}
+.compare{margin-top:26px;color:var(--mute);font-size:15px;max-width:760px}
+/* templates */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgb(23 34 47/.12)}
+.card img{width:100%;aspect-ratio:5/4;object-fit:cover;display:block;background:#eee}
+.card .body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{font-size:19px;margin:0}
+.card p{margin:0;color:var(--mute);font-size:14.5px;flex:1}
+.card .row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:600}
+.card .row b{font-family:Outfit;font-size:20px;color:var(--navy)}
+.card .row span{color:var(--gold);font-size:14px}
+.card.wide{grid-column:span 3;flex-direction:row}
+.card.wide img{width:44%;aspect-ratio:auto}
+.card.wide .body{padding:30px}
+.card.wide h3{font-size:26px}
+.badge{display:inline-block;background:var(--goldsoft);color:#7a5f0c;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;align-self:flex-start;letter-spacing:.03em}
+/* budget */
+.bar{display:block;background:var(--gold);color:var(--ink);text-align:center;text-decoration:none;font-weight:600;font-size:15px;padding:11px 12px}
+.bar:hover{text-decoration:underline}
+.bar:focus-visible{outline:3px solid var(--navy);outline-offset:-3px}
+#budget,#templates,#studio,#pricing{scroll-margin-top:66px}
+#budget .grid{grid-template-columns:1fr 1fr}
+#budget .card img{aspect-ratio:4/3}
+#budget .card.wide{grid-column:span 2}
+#budget .card.wide img{width:46%}
+.budget-more{margin-top:22px}
+.budget-more a{font-weight:600;color:var(--navy)}
+#templates{background:var(--white);border-top:1px solid var(--line)}
+/* about + cta */
+.about{display:grid;grid-template-columns:1fr 1.3fr;gap:48px;align-items:center}
+.about blockquote{margin:0;font-family:Outfit;font-size:clamp(24px,2.6vw,32px);line-height:1.3;color:var(--navy)}
+.about p{color:var(--mute);font-size:17px}
+.final{background:var(--navy);color:#fff;text-align:center;border-radius:28px;padding:64px 24px;margin:0 22px}
+.final h2{font-size:clamp(30px,4vw,44px)}
+.final p{color:#c9d3e3;font-size:18px;margin:0 auto 26px;max-width:560px}
+footer{padding:48px 0;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+footer .sp{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
+@media(max-width:900px){
+ .hero .wrap{grid-template-columns:1fr;padding-top:48px;padding-bottom:96px}
+ .shot{margin-right:8%}
+ .feats,.steps,.grid{grid-template-columns:1fr}
+ .card.wide{grid-column:auto;flex-direction:column}.card.wide img{width:100%;aspect-ratio:5/4}.card.wide .body{padding:20px}
+ #budget .grid{grid-template-columns:1fr}#budget .card.wide{grid-column:auto}#budget .card.wide img{width:100%}
+ .plans,.about{grid-template-columns:1fr}
+ nav .links a.hide-s{display:none}
+ section{padding:64px 0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.page h1{font-size:clamp(34px,4.6vw,52px)}
+.page .hero .wrap{display:block;padding-top:60px;padding-bottom:64px}
+.page .hero p.lead{max-width:640px}
+.prose{max-width:760px}.prose h2{font-size:clamp(26px,3vw,34px);margin-top:1.4em}.prose h2:first-child{margin-top:0}
+.prose p,.prose li{font-size:17px}.prose li{margin:8px 0}.prose .src{font-size:14.5px;color:var(--mute)}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="page">
+<nav aria-label="Main"><div class="wrap"><a class="brand" href="../"><img src="../img/mark.png" alt="">UpGreat <span>Events</span></a><div class="links"><a class="hide-s" href="../#pricing">Pricing</a><a class="btn gold" href="../studio/">Try it free</a></div></div></nav>
+<header class="hero"><div class="wrap"><h1>Switching from Prismm?</h1><p class="lead">Prismm (formerly AllSeated) closes in June 2027. Here is what to save first, and an honest look at whether Room Layout Studio fits you.</p><div class="ctas"><a class="btn gold" href="../studio/">Try Room Layout Studio free</a></div><p class="fine">7-day Pro trial. Email only, no card.</p></div></header>
+<section><div class="wrap prose">
+<h2>The dates</h2>
+<ul><li><b>Now:</b> new events are created in Cvent Event Diagramming, not Prismm.</li><li><b>Through June 2027:</b> you can still edit events you already have in Prismm.</li><li><b>June 2027:</b> Prismm access ends.</li></ul>
+<p>Cvent says paid Prismm customers keep their current plan and price unless they choose a new one, so moving there may suit you.</p>
+<p class="src">Source: <a href="https://community.cvent.com/solution-evolution/cvent-event-diagramming-resources" target="_blank" rel="noopener">Cvent's migration page</a>, checked December 2026. Dates can change, so confirm them there.</p>
+<h2>What to save before you leave</h2>
+<ul><li>A PDF of every floor plan you reuse</li><li>Guest lists and seating for upcoming events</li><li>Room measurements: wall lengths, doors, columns and fixed bars</li><li>Your standard setups, with table sizes and chair counts</li></ul>
+<h2>Where Room Layout Studio fits</h2>
+<ul><li>Restaurants, wineries, small venues and planners who need a to-scale plan quickly</li><li>Teams who plan on a phone during the walkthrough</li><li>Anyone who wants to start from a BEO, a sketch photo or a short description</li><li>$12 a month for Pro, or $39 a month per venue, with no yearly contract</li></ul>
+<h2>Where it doesn't</h2>
+<ul><li>It can't import Prismm files. You redraw each room once, and on the Venue plan we draw the first one for you.</li><li>It doesn't make photo-realistic renderings or virtual tours.</li><li>It's a new, small product. For a large hotel or convention center, a bigger platform is likely the better choice.</li></ul>
+<h2>Try it with one real room</h2>
+<p>Pick the room you use most and lay out your next event in it. If it saves you time, stay. If not, you've lost a few minutes.</p>
+<div class="ctas"><a class="btn navy" href="../studio/">Start your free trial</a></div>
+<p class="src" style="margin-top:36px">UpGreat Events is not affiliated with Cvent or Prismm. Product names belong to their owners.</p>
+</div></section>
+<footer><div class="wrap"><span>© 2026 UpGreat Events</span><div class="sp"><a href="../">Home</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a><a href="mailto:upgreateventshq@gmail.com">Contact</a></div></div></footer>
+</body></html>
